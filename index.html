@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="theme-color" content="#5b4bff">
+<meta name="apple-mobile-web-app-title" content="Technik">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Technik-Kalender</title>
 <style>
@@ -179,7 +183,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
