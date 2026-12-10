@@ -123,7 +123,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVetVzTZDcDi1KzzrfPd3gttyfIulqmrtKGDecq3zxHCS70Ikjt10,MQWDTd6G06t6y2026HWdBaoi_CodDVrgRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID="AIzaSyDY58pUMENkP8KG0Ms7XIdg2blyeKyruQ4"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
