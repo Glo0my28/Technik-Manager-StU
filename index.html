@@ -235,7 +235,6 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .pfade{gap:6px}
 .pfade button{padding:8px 6px;font-size:12px;white-space:nowrap}
 .pvol .rg{margin:6px 0}
-#pmh{display:none}
 .prow .sz{display:none}
 .prow button{padding:6px 10px}
 }
@@ -256,7 +255,6 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 #live[data-t=lib] .pmini{display:flex}
 #live[data-t=music] .lmusic{height:auto;min-height:0}
 #live[data-t=music] .lmusic>.pcard{gap:16px;padding:16px}
-#live[data-t=music] #pmh{display:block}
 #live[data-t=music] .part{width:72px;height:72px;border-radius:22px}
 #live[data-t=music] .part svg{width:32px;height:32px}
 #live[data-t=music] .pnow{font-size:21px;-webkit-line-clamp:2}
@@ -264,6 +262,10 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 #live[data-t=music] .ptr button.big{width:74px;height:74px}
 #live[data-t=lib] .lmusic>.plibc{min-height:0}
 }
+.pnext{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;background:var(--c2);min-width:0}
+.pnext[hidden]{display:none}
+.pnl{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a2)}
+.pnt{min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -980,12 +982,12 @@ function drawNow(){
   const n=g$('pn');if(!n)return;
   const t=trk(curKey),q=Q(),i=q.indexOf(curKey),pk=peek(),nx=pk&&trk(pk);
   n.textContent=t?bn(t.name):'Noch nichts ausgewählt';
-  g$('ps').textContent=PSTAT||UPMSG||(t?(i>=0&&q.length>1?'Titel '+(i+1)+' von '+q.length:(AU.paused?'Pausiert':'Läuft')):'Tippe unten auf einen Titel')+(t&&nx?' · Danach: '+bn(nx.name):'');
+  g$('ps').textContent=PSTAT||UPMSG||(t?(i>=0&&q.length>1?'Titel '+(i+1)+' von '+q.length:(AU.paused?'Pausiert':'Läuft')):'Tippe unten auf einen Titel');
   const pp=g$('pplay');pp.innerHTML=AU.paused?PI.play:PI.pause;pp.setAttribute('aria-label',AU.paused?'Abspielen':'Pause');
   g$('part').classList.toggle('on',!AU.paused&&!!curKey);
   const lp=g$('bloop');lp.className=pLoop?'on':'';lp.setAttribute('aria-pressed',pLoop);
   document.querySelectorAll('#pmode [data-k]').forEach(b=>{const on=b.dataset.k==PM;b.className=on?'on':'';b.setAttribute('aria-pressed',on)});
-  g$('pmh').textContent=HINT[PM]+(pLoop?(PM=='single'?' Der Titel wiederholt sich.':' Die Liste startet danach von vorn.'):'')+(nx?' Als Nächstes: '+bn(nx.name)+'.':'');
+  const pxn=g$('pmh');pxn.hidden=!nx;if(nx)pxn.innerHTML='<span class=pnl>Als Nächstes</span><span class=pnt>'+esc(bn(nx.name))+'</span>';
   g$('pnote').textContent=UPMSG||(memNote?'Hinweis: Dateien konnten nicht dauerhaft gespeichert werden und sind nur bis zum Schließen der App da.':'');
   const mt=g$('pmt');if(mt){mt.textContent=t?bn(t.name):'Nichts ausgewählt';g$('pmp').innerHTML=AU.paused?PI.play:PI.pause}
   const fi=g$('bfin'),fo=g$('bfade');
@@ -1042,7 +1044,7 @@ function buildLive(){
 <div class=prm><div id=pmode role=group aria-label="Abspielmodus" style="display:contents"><button data-l=pm data-k=single>${PI.one}Einzeln</button><button data-l=pm data-k=all>${PI.all}Alle</button><button data-l=pm data-k=shuffle>${PI.shuf}Shuffle</button></div><button data-l=ploop id=bloop aria-label="Wiederholen" title="Wiederholen">${PI.rep}Wdh.</button></div>
 ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=pvol min=0 max=1 step=.01 value=${VOL} style="--p:${VOL*100}%" aria-label="Lautstärke"></div>
 <div class=pfade><button data-l=pfin id=bfin>${PI.fin}Einblenden</button><button data-l=pfade id=bfade>${PI.fout}Ausblenden</button><button data-l=pfd id=bfd aria-label="Dauer der Ein- und Ausblendung"></button></div></div>`:'<p class=m style="font-size:12px;margin:0">Lautstärke und Ein-/Ausblenden gehen auf diesem Gerät nur mit den Lautstärketasten.</p>'}
-<p class=m id=pmh style="font-size:12px;margin:0"></p>
+<div class=pnext id=pmh hidden></div>
 </div>
 <div class="tile plibc"><input type=file id=pfile accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
 <div class="seg plseg" id=plt></div><div id=plh></div><div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></div>
