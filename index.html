@@ -432,6 +432,38 @@ mark{background:rgba(255,138,61,.35);color:inherit;border-radius:4px;padding:0 2
 .dmenu{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px 64px}.dmenu button{min-height:40px;padding:8px 14px;font-size:14px}
 .dtx{background:var(--bg);color:var(--t);border-radius:20px;padding:18px;width:min(720px,100%);max-height:100%;overflow:auto}
 .dtx pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;margin:10px 0 0;overflow-wrap:anywhere}
+
+/* ===== Split-Screen v3: Skript + Player ===== */
+.pdgrip{display:none}
+.pdr.split{gap:0}
+.pdr.split .pdmain{min-width:300px}
+.pdr.split .pdside{width:var(--pdw,clamp(340px,38vw,440px));min-width:300px;max-width:62vw;overflow:hidden}
+.pdr.split .pdgrip{display:flex;flex:none;width:24px;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;-webkit-user-select:none;user-select:none;outline:0}
+.pdgrip::before{content:'';width:5px;height:56px;border-radius:99px;background:var(--m);opacity:.4;transition:opacity .15s,height .15s,background .15s}
+.pdgrip:hover::before,.pdgrip:focus-visible::before,.pdgrip.drag::before{opacity:1;height:84px;background:var(--a)}
+.pdr.resizing{cursor:col-resize;-webkit-user-select:none;user-select:none}
+.pdr.resizing .pdv{pointer-events:none}
+#live .pdside #lpm{gap:10px}
+#live .pdside #lpm>.pcard{flex:0 0 auto;max-height:none;overflow:visible;gap:10px;padding:14px}
+#live .pdside #lpm>.plibc{flex:1 1 0;min-height:120px;max-height:none;overflow-y:auto;padding:10px}
+#live .pdside .part{width:56px;height:56px;border-radius:17px}
+#live .pdside .part svg{width:26px;height:26px}
+#live .pdside .part .eq{height:20px}
+#live .pdside .pnp{gap:12px}
+#live .pdside .pnow{font-size:17px;-webkit-line-clamp:2;margin-bottom:2px}
+#live .pdside .rg{margin:8px 0}
+#live .pdside .pseekw .ptime{font-size:12px;margin-top:-2px}
+#live .pdside .ptr{gap:18px}
+#live .pdside .ptr button.ic{width:50px;height:50px}
+#live .pdside .ptr button.big{width:64px;height:64px}
+#live .pdside .prm{grid-template-columns:repeat(4,1fr);gap:6px}
+#live .pdside .prm button{flex-direction:column;gap:2px;font-size:11px;padding:7px 2px}
+#live .pdside .pfade button{padding:8px 6px;font-size:12px;white-space:nowrap}
+#live .pdside .pcard>p.m{display:none}
+#live .pdside .pnext{padding:8px 12px}
+@media(max-height:780px){#live .pdside .pnext,#live .pdside .pvol{display:none}}
+@media(max-height:660px){#live .pdside .prm{display:none}}
+.pdr.split .pdbar2 #pmp2,.pdr.split .pdbar2 button[data-l]{display:none}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -776,37 +808,76 @@ const _V="__VAPID_KEY__",VAPID=/^__/.test(_V)?"":_V; // wird beim Deploy aus dem
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
-  swReg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
-  await navigator.serviceWorker.ready;return swReg;
+  const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('Service Worker wird nicht aktiv (sw.js erreichbar?).')),10000))]);
+  swReg=r;return swReg;
 }
+const NOTI={last:'',at:0,err:''};
 async function notify(t,b,o){
-  try{if(!('Notification' in window)||Notification.permission!='granted')return false;
-    (await getReg()).showNotification(t,{body:b,...(o||{})});return true}catch(e){return false}
-}
-async function pushOn(silent){
-  if(!('Notification' in window)){if(!silent)alert('Dieser Browser kann keine Benachrichtigungen. iPhone: In Safari über Teilen → „Zum Home-Bildschirm“ hinzufügen und die App von dort öffnen.');return}
-  if(!silent&&await Notification.requestPermission()!='granted'){render();return alert('Benachrichtigungen wurden nicht erlaubt.')}
   try{
-    await getReg();
-    if(!VAPID){render();if(!silent)alert('Lokale Benachrichtigungen sind aktiv. Für echtes Push fehlt noch der VAPID-Schlüssel in index.html.');return}
-    if(!(await isSupported())){render();if(!silent)alert('Dieser Browser unterstützt kein Web-Push.');return}
+    if(!('Notification' in window)||Notification.permission!='granted'){NOTI.err='Keine Berechtigung';return false}
+    const key=t+'|'+b,now=Date.now();
+    if(key==NOTI.last&&now-NOTI.at<8000)return true; // Duplikat (Push + Live-Listener) unterdrücken
+    NOTI.last=key;NOTI.at=now;
+    const opt={body:b||'',icon:'icons/apple-touch-icon.png',tag:'tk-'+(o&&o.tag||String(Math.abs([...key].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0)))),renotify:true,data:{url:location.pathname+location.search},...(o||{})};
+    try{const r=await getReg();await r.showNotification(t,opt);NOTI.err='';return true}
+    catch(e){NOTI.err=(e&&e.message)||String(e);
+      try{new Notification(t,{body:opt.body,icon:opt.icon,tag:opt.tag});NOTI.err='';return true}catch(e2){NOTI.err+=' / '+((e2&&e2.message)||e2)}}
+    return false;
+  }catch(e){NOTI.err=(e&&e.message)||String(e);return false}
+}
+const PUSHST={sw:'',vapid:'',tok:'',save:''};
+const vapidKey=()=>VAPID||lsGet('tkvapid');
+async function pushOn(silent){
+  if(!('Notification' in window)){if(!silent)alert('Dieser Browser kann keine Benachrichtigungen. iPhone/iPad: In Safari über Teilen → „Zum Home-Bildschirm“ hinzufügen und die App von dort öffnen.');return}
+  if(Notification.permission=='denied'){if(!silent)alert('Benachrichtigungen sind blockiert. Bitte in den Einstellungen (iOS: Einstellungen → Mitteilungen → Technik) wieder erlauben.');render();return}
+  if(Notification.permission!='granted'){
+    if(silent)return;
+    let r;try{r=await Notification.requestPermission()}catch(_){r=await new Promise(res=>Notification.requestPermission(res))}
+    if(r!='granted'){render();return alert('Benachrichtigungen wurden nicht erlaubt.')}
+  }
+  try{
+    await getReg();PUSHST.sw='ok';
+    const K=vapidKey();
+    if(!K){PUSHST.vapid='fehlt';render();if(!silent)alert('Lokale Benachrichtigungen sind aktiv. Für Push bei geschlossener App fehlt noch der VAPID-Schlüssel (Einstellungen → Benachrichtigungen).');return}
+    PUSHST.vapid='ok';
+    if(!(await isSupported())){PUSHST.tok='Web-Push wird hier nicht unterstützt';render();if(!silent)alert('Dieser Browser unterstützt kein Web-Push.');return}
     const m=getMessaging(app);
-    tok=await getToken(m,{vapidKey:VAPID,serviceWorkerRegistration:swReg});
-    if(U)await setDoc(doc(db,'tokens',tok),{uid:U.uid,email:U.email,at:serverTimestamp()});
-    if(!fgOn){fgOn=true;onMessage(m,p=>notify(p.notification?.title||'Technik-Kalender',p.notification?.body||''))}
-  }catch(e){if(!silent)alert('Push-Fehler: '+e.message)}
+    tok=await getToken(m,{vapidKey:K,serviceWorkerRegistration:swReg});
+    if(!tok)throw new Error('Kein Token erhalten.');
+    PUSHST.tok='ok';
+    if(U){try{await setDoc(doc(db,'tokens',tok),{uid:U.uid,email:U.email||null,name:myN(),admin:!!A,ua:navigator.userAgent.slice(0,120),at:serverTimestamp()});PUSHST.save='ok'}
+      catch(e){PUSHST.save=(e&&e.code=='permission-denied')?'Firestore-Regeln verbieten „tokens“':((e&&e.message)||'Fehler')}}
+    if(!fgOn){fgOn=true;onMessage(m,p=>{const n=p.notification||{},d=p.data||{};notify(n.title||d.title||'Technik-Kalender',n.body||d.body||'',{tag:p.messageId})})}
+  }catch(e){PUSHST.tok=(e&&e.message)||String(e);if(!silent)alert('Push-Fehler: '+PUSHST.tok)}
   render();
 }
-function pushView(){
+function webPushView(){
   const p='Notification' in window?Notification.permission:'none';
   const st={granted:'erlaubt ✅',denied:'blockiert ❌ (in den Browser-/Systemeinstellungen freigeben)',default:'noch nicht erlaubt',none:'nicht unterstützt'}[p];
-  return `<h3>Benachrichtigungen</h3><div class=card>Status: <b>${st}</b>
+  const ck=(l,v,ok)=>`<div class=m style="margin:4px 0">${v==ok?'✅':v?'❌':'⏳'} ${l}${v&&v!=ok?': '+esc(v):''}</div>`;
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||IPAD;
+  return `<div class=card>Status: <b>${st}</b>
+  ${ios&&!standalone?'<p class=x>Auf iPhone/iPad funktionieren Benachrichtigungen nur, wenn die App über Teilen → „Zum Home-Bildschirm“ installiert und von dort geöffnet wird (iOS 16.4+).</p>':''}
   <p><button class=p data-a=pushon>Benachrichtigungen aktivieren</button></p>
   <p><button data-a=pushtest>Test auf diesem Gerät</button></p>
-  <p class=m>Der Test erscheint sofort lokal. iPhone: Push geht nur, wenn die Seite über Teilen → „Zum Home-Bildschirm“ installiert und von dort geöffnet wird (iOS 16.4+).</p></div>
-  <h4>Echter Push-Test</h4>
-  ${!VAPID?'<p class=x>VAPID-Schlüssel fehlt in index.html (siehe Anleitung).</p>':tok?`<div class=card><b>Dein Geräte-Token</b><br><code>${esc(tok)}</code><p><button data-a=copytok>Token kopieren</button></p></div>
+  <p class=m>Der Test erscheint sofort lokal, ohne Server.</p></div>
+  <h4>Diagnose</h4><div class=card>${ck('Service Worker',PUSHST.sw,'ok')}${ck('VAPID-Schlüssel',vapidKey()?'ok':PUSHST.vapid,'ok')}${ck('Geräte-Token',PUSHST.tok,'ok')}${ck('Token gespeichert',PUSHST.save,'ok')}${NOTI.err?`<div class=m style="margin:4px 0">❌ Anzeige: ${esc(NOTI.err)}</div>`:''}</div>
+  ${!VAPID?`<div class=card><b>VAPID-Schlüssel</b><p class=m style="margin:6px 0">Firebase Console → Projekteinstellungen → Cloud Messaging → Web-Push-Zertifikate → „Schlüsselpaar“ (öffentlicher Schlüssel).</p><input id=vpk type=text placeholder="B…" value="${esc(lsGet('tkvapid'))}" autocapitalize=off autocomplete=off><p><button data-a=vapidsave>Schlüssel speichern</button></p></div>`:''}
+  ${tok?`<div class=card><b>Dein Geräte-Token</b><br><code style="word-break:break-all">${esc(tok)}</code><p><button data-a=copytok>Token kopieren</button></p></div>
   <ol class=m><li>Firebase Console → Messaging → Neue Kampagne → Benachrichtigungen</li><li>Titel und Text eingeben → „Testnachricht senden“</li><li>Token einfügen → Testen</li></ol>`:'<p class=m>Erst „Benachrichtigungen aktivieren“ tippen, dann erscheint hier dein Token.</p>'}`;
+}
+function pushView(){
+  const row=(l,t,d)=>t?`<div class=card style="margin:8px 0"><b>${l}</b><p class=m style="margin:4px 0">${d}</p><code style="word-break:break-all">${esc(t)}</code><p style="margin:8px 0 0"><button data-a=ntfycopy data-t="${esc(t)}">Thema kopieren</button></p></div>`:'';
+  const last=NST.at?new Date(NST.at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–';
+  return `<h3>Benachrichtigungen</h3><div class=card><b>ntfy (empfohlen)</b>
+  <p class=m style="margin:6px 0">Zuverlässige Mitteilungen auch bei geschlossener App. Dafür einmal die kostenlose App <b>ntfy</b> installieren, dort mit „＋“ die Themen unten abonnieren.</p>
+  <div class=m style="margin:4px 0">${NQ.length?'⏳ '+NQ.length+' Meldung(en) warten auf Versand'+(NST.err?' ('+esc(NST.err)+')':''):'✅ Nichts ausstehend'} · zuletzt gesendet: ${last}</div>
+  <p><button class=p data-a=ntfytest>Test an mich senden</button>${NQ.length?' <button data-a=ntfyflush>Jetzt erneut senden</button>':''}</p></div>
+  ${row('Alle Meldungen',NTFY_TOPIC+'_Alle','Nachrichten, neue und geänderte Termine')}
+  ${row('Nur für mich',ntfyMe(),'Persönliche Nachrichten und Zugänge (ohne Inhalt in der Meldung)')}
+  ${A?row('Admin',NTFY_TOPIC,'Zusagen, Fragen, Defekte und Funk'):''}
+  <details class=card style="margin-top:10px"><summary><b>Erweitert: Web-Push</b></summary><p class=m style="margin:6px 0">Nur nötig, wenn du Mitteilungen ohne ntfy-App willst. Braucht <code>sw.js</code> und einen VAPID-Schlüssel.</p>${webPushView()}</details>`;
 }
 function msgView(bare){
   const f=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
@@ -1501,15 +1572,29 @@ function pdClose(){
   pdOpen=null;g$('pdr').hidden=true;g$('pdv').innerHTML='';pdSplitSync();pdDraw();
   if(dvOn){dvOn=false;live.classList.remove('dv');live.dataset.t=LT;live.hidden=!liveOn}
 }
-const pdWide=()=>IPAD&&pdSplit&&innerWidth>=720;
+const pdWide=()=>pdSplit&&innerWidth>=720;
 function pdSplitSync(rb){
   const r=g$('pdr'),m=g$('lpm'),s=g$('pdside');if(!r||!m||!s)return;
   const on=!!pdOpen&&pdWide();
   r.classList.toggle('split',on);
   if(on&&m.parentNode!==s){s.appendChild(m);drawPL();drawNow();pTime()}
   else if(!on&&m.parentNode===s){g$('lpdf').before(m)}
-  const b=g$('pdsplit');if(b){b.hidden=!IPAD||innerWidth<720;b.classList.toggle('on',pdSplit)}
+  const b=g$('pdsplit');if(b){b.hidden=innerWidth<720;b.classList.toggle('on',pdSplit);b.setAttribute('aria-pressed',pdSplit)}
   if(rb&&pdDoc){const v=g$('pdv');if(Math.abs(v.clientWidth-pdBW)>2){const c=pdCurPos();pdBuild(c.tp,c.tf)}}
+}
+
+function pdGrip(){
+  const gr=g$('pdgrip'),r=g$('pdr');if(!gr||!r)return;
+  const lim=()=>[300,Math.max(300,Math.min(680,Math.round(innerWidth*.62)))];
+  const set=w=>{const[a,b]=lim();w=Math.round(Math.min(b,Math.max(a,w)));r.style.setProperty('--pdw',w+'px');return w};
+  const saved=+lsGet('tksplitw');if(saved)set(saved);
+  let on=false,w0=0;
+  const done=()=>{if(!on)return;on=false;gr.classList.remove('drag');r.classList.remove('resizing');if(w0)lsSet('tksplitw',String(w0));pdSplitSync(true)};
+  gr.addEventListener('pointerdown',e=>{on=true;gr.classList.add('drag');r.classList.add('resizing');try{gr.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  gr.addEventListener('pointermove',e=>{if(!on)return;const rc=r.getBoundingClientRect(),pad=parseFloat(getComputedStyle(r).paddingRight)||0;w0=set(rc.right-pad-e.clientX-gr.offsetWidth/2)});
+  gr.addEventListener('pointerup',done);gr.addEventListener('pointercancel',done);gr.addEventListener('lostpointercapture',done);
+  gr.addEventListener('dblclick',()=>{r.style.removeProperty('--pdw');lsSet('tksplitw','');w0=0;pdSplitSync(true)});
+  gr.addEventListener('keydown',e=>{if(e.key!='ArrowLeft'&&e.key!='ArrowRight')return;e.preventDefault();const cur=g$('pdside').offsetWidth;w0=set(cur+(e.key=='ArrowLeft'?24:-24));lsSet('tksplitw',String(w0));pdSplitSync(true)});
 }
 function pdBind(){
   const v=g$('pdv'),n=g$('pdn');
@@ -1577,9 +1662,10 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
 <div class="pdbar pdbar2"><button class=pdauto data-x=pauto id=pdauto></button><input class=rg type=range id=pdsp min=1 max=10 value=${pdSpd} style="--p:${(pdSpd-1)/9*100}%" aria-label="Scroll-Tempo">
 <button data-l=pplay id=pmp2 aria-label="Musik abspielen"></button><button data-l=pnext aria-label="Nächster Titel">${PI.next}</button></div>
 </div>
+<div class=pdgrip id=pdgrip role=separator aria-orientation=vertical aria-label="Breite von Skript und Player ändern" title="Ziehen: Breite ändern · Doppeltippen: zurücksetzen" tabindex=0></div>
 <aside class=pdside id=pdside aria-label="Musik"></aside>
 </div></section><div class=ptoast id=ptoast role=status></div></div>`;
-  applyLT();pdBind();pdLoad();drawRem();
+  applyLT();pdBind();pdGrip();pdLoad();drawRem();
   drawTools();drawTimers();drawPL();drawNow();refreshCached();
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
   live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&!REMON()&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){if(REMON())remVol(+el.value);else{VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}}});
@@ -1725,10 +1811,14 @@ document.addEventListener('click',async ev=>{
   else if(a=='namesave')saveName($('#nmi')?$('#nmi').value:'')
   else if(a=='namereset')saveName('')
   else if(a=='glink'){const l=location.origin+location.pathname+'?gast';try{await navigator.clipboard.writeText(l);alert('Gast-Link kopiert:\n'+l)}catch(_){prompt('Gast-Link:',l)}}
+  else if(a=='ntfytest')ntfyTest()
+  else if(a=='ntfyflush'){nqFlush()}
+  else if(a=='ntfycopy'){const v=t.dataset.t;try{await navigator.clipboard.writeText(v);alert('Kopiert: '+v)}catch(_){prompt('Thema:',v)}}
   else if(a=='pushon')pushOn(false)
-  else if(a=='pushtest'){if(!(await notify('Test-Benachrichtigung','Wenn du das siehst, funktionieren Benachrichtigungen auf diesem Gerät.')))alert('Erst „Benachrichtigungen aktivieren“ tippen und erlauben.')}
+  else if(a=='vapidsave'){const v=($('#vpk')&&$('#vpk').value||'').trim();lsSet('tkvapid',v);await pushOn(false)}
+  else if(a=='pushtest'){if(!(await notify('Test-Benachrichtigung','Wenn du das siehst, funktionieren Benachrichtigungen auf diesem Gerät.')))alert('Test fehlgeschlagen'+(NOTI.err?': '+NOTI.err:'. Erst „Benachrichtigungen aktivieren“ tippen und erlauben.'))}
   else if(a=='copytok'){try{await navigator.clipboard.writeText(tok);alert('Token kopiert')}catch(_){prompt('Token:',tok)}}
-  else if(a=='msend'){const v=$('#mi').value.trim();if(v){try{await addDoc(collection(db,'messages'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});$('#mi').value='';render()}catch(x){alert(x.message)}}}
+  else if(a=='msend'){const v=$('#mi').value.trim();if(v){try{await addDoc(collection(db,'messages'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});ntfy('Nachricht von '+myN(),v,3,['speech_balloon'],'all');$('#mi').value='';render()}catch(x){alert(x.message)}}}
   else if(a=='mdel'){if(confirm('Nachricht löschen?'))deleteDoc(doc(db,'messages',t.dataset.id))}
   else if(a=='calon'){const pr=new GoogleAuthProvider();pr.addScope('https://www.googleapis.com/auth/calendar.events');
     try{const r=await signInWithPopup(auth,pr),c=GoogleAuthProvider.credentialFromResult(r);
@@ -1763,7 +1853,7 @@ document.addEventListener('click',async ev=>{
     if(d.arr&&sk(d)!='99:99'&&d.arr>sk(d))return alert('„Da sein um“ muss vor dem Beginn des Termins liegen.');
     if(d.s1==99&&!d.time)return alert('Bei „Außerhalb der Schule“ bitte eine genaue Uhrzeit angeben.');
     if(d.s2&&LS[d.s2][0]<LS[d.s1][0])return alert('„Bis Stunde“ darf nicht vor „Von Stunde“ liegen');
-    try{edit.id?await updateDoc(doc(db,'events',edit.id),d):await addDoc(collection(db,'events'),d);ntfy(edit.id?'Termin geändert':'Neuer Termin',d.title+' · '+d.date,3,['calendar'])}catch(x){return alert(x.message)}
+    try{edit.id?await updateDoc(doc(db,'events',edit.id),d):await addDoc(collection(db,'events'),d);ntfy(edit.id?'Termin geändert':'Neuer Termin',d.title+' · '+d.date,3,['calendar'],'all')}catch(x){return alert(x.message)}
     sel=d.date;edit=null;render()}
   else if(a=='del'){if(confirm('Termin löschen?')){await deleteDoc(doc(db,'events',open));closeSubs();open=null;render()}}
   else if(a=='tick'){const n=e.items.map(x=>({...x}));n[i].d=!n[i].d;upd({items:n})}
@@ -1780,7 +1870,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='vcopy'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;try{await navigator.clipboard.writeText(x.p);alert('Passwort kopiert')}catch(_){prompt('Passwort:',x.p)}}
   else if(a=='vsel'){vSel=vSel==t.dataset.id?'':t.dataset.id;vTo=new Set();render()}
   else if(a=='vto'){const u=t.dataset.u;vTo.has(u)?vTo.delete(u):vTo.add(u);render()}
-  else if(a=='vgo'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;if(!vTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>vTo.has(m.id)).map(m=>m.n||m.id);try{await addDoc(collection(db,'dm'),{t:'🔑 '+x.l+'\nPasswort: '+x.p+(x.n?'\n'+x.n:''),n:myN(),uid:U.uid,to:[...vTo],toN:nm,at:serverTimestamp()});vSel='';vTo=new Set();render();alert('Gesendet an: '+nm.join(', '))}catch(x2){alert(x2.message)}}
+  else if(a=='vgo'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;if(!vTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>vTo.has(m.id)).map(m=>m.n||m.id);try{await addDoc(collection(db,'dm'),{t:'🔑 '+x.l+'\nPasswort: '+x.p+(x.n?'\n'+x.n:''),n:myN(),uid:U.uid,to:[...vTo],toN:nm,at:serverTimestamp()});ntfy('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.',4,['lock'],[...vTo]);vSel='';vTo=new Set();render();alert('Gesendet an: '+nm.join(', '))}catch(x2){alert(x2.message)}}
   else if(a=='vdel'){if(confirm('Zugang löschen?'))deleteDoc(doc(db,'secrets',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='dmdel'){if(confirm('Persönliche Nachricht löschen?'))deleteDoc(doc(db,'dm',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='ans'){const v=prompt('Antwort:');if(v)updateDoc(doc(db,'events',open,'questions',t.dataset.id),{a:v})}
@@ -1929,12 +2019,52 @@ function patchImage(e){
   return new Promise(res=>c.toBlob(res,'image/png'));
 }
 
-// ---- ntfy: Meldungen an Admins (App ntfy, Thema abonnieren) ----
-// Thema hier eintragen, z. B. 'technik-kalender-x7k2q9m4w8'. Leer = aus.
-const NTFY_TOPIC='Technik_Manager_StU';
-function ntfy(title,msg,prio,tags){
-  if(!NTFY_TOPIC||!navigator.onLine)return;
-  try{fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:NTFY_TOPIC,title:String(title).slice(0,120),message:String(msg||'-').slice(0,400),priority:prio||3,tags:tags||[]})}).catch(()=>{})}catch(_){}
+// ---- ntfy: zuverlässige Meldungen (App „ntfy“, Themen abonnieren) ----
+// Themen: Admin = NTFY_TOPIC · Alle = NTFY_TOPIC_Alle · Persönlich = NTFY_TOPIC_u_<uid>
+const NTFY_SRV='https://ntfy.sh',NTFY_TOPIC='Technik_Manager_StU';
+const ntfyTopics=to=>!to||to=='admin'?[NTFY_TOPIC]:to=='all'?[NTFY_TOPIC+'_Alle']:[].concat(to).filter(Boolean).map(u=>NTFY_TOPIC+'_u_'+u);
+const ntfyMe=()=>U?NTFY_TOPIC+'_u_'+U.uid:'';
+const NQK='tknq';let NQ=[],nqBusy=false,nqT=0;
+try{NQ=JSON.parse(lsGet(NQK)||'[]')}catch(_){NQ=[]}
+const NST={ok:0,at:0,err:''};
+const nqSave=()=>lsSet(NQK,NQ.length?JSON.stringify(NQ.slice(-40)):'');
+async function ntfySend(it){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
+  try{
+    const r=await fetch(NTFY_SRV+'/',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:it.t,title:it.title,message:it.m,priority:it.p,tags:it.g})});
+    if(r.ok)return 'ok';
+    return (r.status==429||r.status>=500)?'retry:'+r.status:'drop:'+r.status;
+  }catch(e){return 'retry:'+((e&&e.name=='AbortError')?'Zeitüberschreitung':'kein Netz')}
+  finally{clearTimeout(to)}
+}
+function ntfy(title,msg,prio,tags,to){
+  ntfyTopics(to).forEach(t=>NQ.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,title:String(title).slice(0,120),m:String(msg||'-').slice(0,400),p:prio||3,g:tags||[],at:Date.now(),n:0}));
+  nqSave();nqFlush();
+}
+async function nqFlush(){
+  if(nqBusy||!NQ.length)return;nqBusy=true;clearTimeout(nqT);let wait=0;
+  try{
+    while(NQ.length){
+      const it=NQ[0],age=Date.now()-it.at;
+      if(age>(it.p>=4?15*6e4:6*36e5)){NQ.shift();nqSave();continue} // zu alt, nicht mehr nützlich
+      const r=await ntfySend(it);
+      if(r=='ok'){NQ.shift();nqSave();NST.ok++;NST.at=Date.now();NST.err=''}
+      else if(r.startsWith('drop')){NQ.shift();nqSave();NST.err='Abgelehnt ('+r.slice(5)+')'}
+      else{it.n=(it.n||0)+1;NST.err=r.slice(6);if(it.n>=10){NQ.shift()}nqSave();wait=Math.min(5000*2**Math.min(it.n,6),300000);break}
+    }
+  }finally{nqBusy=false}
+  if(NQ.length)nqT=setTimeout(nqFlush,wait||5000);
+  if(view=='you'||sub=='push')try{render()}catch(_){}
+}
+addEventListener('online',nqFlush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')nqFlush()});
+setInterval(()=>{if(NQ.length)nqFlush()},30000);
+nqFlush();
+async function ntfyTest(){
+  if(!U)return;
+  const r=await ntfySend({t:ntfyMe(),title:'Test',m:'ntfy funktioniert auf diesem Gerät ✅',p:3,g:['white_check_mark']});
+  if(r=='ok')alert('Test an dein persönliches Thema gesendet.\n\nKommt nichts an: In der ntfy-App das Thema\n'+ntfyMe()+'\nabonnieren.');
+  else alert('Senden fehlgeschlagen: '+r.replace(/^\w+:/,'')+'\nPrüfe die Internetverbindung.');
 }
 // ---- Funk: still, roter Puls + Vibration ----
 const FK={help:['Hilfe an Technik'],sound:['Ton-Problem'],light:['Licht-Problem'],stop:['Pause / Stopp']};
