@@ -205,6 +205,8 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .prow.sw.arm::before{opacity:1}
 .ptoast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--a);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:90vw;text-align:center}
 .ptoast.on{opacity:1;transform:translate(-50%,0)}
+.qdrag{flex:none;width:30px;text-align:center;font-size:22px;line-height:1;color:var(--m);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;padding:10px 0}
+.prow.drag{position:relative;z-index:5;background:var(--c3);box-shadow:0 12px 28px rgba(0,0,0,.4)}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -531,7 +533,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const _V="__VAPID_KEY__",VAPID=/^__/.test(_V)?"":_V; // wird beim Deploy aus dem GitHub-Secret VAPID_KEY eingesetzt (siehe .github/workflows/deploy.yml)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
@@ -764,7 +766,7 @@ function drawLBT(){const e=g$('plt');if(!e)return;const n=QQ.filter(k=>trk(k)).l
 function qHtml(){
   const it=QQ.map((k,i)=>({k,i,t:trk(k)})).filter(x=>x.t);
   if(!it.length)return'<p class=m style="margin:10px 0">Die Warteschlange ist leer. Wische einen Titel in der Bibliothek nach rechts oder tippe auf ⋯ › Warteschlange.</p>';
-  return'<div class=popt><button class=x data-l=pqc>Warteschlange leeren</button></div><p class=m style="font-size:12px;margin:0 0 6px">Diese Titel laufen als Nächstes. Danach geht es mit der Liste weiter.</p>'+it.map((x,j)=>`<div class=prow data-l=pqgo data-k="${x.i}"><span class=m style="width:22px;text-align:center">${j+1}</span><span class=pnm>${esc(bn(x.t.name))}</span>${j?`<button data-l=pqt data-k="${x.i}" aria-label="Nach oben">⤒</button>`:''}<button class=x data-l=pqr data-k="${x.i}" aria-label="Entfernen">✕</button></div>`).join('');
+  return'<div class=popt><button class=x data-l=pqc>Warteschlange leeren</button></div><p class=m style="font-size:12px;margin:0 0 6px">Zum Umsortieren am ⠿ ziehen. Diese Titel laufen als Nächstes, danach geht es mit der Liste weiter.</p>'+it.map((x,j)=>`<div class=prow data-l=pqgo data-k="${x.i}"><span class=qdrag data-l=pqd role=button aria-label="Zum Verschieben ziehen" title="Ziehen zum Verschieben">⠿</span><span class=m style="width:20px;text-align:center">${j+1}</span><span class=pnm>${esc(bn(x.t.name))}</span>${j?`<button data-l=pqt data-k="${x.i}" aria-label="Nach oben">⤒</button>`:''}<button class=x data-l=pqr data-k="${x.i}" aria-label="Entfernen">✕</button></div>`).join('');
 }
 // </logic>
 
@@ -989,11 +991,22 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
   live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}});
   live.addEventListener('change',e=>{if(e.target.id=='pfile')addFiles(e.target.files).then(()=>{e.target.value=''}).catch(x=>{e.target.value='';fail(x)})});
+  let DR=null;
+  const drPos=e=>{
+    const r=DR.r;r.style.transform='';let nat=r.getBoundingClientRect().top;
+    const h=r.offsetHeight,center=e.clientY-DR.off+h/2,pv=r.previousElementSibling,nx=r.nextElementSibling;
+    if(pv&&pv.dataset.l=='pqgo'){const q=pv.getBoundingClientRect();if(center<q.top+q.height/2){r.parentNode.insertBefore(r,pv);nat=r.getBoundingClientRect().top}}
+    else if(nx&&nx.dataset.l=='pqgo'){const q=nx.getBoundingClientRect();if(center>q.top+q.height/2){r.parentNode.insertBefore(r,nx.nextSibling);nat=r.getBoundingClientRect().top}}
+    r.style.transform='translateY('+(e.clientY-DR.off-nat)+'px)';
+  };
   live.addEventListener('pointerdown',e=>{
+    const hd=e.target.closest('[data-l=pqd]');
+    if(hd){const r=hd.closest('.prow');DR={r,id:e.pointerId,off:e.clientY-r.getBoundingClientRect().top,sc:g$('plt').parentElement,hd};r.classList.add('drag');try{hd.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
     const r=e.target.closest('.prow[data-l=prow]');if(!r||e.target.closest('button')||(e.pointerType=='mouse'&&e.button))return;
     SW={r,x:e.clientX,y:e.clientY,dx:0,id:e.pointerId,on:false};
   });
   live.addEventListener('pointermove',e=>{
+    if(DR&&e.pointerId==DR.id){const c=DR.sc.getBoundingClientRect();if(e.clientY<c.top+50)DR.sc.scrollTop-=12;else if(e.clientY>c.bottom-50)DR.sc.scrollTop+=12;drPos(e);return}
     if(!SW||e.pointerId!=SW.id)return;
     const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
     if(!SW.on){
@@ -1003,6 +1016,15 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     SW.dx=Math.max(0,Math.min(dx,240));SW.r.style.setProperty('--sw',SW.dx);SW.r.classList.toggle('arm',SW.dx>=90);
   });
   const swEnd=e=>{
+    if(DR&&e.pointerId==DR.id){
+      const d=DR;DR=null;SWT=Date.now();d.r.classList.remove('drag');d.r.style.transform='';
+      if(e.type=='pointerup'){
+        const rows=[...g$('pl').querySelectorAll('.prow[data-l=pqgo]')],used=new Set(rows.map(x=>+x.dataset.k));
+        const n=rows.map(x=>QQ[+x.dataset.k]).concat(QQ.filter((k,i)=>!used.has(i)));
+        if(n.length==QQ.length){QQ=n;saveQQ()}
+      }
+      drawPL();drawNow();return;
+    }
     if(!SW||e.pointerId!=SW.id)return;
     const s2=SW;SW=null;
     s2.r.classList.remove('sw','arm');s2.r.style.removeProperty('--sw');
