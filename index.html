@@ -46,6 +46,12 @@ a{color:var(--a)}.m{color:var(--m)}.p{background:var(--a);color:#fff}.x{color:#f
 .stack{display:flex;gap:8px;flex-wrap:wrap}
 .login{padding-top:12vh;text-align:center}.login h1{margin:14px 0 6px}.login p{margin:0 0 26px}.logo{width:72px;height:72px;margin:auto;border-radius:24px;background:var(--a);display:grid;place-items:center;font-size:34px}
 .login button.p{width:100%;padding:14px}.or{margin:22px 0 8px;color:var(--m);font-size:14px}.login input{text-align:center}
+.plg{display:grid;grid-template-columns:26px repeat(5,1fr);gap:5px;align-items:center;text-align:center}.plg i{font-style:normal;font-size:12px;color:var(--m)}
+.cl{height:30px;border-radius:9px;background:var(--c2);padding:0;display:block;border:0}.cl.on{background:var(--a)}
+.fr{margin-top:8px;font-size:13px;font-weight:600;border-radius:12px;padding:6px 10px;background:rgba(127,127,127,.15)}.fr.ok{background:rgba(23,178,106,.18);color:#0a7d48}
+.hero:not(.free) .fr{background:rgba(255,255,255,.2);color:#fff}
+summary{cursor:pointer}
+@media(prefers-color-scheme:dark){.fr.ok{color:#5fdc9a}}
 .tag{display:inline-block;background:var(--c2);border-radius:99px;padding:2px 10px;font-size:14px;margin:2px 0}
 code{word-break:break-all;font-size:12px}ol{padding-left:20px;margin:6px 0}
 @media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
@@ -73,9 +79,9 @@ let GT=sessionStorage.getItem('gt')||'',GX=+sessionStorage.getItem('gx')||0,calB
 let G=/[?&]gast/.test(location.search),view='home',MS=[],tok='',err='',evU=null,adU=null,msU=null,swReg=null,fgOn=false;
 const $=s=>document.querySelector(s);
 
-let acc=false,rdy=false,trying=false,pwErr='',PWC='',pwU=null;
+let acc=false,rdy=false,trying=false,pwErr='',PWC='',pwU=null,PL={},PLn=false,PLA=[],plU=null,plaU=null;
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-function stopData(){[evU,msU,pwU].forEach(f=>f&&f());evU=msU=pwU=null;acc=false;EV=[];MS=[];evLoaded=false}
+function stopData(){[evU,msU,pwU,plU,plaU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=null;PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false}
 function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';render()}
 function startData(){
   evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()});
@@ -84,6 +90,8 @@ function startData(){
     MS=sn.docs.map(d=>({id:d.id,...d.data()}));
     if(!init)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites)notify('Neue Nachricht',c.doc.data().t)});
     init=false;render()},e=>{if(e.code=='permission-denied'&&!A)lock()});
+  plU=onSnapshot(doc(db,'plans',U.uid),sn=>{PLn=sn.exists();PL=PLn?(sn.data().d||{}):{};render()},()=>{});
+  if(A)plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
   if(A)pwU=onSnapshot(doc(db,'config','access'),sn=>{PWC=sn.exists()?String(sn.data().pw||''):'';render()},()=>{});
   if('Notification' in window&&Notification.permission=='granted')pushOn(true);
 }
@@ -107,14 +115,48 @@ onAuthStateChanged(auth,u=>{U=u;A=false;if(adU)adU();adU=null;stopData();pwErr='
 const today=()=>iso(new Date());
 const dd=k=>Math.round((new Date(k+'T12:00')-new Date(today()+'T12:00'))/864e5);
 const rel=k=>{const n=dd(k);return n==0?'Heute':n==1?'Morgen':n==2?'Übermorgen':'in '+n+' Tagen'};
-const sk=e=>+e.s1?LS[+e.s1][0]:(e.time||'99:99');
+const sk=e=>+e.s1&&+e.s1!=99?LS[+e.s1][0]:(e.time||'99:99');
 const SE=()=>EV.slice().sort((a,b)=>a.date==b.date?(sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0):(a.date<b.date?-1:1));
 const fd=(k,o)=>new Date(k+'T12:00').toLocaleDateString('de-DE',o);
 const prog=(r,k)=>{r=r||[];return[r.filter(x=>x[k]).length,r.length]};
 const IC={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const DK=['mo','di','mi','do','fr'],DN=['Mo','Di','Mi','Do','Fr'];
+const wk=k=>{const g=new Date(k+'T12:00').getDay();return g>=1&&g<=5?DK[g-1]:null};
+const lessonsOf=e=>{let a=+e.s1||0,b=+e.s2||a;if(!a||a==99)return[];
+  const t0=LS[a][0],t1=LS[b][1]<LS[a][1]?LS[a][1]:LS[b][1];
+  return Array.from({length:11},(_,i)=>i+1).filter(i=>LS[i][0]<t1&&LS[i][1]>t0)};
+const lbl=e=>{const L=lessonsOf(e);return !L.length?'':L.length==1?L[0]+'. Stunde':L[0]+'. bis '+L[L.length-1]+'. Stunde'};
+function myBadge(e){
+  if(!PLn)return'';const k=wk(e.date),L=lessonsOf(e);if(!k||!L.length)return'';
+  const h=(PL[k]||[]).filter(x=>L.includes(x));
+  return h.length?`<div class="fr no">Du hast Unterricht in der ${h.join(', ')}. Stunde</div>`:`<div class="fr ok">✓ Du hast frei (${lbl(e)})</div>`;
+}
+function whoFree(e){
+  if(!A)return'';const k=wk(e.date),L=lessonsOf(e);if(!k||!L.length)return'';
+  const fr=[],no=[];PLA.forEach(p=>{const h=(p.d[k]||[]).filter(x=>L.includes(x));h.length?no.push(p.n+' ('+h.join(', ')+')'):fr.push(p.n)});
+  return `<h4>Wer hat Zeit? (${lbl(e)})</h4><div><b>Frei:</b> ${esc(fr.join(', ')||'–')}</div><div><b>Unterricht:</b> ${esc(no.join(', ')||'–')}</div><div class=m style="font-size:13px">Nur Personen mit eingetragenem Stundenplan.</div>`;
+}
+function grid(d,ed){
+  let h='<div class=plg><i></i>'+DN.map(x=>`<i>${x}</i>`).join('');
+  for(let l=1;l<=11;l++)h+=`<i>${l}</i>`+DK.map(k=>{const on=(d[k]||[]).includes(l);return ed?`<button class="cl${on?' on':''}" data-a=cell data-k=${k} data-l=${l} aria-pressed=${on} aria-label="${DN[DK.indexOf(k)]} ${l}. Stunde"></button>`:`<span class="cl${on?' on':''}"></span>`}).join('');
+  return h+'</div>';
+}
+const PROMPT='Ich schicke dir einen Screenshot meines Schulstundenplans. Lies ihn genau aus und gib mir NUR einen JSON-Code zurück, ohne Erklärung und ohne Text davor oder danach. Format: {"mo":[...],"di":[...],"mi":[...],"do":[...],"fr":[...]}. In jede Liste kommen die Nummern der Schulstunden (1 bis 11), in denen ich an diesem Tag Unterricht habe. Freistunden, Mittagspausen und Pausen werden NICHT eingetragen. Zeitzuordnung: 1=07:40-08:25, 2=08:25-09:10, 3=09:30-10:15, 4=10:15-11:00, 5=11:15-12:00, 6=12:05-12:50, 7=12:55-13:40, 8=13:45-14:30, 9=14:35-15:20, 10=15:25-16:10, 11=16:15-17:00. Beispiel: Wenn ich montags Unterricht in der 1., 2., 3. und 5. Stunde habe, steht dort "mo":[1,2,3,5]. Hat mein Plan andere Zeiten, ordne jede Unterrichtsstunde der Stunde zu, die zeitlich am besten passt. Wenn der Screenshot nur einen Teil der Woche zeigt, trage nur diese Tage ein und lass die anderen Tage leer: []. Die Antwort muss ausschließlich der JSON-Code sein.';
+function parsePlan(t){
+  const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('Kein Code gefunden. Füge die Antwort der KI komplett ein.');
+  let o;try{o=JSON.parse(m[0])}catch(_){throw new Error('Der Code ist nicht lesbar. Bitte die KI die Antwort nochmal im genauen Format ausgeben lassen.')}
+  const d={};let n=0;
+  DK.forEach(k=>{const v=o[k]??o[k.toUpperCase()]??[];d[k]=[...new Set((Array.isArray(v)?v:[]).map(Number).filter(x=>Number.isInteger(x)&&x>=1&&x<=11))].sort((a,b)=>a-b);n+=d[k].length});
+  if(!n)throw new Error('In dem Code stehen keine Stunden.');
+  return d;
+}
+function plCard(){return `<h3>Mein Stundenplan</h3><div class=card><p class=m style="margin-top:0">Tippe die Stunden an, in denen du <b>Unterricht</b> hast. Nicht markiert heißt frei. Bei jedem Termin siehst du dann, ob du Zeit hast.</p>${grid(PL,1)}<p class=m style="font-size:13px">Violett = Unterricht · Grau = frei</p><button class=p data-a=plsave>Speichern</button>${PLn?' <span class=m>✓ gespeichert</span>':''}</div>
+  <h4>Oder per KI importieren</h4><div class=card><p class=m style="margin-top:0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude oder ChatGPT) einfügen und deinen Stundenplan-Screenshot anhängen (bei kleinen Handys bis zu zwei Screenshots). 3. Die Antwort der KI hier einfügen.</p><button data-a=plcopy>Prompt kopieren</button><textarea id=plin rows=4 placeholder="Antwort der KI hier einfügen…" style="margin-top:12px"></textarea><button class=p data-a=plimp>Stundenplan übernehmen</button><p class=m style="margin-bottom:0;font-size:13px">Das ersetzt die Tage, für die die KI Stunden gefunden hat. Danach kannst du im Raster noch ändern.</p></div>`}
+function plAll(){return '<h3>Stundenpläne aller</h3>'+(PLA.length?PLA.map(p=>`<details class=card><summary><b>${esc(p.n)}</b></summary><div style="margin-top:10px">${grid(p.d,0)}</div></details>`).join(''):'<div class="card m">Noch niemand hat einen Stundenplan eingetragen.</div>')}
+async function savePlan(){try{await setDoc(doc(db,'plans',U.uid),{n:U.displayName||U.email||'',d:PL,at:serverTimestamp()});PLn=true;render()}catch(x){alert(x.message)}}
 function evc(e,big){
   const[i1,i2]=prog(e.items,'d'),[p1,p2]=prog(e.pros,'p'),w=when(e);
-  return `<div class=ev data-a=open data-id=${e.id}><b>${esc(e.title)}</b>${e.notes?' 📝':''}<div class=chips>${w?`<span class=chip>🕒 ${esc(w)}</span>`:''}${e.place?`<span class=chip>📍 ${esc(e.place)}</span>`:''}</div>`
+  return `<div class=ev data-a=open data-id=${e.id}><b>${esc(e.title)}</b>${e.notes?' 📝':''}<div class=chips>${w?`<span class=chip>🕒 ${esc(w)}</span>`:''}${e.place?`<span class=chip>📍 ${esc(e.place)}</span>`:''}</div>${myBadge(e)}`
   +(big&&e.notes?`<p class=nt>${esc(e.notes.length>140?e.notes.slice(0,140)+'…':e.notes)}</p>`:'')
   +(big&&i2?`<div class=pr><span>Equipment ${i1}/${i2}</span><i><u style="width:${i1/i2*100}%"></u></i></div>`:'')
   +(big&&p2?`<div class=pr><span>Profis da ${p1}/${p2}</span><i><u style="width:${p1/p2*100}%"></u></i></div>`:'')+'</div>';
@@ -126,6 +168,7 @@ function home(){
   let h=`<div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}${A?'<span class=badge>Admin</span>':''}</h1></div>`;
   if(td.length)h+=`<section class=hero><h2>Heute · ${td.length==1?'1 Termin':td.length+' Termine'}</h2>${td.map(e=>evc(e,1)).join('')}</section>`;
   else h+=`<section class="hero free"><h2>Heute ist nichts geplant</h2>`+(up[0]?`<p>Nächster Termin: ${rel(up[0].date).toLowerCase()}, ${fd(up[0].date,{weekday:'long',day:'numeric',month:'long'})}</p>${evc(up[0],1)}`:'<p>Aktuell stehen keine Termine an.</p>')+'</section>';
+  if(!PLn)h+='<div class=card data-a=view data-k=set style="cursor:pointer">📋 Trag deinen Stundenplan ein, dann siehst du bei jedem Termin, ob du frei bist.</div>';
   const rest=(td.length?up:up.slice(1)).slice(0,3);
   if(rest.length)h+='<h3>Danach</h3>'+rest.map(rw).join('');
   if(MS[0])h+=`<h3>Neueste Nachricht</h3><div class=card data-a=view data-k=msg style="cursor:pointer">${esc(MS[0].t)}<br><span class=m>${esc(MS[0].n||'')}</span></div>`;
@@ -147,16 +190,16 @@ function setv(){
   const nm=U.displayName||U.email||'Gast',role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';
   return `<h1 class=pg>Einstellungen</h1><div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div>
   <div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button>'}<button class=x data-a=out>Abmelden</button></div></div>`
-  +(A?pwCard():'')+pushView()+'<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
+  +(A?pwCard():'')+plCard()+(A?plAll():'')+pushView()+'<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
 }
 function det(){
   const e=EV.find(x=>x.id==open);if(!e)return'';
   const row=(arr,a,k,txt)=>(arr||[]).map((x,i)=>`<label><input type=checkbox data-a=${a} data-i=${i} ${x[k]?'checked':''} ${A?'':'disabled'}> ${esc(x.n)}${txt(x)}</label>`).join('')||'<span class=m>–</span>';
   const me=!!U&&SU.some(s=>s.id==U.uid);
   return `<button data-a=back>‹ Zurück</button><h1 class=pg>${esc(e.title)}</h1>
-  <div class=m>${esc(e.date)}<br>${esc(when(e))}<br>${esc(e.place||'')}</div>
+  <div class=m>${esc(e.date)}<br>${esc(when(e))}<br>${esc(e.place||'')}</div>${myBadge(e)}
   ${e.notes?`<h4>Notizen</h4><div style="white-space:pre-wrap">${esc(e.notes)}</div>`:''}
-  <h4>Benötigt</h4>${row(e.items,'tick','d',()=>'')}
+  ${whoFree(e)}<h4>Benötigt</h4>${row(e.items,'tick','d',()=>'')}
   <h4>Profis</h4>${row(e.pros,'pres','p',x=>x.p?' ✅ da':' ⏳')}
   ${!U?'<p class=m>Zum Eintragen und Fragen bitte anmelden.</p>':`<h4>Eingetragen (${SU.length})</h4><div>${SU.map(s=>A?`<span class=tag>${esc(s.n)} <button class=x data-a=unjoin data-id=${s.id} style="border:0;background:none;padding:0 4px">✕</button></span> `:esc(s.n)).join(A?'':', ')||'<span class=m>Noch niemand</span>'}</div><br>
   <button class=p data-a=join>${me?'Austragen':'Eintragen'}</button>
@@ -177,7 +220,7 @@ function form(){
 }
 function render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn')&&ae.value)return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin')&&ae.value)return;
   const a=$('#app');
   if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Technik-Kalender</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
@@ -193,18 +236,24 @@ const upd=d=>updateDoc(doc(db,'events',open),d);
 
 // ---- Schulstunden (gelten für alle Tage) ----
 const LS=[null,['07:40','08:25'],['08:25','09:10'],['09:30','10:15'],['10:15','11:00'],['11:15','12:00'],['12:05','12:50'],['12:55','13:40'],['13:45','14:30'],['14:35','15:20'],['15:25','16:10'],['16:15','17:00']];
-const opt=v=>'<option value="">–</option>'+LS.slice(1).map((l,i)=>`<option value=${i+1} ${v==i+1?'selected':''}>${i+1}. Stunde (${l[0]}–${l[1]})</option>`).join('');
+LS.push(['09:10','09:30'],['11:00','11:15'],['12:00','12:05'],['12:50','12:55'],['13:40','13:45'],['14:30','14:35'],['16:10','16:15']);
+const PN={12:'Pause 1',13:'Pause 2',14:'Pause 3',15:'Pause 4',16:'Pause 5',17:'Pause 6',18:'Pause 7'};
+const slotName=i=>i>11?PN[i]:i+'. Stunde';
+const ORD=LS.map((l,i)=>i).slice(1).sort((a,b)=>LS[a][0]<LS[b][0]?-1:1);
+const opt=v=>'<option value="">–</option>'+ORD.map(i=>`<option value=${i} ${v==i?'selected':''}>${i>11?'⏸ '+PN[i]:i+'. Stunde'} (${LS[i][0]}–${LS[i][1]})</option>`).join('')+'<option value=99 '+(v==99?'selected':'')+'>Außerhalb der Schule (nur Uhrzeit)</option>';
 const lessonAt=t=>{for(let i=1;i<LS.length;i++)if(t>=LS[i][0]&&t<LS[i][1])return i;return 0};
 function when(e){
   let a=+e.s1||0,b=+e.s2||a,d=false;
+  if(a==99)return e.time?'Außerhalb der Schule · '+e.time+' Uhr':'Außerhalb der Schule';
   if(!a&&e.time){a=b=lessonAt(e.time);d=true}
   if(!a)return e.time||'';
-  if(b<a)b=a;
-  return(a==b?a+'. Stunde':a+'.–'+b+'. Stunde')+' · '+LS[a][0]+'–'+LS[b][1]+(d?' · ab '+e.time:'');
+  if(LS[b][0]<LS[a][0])b=a;
+  const nm=a==b?slotName(a):slotName(a)+' bis '+slotName(b);
+  return nm+' · '+LS[a][0]+'–'+LS[b][1]+(d?' · ab '+e.time:'');
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
@@ -254,7 +303,7 @@ const calOk=()=>!!GT&&Date.now()<GX;
 const hexId=s=>'tk'+[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
 function span(e){
   let a=+e.s1||0,b=+e.s2||a;
-  if(a){if(b<a)b=a;return[e.date+'T'+LS[a][0]+':00',e.date+'T'+LS[b][1]+':00']}
+  if(a&&a!=99){if(LS[b][0]<LS[a][0])b=a;return[e.date+'T'+LS[a][0]+':00',e.date+'T'+LS[b][1]+':00']}
   if(e.time){const[h,m]=e.time.split(':').map(Number),t=Math.min(h*60+m+60,1439);
     return[e.date+'T'+e.time+':00',e.date+'T'+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+':00']}
   return null;
@@ -317,6 +366,10 @@ document.addEventListener('click',async ev=>{
       localStorage.setItem('calOn_'+r.user.uid,'1');calMsg='';render();calSync()}catch(x){alert(x.message)}}
   else if(a=='caloff'){localStorage.removeItem('calOn_'+U.uid);GT='';sessionStorage.removeItem('gt');calMsg='';render()}
   else if(a=='login'){const pw=($('#pw')&&$('#pw').value||'').trim();if(pw)lsSet('tkpw',pw);signInWithPopup(auth,new GoogleAuthProvider()).catch(x=>alert(x.message))}
+  else if(a=='cell'){const k=t.dataset.k,l=+t.dataset.l,d=JSON.parse(JSON.stringify(PL)),st=new Set(d[k]||[]);st.has(l)?st.delete(l):st.add(l);d[k]=[...st].sort((x,y)=>x-y);PL=d;render();savePlan()}
+  else if(a=='plsave')savePlan();
+  else if(a=='plcopy'){try{await navigator.clipboard.writeText(PROMPT);alert('Prompt kopiert. Füge ihn in einen KI-Chat ein und hänge deinen Stundenplan an.')}catch(_){prompt('Prompt kopieren:',PROMPT)}}
+  else if(a=='plimp'){try{const d=parsePlan($('#plin').value),n={...PL};DK.forEach(k=>{if(d[k].length)n[k]=d[k]});PL=n;$('#plin').value='';await savePlan();alert('Stundenplan übernommen. Prüfe ihn im Raster.')}catch(x){alert(x.message)}}
   else if(a=='pw'){const v=($('#pw2')&&$('#pw2').value||'').trim();if(!v)return;lsSet('tkpw',v);pwErr='';await access(true)}
   else if(a=='pwset'){const v=($('#pwn')&&$('#pwn').value||'').trim();if(v.length<4)return alert('Das Passwort braucht mindestens 4 Zeichen.');if(!confirm('Passwort ändern? Alle außer Admins müssen dann das neue Passwort eingeben.'))return;try{await setDoc(doc(db,'config','access'),{pw:v});$('#pwn').value='';alert('Passwort geändert.')}catch(x){alert(x.message)}}
   else if(a=='out'){lsSet('tkpw','');closeSubs();open=edit=null;G=false;view='home';signOut(auth)}
@@ -331,10 +384,11 @@ document.addEventListener('click',async ev=>{
   else if(a=='edit'){edit={...e};render()}
   else if(a=='save'){
     const old=edit.id?EV.find(x=>x.id==edit.id):{},was=(arr,k,n)=>!!(arr||[]).find(o=>o.n==n&&o[k]);
-    const d={title:$('#f-ti').value.trim(),date:$('#f-d').value,time:$('#f-t').value||(+$('#f-s1').value?LS[+$('#f-s1').value][0]:''),s1:+$('#f-s1').value||0,s2:+$('#f-s1').value?(+$('#f-s2').value||0):0,place:$('#f-p').value.trim(),notes:$('#f-n').value.trim(),
+    const d={title:$('#f-ti').value.trim(),date:$('#f-d').value,time:$('#f-t').value||(+$('#f-s1').value&&+$('#f-s1').value!=99?LS[+$('#f-s1').value][0]:''),s1:+$('#f-s1').value||0,s2:+$('#f-s1').value&&+$('#f-s1').value!=99?(+$('#f-s2').value||0):0,place:$('#f-p').value.trim(),notes:$('#f-n').value.trim(),
       items:lines($('#f-i').value).map(n=>({n,d:was(old.items,'d',n)})),pros:lines($('#f-r').value).map(n=>({n,p:was(old.pros,'p',n)}))};
     if(!d.title||!d.date)return alert('Titel und Datum fehlen');
-    if(d.s2&&d.s2<d.s1)return alert('„Bis Stunde“ darf nicht vor „Von Stunde“ liegen');
+    if(d.s1==99&&!d.time)return alert('Bei „Außerhalb der Schule“ bitte eine genaue Uhrzeit angeben.');
+    if(d.s2&&LS[d.s2][0]<LS[d.s1][0])return alert('„Bis Stunde“ darf nicht vor „Von Stunde“ liegen');
     try{edit.id?await updateDoc(doc(db,'events',edit.id),d):await addDoc(collection(db,'events'),d)}catch(x){return alert(x.message)}
     sel=d.date;edit=null;render()}
   else if(a=='del'){if(confirm('Termin löschen?')){await deleteDoc(doc(db,'events',open));closeSubs();open=null;render()}}
