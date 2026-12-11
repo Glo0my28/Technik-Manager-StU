@@ -128,6 +128,22 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .pcrumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:10px 0 6px;font-size:13px;color:var(--m)}.pcrumb button{padding:4px 10px;font-size:13px}
 .pmenu{display:flex;gap:6px;flex-wrap:wrap;padding:2px 8px 10px}.pmenu button{font-size:13px;padding:6px 10px}
 .prow.fold{background:var(--c2)}
+.lv{grid-template-columns:minmax(0,1fr)}
+.lplayer{min-width:0}.pwrap{display:grid;gap:16px}
+#pl{max-height:min(46vh,460px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+.pnow{font-size:clamp(22px,3.2vw,34px);line-height:1.2;min-height:2.4em}
+.ptr{gap:12px}.ptr button{padding:16px 22px;font-size:26px}.ptr .big{padding:16px 46px}
+.pmode button{padding:14px 6px;font-size:15px}.popt button{font-size:14px;padding:10px 14px}
+.pctl,.plib{min-width:0}
+@media(min-width:720px){
+.lv{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"tools tools" "clock timers" "player player";align-items:start}
+.lv>.ltools{grid-area:tools}.lv>.lclock{grid-area:clock}.lv>.ltimers{grid-area:timers}.lv>.lplayer{grid-area:player}
+.lc{font-size:clamp(56px,8vw,120px)}
+}
+@media(min-width:900px){
+.pwrap{grid-template-columns:minmax(320px,.85fr) minmax(0,1.15fr);gap:30px;align-items:start}
+#pl{max-height:min(58vh,620px)}
+}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -454,7 +470,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
@@ -804,6 +820,7 @@ function drawPL(){
     h+=`<div class=popt>${B('pnf',null,'＋ Ordner')}${B('pdeep',null,'▶ Ordner abspielen')}${B('poff',null,'⬇ Offline laden')}</div>`;
   }
   h+=`<div class=padd>${B('padd',null,'＋ '+(sh?'Hochladen (für alle Admins)':'Dateien hinzufügen'),'p')}</div>`;
+  const hh=h;h='';
   if(sh){
     folderKids(LV.fid).forEach(f=>{
       h+=`<div class="prow fold" data-l=pgf data-f="${f.id}"><span class=pnm>📁 ${esc(f.n)}</span><span class=m style="font-size:12px">${deepKeys(f.id).length}</span><button data-l=pfm data-f="${f.id}" aria-label="Ordner-Optionen">⋯</button></div>`;
@@ -820,7 +837,7 @@ function drawPL(){
     }
   });
   if(!items.length&&!(sh&&folderKids(LV.fid).length))h+=`<p class=m style="margin:10px 0">${sh?'Dieser Ordner ist leer. Mit „Hochladen“ landen Dateien hier und sind sofort für alle Admins da.':'Noch keine Dateien. Mit „Dateien hinzufügen“ MP3 oder WAV vom Gerät laden. Sie bleiben nur auf diesem Gerät.'}</p>`;
-  el.innerHTML=h;
+  g$('plh').innerHTML=hh;el.innerHTML=h;
 }
 
 function buildLive(){
@@ -832,15 +849,15 @@ function buildLive(){
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
 <div class=tml2 id=ltl></div></section>
-<section class="tile lplayer"><h4>Musik &amp; Sounds</h4><div class=pnow id=pn></div>
+<section class="tile lplayer"><h4>Musik &amp; Sounds</h4><div class=pwrap><div class=pctl><div class=pnow id=pn></div>
 <input type=range id=pseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=pcur>0:00</span><span id=pdur>0:00</span></div>
 <div class=ptr><button data-l=pprev aria-label="Zurück">⏮</button><button class="p big" id=pplay data-l=pplay aria-label="Abspielen oder Pause">▶</button><button data-l=pnext aria-label="Weiter">⏭</button><button data-l=pstop aria-label="Stopp">⏹</button></div>
 <div class=pmode id=pmode role=group aria-label="Abspielmodus"><button data-l=pm data-k=single>▶ Einzeln</button><button data-l=pm data-k=all>⏭ Alle</button><button data-l=pm data-k=shuffle>🔀 Shuffle</button></div>
 <p class=m id=pmh style="font-size:12px;margin:0 0 8px"></p>
 <div class=popt><button data-l=ploop id=bloop>🔁 Wiederholen</button>${volOK?'<button data-l=pfade>Ausblenden</button>':''}</div>
 ${volOK?'<input type=range id=pvol min=0 max=1 step=.01 value=1 aria-label="Lautstärke">':''}
-<input type=file id=pfile accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
-<div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></section></div>`;
+</div><div class=plib><input type=file id=pfile accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
+<div id=plh></div><div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></div></div></section></div>`;
   drawTools();drawTimers();drawPL();drawNow();refreshCached();
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
   live.addEventListener('input',e=>{const i=e.target.id;if(i=='pseek'&&isFinite(AU.duration))AU.currentTime=e.target.value/1000*AU.duration;if(i=='pvol'&&!fadeI)AU.volume=+e.target.value});
