@@ -464,6 +464,7 @@ mark{background:rgba(255,138,61,.35);color:inherit;border-radius:4px;padding:0 2
 @media(max-height:780px){#live .pdside .pnext,#live .pdside .pvol{display:none}}
 @media(max-height:660px){#live .pdside .prm{display:none}}
 .pdr.split .pdbar2 #pmp2,.pdr.split .pdbar2 button[data-l]{display:none}
+.att label{display:flex;align-items:flex-start;gap:8px;min-width:0;overflow-wrap:anywhere}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -640,7 +641,7 @@ const visTag=q=>q.vis=='admin'?' <span class=m>🔒 nur Admins</span>':q.vis=='s
 function visBtns(q){
   const v=q.vis||'all',b=(k,l)=>`<button data-a=qvis data-id=${q.id} data-v=${k}>${v==k?'✓ ':''}${l}</button> `;
   let h='<span class=m>Sichtbar für:</span> '+b('all','Alle')+b('admin','Nur Admins')+`<button data-a=qsel data-id=${q.id}>${v=='some'?'✓ ':''}Auswählen…</button>`;
-  if(selq==q.id)h+='<div class=card>'+(MEM.map(m=>`<label style="display:block"><input type=checkbox data-a=qto data-u=${m.id} ${qSel.has(m.id)?'checked':''}> ${esc(m.n||m.id)}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>')+`<p><button class=p data-a=qsave data-id=${q.id}>Speichern</button></p></div>`;
+  if(selq==q.id)h+='<div class=card>'+(MEM.map(m=>`<label style="display:block"><input type=checkbox data-a=qto data-u=${m.id} ${qSel.has(m.id)?'checked':''}> ${esc(memName(m))}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>')+`<p><button class=p data-a=qsave data-id=${q.id}>Speichern</button></p></div>`;
   return h;
 }
 function attSec(e){
@@ -681,14 +682,21 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡']]]],'msg',k=>k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['people','Personen','Angemeldete Personen entfernen','👥']]]],'msg',k=>k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+}
+const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
+function peopleView(){
+  const rows=MEM.map(m=>`<div class=card><b>${esc(memName(m))}</b>${m.id==(U&&U.uid)?' <span class=m>(du)</span>':''}<br><span class=m style="word-break:break-all">ID ${esc(String(m.id).slice(0,10))}…</span>${m.id==(U&&U.uid)?'':` <button class=x data-a=memdel data-id=${m.id}>Löschen</button>`}</div>`).join('');
+  return '<h3>Personen</h3><p class=m style="margin-top:0">Alle, die sich angemeldet haben. „Löschen“ entfernt sie aus dieser Liste und aus der Auswahl. Wer das Passwort noch kennt, erscheint beim nächsten Öffnen der App wieder. Zum endgültigen Sperren das Zugangspasswort ändern.</p>'
+   +(MEM.length?'<div class=cols>'+rows+'</div>':'<p class=m>Noch keine Personen.</p>')
+   +(MEM.length>1?'<p><button class=x data-a=memclean>Alle außer mir löschen</button></p>':'');
 }
 function vaultView(){
   let h='<h3>Zugänge &amp; WLAN</h3><p class=m style="margin-top:0">Nur Admins sehen diese Liste. Mit „Senden“ geht ein Zugang als persönliche Nachricht nur an die gewählten Personen.</p>'
    +'<div class=card><input type=text id=vl placeholder="Name, z. B. WLAN Aula" autocomplete=off><input type=text id=vp placeholder="Passwort" autocomplete=off><input type=text id=vn placeholder="Notiz (optional)" autocomplete=off><button class=p data-a=vadd>Speichern</button></div>';
   h+=VT.length?'<div class=cols>'+VT.map(x=>{
     const sh=vShow.has(x.id);
-    const panel=vSel==x.id?`<div class=card><b>Senden an:</b><div class=att>${MEM.map(m=>`<label><input type=checkbox data-a=vto data-u=${m.id} ${vTo.has(m.id)?'checked':''}> ${esc(m.n||m.id)}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>'}</div><button class=p data-a=vgo data-id=${x.id}>Senden${vTo.size?' ('+vTo.size+')':''}</button></div>`:'';
+    const panel=vSel==x.id?`<div class=card><b>Senden an:</b><div class=att>${MEM.map(m=>`<label><input type=checkbox data-a=vto data-u=${m.id} ${vTo.has(m.id)?'checked':''}> ${esc(memName(m))}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>'}</div><button class=p data-a=vgo data-id=${x.id}>Senden${vTo.size?' ('+vTo.size+')':''}</button></div>`:'';
     return `<div class=card><b>${esc(x.l)}</b>${x.n?`<br><span class=m>${esc(x.n)}</span>`:''}<div class=pwl><code>${sh?esc(x.p):'••••••••'}</code></div><div class=stack><button data-a=vshow data-id=${x.id}>${sh?'Verbergen':'Anzeigen'}</button><button data-a=vcopy data-id=${x.id}>Kopieren</button><button class=p data-a=vsel data-id=${x.id}>${vSel==x.id?'Abbrechen':'Senden…'}</button><button class=x data-a=vdel data-id=${x.id}>Löschen</button></div>${panel}</div>`}).join('')+'</div>':'<p class=m>Noch nichts gespeichert.</p>';
   return h;
 }
@@ -885,7 +893,7 @@ function msgView(bare){
   const dm=A?DM:DM.filter(m=>(m.to||[]).includes(U.uid));
   const dmH=dm.length?'<h3>'+(A?'An Admins oder Personen gesendet':'Nur für dich')+'</h3><div class=cols>'+dm.map(m=>`<div class=card>🔒 <span style="white-space:pre-wrap">${esc(m.t)}</span><br><span class=m>${A?'An: '+esc((m.toN||[]).join(', ')):esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=dmdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'';
   return (bare?'':pgh('Nachrichten'))+(A?`<div class=popt style="margin-top:6px"><button class="${msMode=='all'?'on':''}" data-a=msmode data-k=all>Alle</button><button class="${msMode=='adm'?'on':''}" data-a=msmode data-k=adm>Nur Admins</button><button class="${msMode=='one'?'on':''}" data-a=msmode data-k=one>Bestimmte Person</button></div>
-   ${msMode=='one'?`<div class=card style="margin:0 0 8px"><b>Senden an:</b><div class=att>${MEM.map(m=>`<label><input type=checkbox data-a=msto data-u=${m.id} ${msTo.has(m.id)?'checked':''}> ${esc(m.n||m.id)}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>'}</div></div>`:''}
+   ${msMode=='one'?`<div class=card style="margin:0 0 8px"><b>Senden an:</b><div class=att>${MEM.map(m=>`<label><input type=checkbox data-a=msto data-u=${m.id} ${msTo.has(m.id)?'checked':''}> ${esc(memName(m))}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>'}</div><button class=lnk data-a=sub data-k=people>Personen verwalten</button></div>`:''}
    <textarea id=mi rows=2 placeholder="${msMode=='all'?'Kurznachricht an alle…':msMode=='adm'?'Nachricht nur an Admins…':'Nachricht nur an die gewählten Personen…'}">${esc(msDraft)}</textarea><button class=p data-a=msend>Senden${msMode=='one'&&msTo.size?' ('+msTo.size+')':''}</button>
    <p class=m style="margin:6px 0 10px">${msMode=='all'?'Alle sehen die Nachricht, dazu kommt eine ntfy-Meldung.':msMode=='adm'?'Nur Admins sehen die Nachricht, dazu kommt eine ntfy-Meldung an die Admins.':'Nur die gewählten Personen sehen die Nachricht. Es gibt keine ntfy-Meldung.'}</p>`:dmH)
    +(MS.length?'<div class=cols>'+MS.map(m=>`<div class=card>${esc(m.t)}<br><span class=m>${esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=mdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'<p class=m>Keine Nachrichten</p>')
@@ -1822,12 +1830,14 @@ document.addEventListener('click',async ev=>{
   else if(a=='vapidsave'){const v=($('#vpk')&&$('#vpk').value||'').trim();lsSet('tkvapid',v);await pushOn(false)}
   else if(a=='pushtest'){if(!(await notify('Test-Benachrichtigung','Wenn du das siehst, funktionieren Benachrichtigungen auf diesem Gerät.')))alert('Test fehlgeschlagen'+(NOTI.err?': '+NOTI.err:'. Erst „Benachrichtigungen aktivieren“ tippen und erlauben.'))}
   else if(a=='copytok'){try{await navigator.clipboard.writeText(tok);alert('Token kopiert')}catch(_){prompt('Token:',tok)}}
+  else if(a=='memdel'){const id=t.dataset.id,m=MEM.find(x=>x.id==id);if(!id||!confirm((m?memName(m):'Diese Person')+' aus der Liste löschen?'))return;try{await deleteDoc(doc(db,'members',id));msTo.delete(id);vTo.delete(id)}catch(x){alert(x.message)}}
+  else if(a=='memclean'){const ids=MEM.filter(x=>x.id!=U.uid).map(x=>x.id);if(!ids.length||!confirm(ids.length+' Personen aus der Liste löschen? Nur du bleibst übrig.'))return;try{for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(id=>b.delete(doc(db,'members',id)));await b.commit()}msTo.clear();vTo.clear()}catch(x){alert(x.message)}}
   else if(a=='msmode'){msDraft=($('#mi')||{}).value||'';msMode=t.dataset.k;render()}
   else if(a=='msto'){const u=t.dataset.u;msTo.has(u)?msTo.delete(u):msTo.add(u)}
   else if(a=='msend'){const v=$('#mi').value.trim();if(!v)return;try{
     if(msMode=='all'){await addDoc(collection(db,'messages'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});ntfy('Nachricht von '+myN(),v,3,['speech_balloon'],'all')}
     else if(msMode=='adm'){await addDoc(collection(db,'dm'),{t:v,n:myN(),uid:U.uid,to:[],toN:['Alle Admins'],adm:true,at:serverTimestamp()});ntfy('Admin-Nachricht von '+myN(),v,3,['speech_balloon'])}
-    else{if(!msTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>msTo.has(m.id)).map(m=>m.n||m.id);await addDoc(collection(db,'dm'),{t:v,n:myN(),uid:U.uid,to:[...msTo],toN:nm,at:serverTimestamp()});alert('Gesendet an: '+nm.join(', '))}
+    else{if(!msTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>msTo.has(m.id)).map(m=>memName(m));await addDoc(collection(db,'dm'),{t:v,n:myN(),uid:U.uid,to:[...msTo],toN:nm,at:serverTimestamp()});alert('Gesendet an: '+nm.join(', '))}
     msDraft='';$('#mi').value='';render()}catch(x){alert(x.message)}}
   else if(a=='mdel'){if(confirm('Nachricht löschen?'))deleteDoc(doc(db,'messages',t.dataset.id))}
   else if(a=='calon'){const pr=new GoogleAuthProvider();pr.addScope('https://www.googleapis.com/auth/calendar.events');
@@ -1880,7 +1890,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='vcopy'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;try{await navigator.clipboard.writeText(x.p);alert('Passwort kopiert')}catch(_){prompt('Passwort:',x.p)}}
   else if(a=='vsel'){vSel=vSel==t.dataset.id?'':t.dataset.id;vTo=new Set();render()}
   else if(a=='vto'){const u=t.dataset.u;vTo.has(u)?vTo.delete(u):vTo.add(u);render()}
-  else if(a=='vgo'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;if(!vTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>vTo.has(m.id)).map(m=>m.n||m.id);try{await addDoc(collection(db,'dm'),{t:'🔑 '+x.l+'\nPasswort: '+x.p+(x.n?'\n'+x.n:''),n:myN(),uid:U.uid,to:[...vTo],toN:nm,at:serverTimestamp()});vSel='';vTo=new Set();render();alert('Gesendet an: '+nm.join(', '))}catch(x2){alert(x2.message)}}
+  else if(a=='vgo'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;if(!vTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>vTo.has(m.id)).map(m=>memName(m));try{await addDoc(collection(db,'dm'),{t:'🔑 '+x.l+'\nPasswort: '+x.p+(x.n?'\n'+x.n:''),n:myN(),uid:U.uid,to:[...vTo],toN:nm,at:serverTimestamp()});vSel='';vTo=new Set();render();alert('Gesendet an: '+nm.join(', '))}catch(x2){alert(x2.message)}}
   else if(a=='vdel'){if(confirm('Zugang löschen?'))deleteDoc(doc(db,'secrets',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='dmdel'){if(confirm('Persönliche Nachricht löschen?'))deleteDoc(doc(db,'dm',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='ans'){const v=prompt('Antwort:');if(v)updateDoc(doc(db,'events',open,'questions',t.dataset.id),{a:v})}
