@@ -513,7 +513,7 @@ function startData(){
     if(!init)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites)notify('Neue Nachricht',c.doc.data().t)});
     init=false;render()},e=>{if(e.code=='permission-denied'&&!A)lock()});
   plU=onSnapshot(doc(db,'plans',U.uid),sn=>{PLn=sn.exists();PL=PLn?(sn.data().d||{}):{};render()},()=>{});
-  {let di=true;dmU=onSnapshot(A?query(collection(db,'dm'),orderBy('at','desc')):query(collection(db,'dm'),where('to','array-contains',U.uid)),sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.at&&b.at.seconds)||9e9)-((a.at&&a.at.seconds)||9e9));if(!di)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites&&(c.doc.data().to||[]).includes(U.uid))notify('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.')});di=false;render()},()=>{})}
+  {let di=true;dmU=onSnapshot(A?query(collection(db,'dm'),orderBy('at','desc')):query(collection(db,'dm'),where('to','array-contains',U.uid)),sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.at&&b.at.seconds)||9e9)-((a.at&&a.at.seconds)||9e9));if(!di)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if((d.to||[]).includes(U.uid))notify('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.');else if(A&&d.adm&&d.uid!=U.uid)notify('Nachricht an Admins',d.t)}});di=false;render()},()=>{})}
   if(A)secU=onSnapshot(collection(db,'secrets'),sn=>{VT=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));render()},()=>{});
   if(A){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(A)plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
@@ -767,13 +767,13 @@ function form(){
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq')&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq')&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
   if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Technik-Kalender</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
-  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
+  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
@@ -875,15 +875,19 @@ function pushView(){
   <div class=m style="margin:4px 0">${NQ.length?'⏳ '+NQ.length+' Meldung(en) warten auf Versand'+(NST.err?' ('+esc(NST.err)+')':''):'✅ Nichts ausstehend'} · zuletzt gesendet: ${last}</div>
   <p><button class=p data-a=ntfytest>Test an mich senden</button>${NQ.length?' <button data-a=ntfyflush>Jetzt erneut senden</button>':''}</p></div>
   ${row('Alle Meldungen',NTFY_TOPIC+'_Alle','Nachrichten, neue und geänderte Termine')}
-  ${row('Nur für mich',ntfyMe(),'Persönliche Nachrichten und Zugänge (ohne Inhalt in der Meldung)')}
-  ${A?row('Admin',NTFY_TOPIC,'Zusagen, Fragen, Defekte und Funk'):''}
+  ${row('Nur für mich (Test)',ntfyMe(),'Nur für den Test-Knopf. Persönliche Nachrichten gehen bewusst nicht über ntfy.')}
+  ${A?row('Admin',NTFY_TOPIC,'Admin-Nachrichten, Zusagen, Fragen, Defekte und Funk'):''}
   <details class=card style="margin-top:10px"><summary><b>Erweitert: Web-Push</b></summary><p class=m style="margin:6px 0">Nur nötig, wenn du Mitteilungen ohne ntfy-App willst. Braucht <code>sw.js</code> und einen VAPID-Schlüssel.</p>${webPushView()}</details>`;
 }
+var msMode='all',msTo=new Set(),msDraft='';
 function msgView(bare){
   const f=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
   const dm=A?DM:DM.filter(m=>(m.to||[]).includes(U.uid));
-  const dmH=dm.length?'<h3>'+(A?'Persönlich gesendet':'Nur für dich')+'</h3><div class=cols>'+dm.map(m=>`<div class=card>🔒 <span style="white-space:pre-wrap">${esc(m.t)}</span><br><span class=m>${A?'An: '+esc((m.toN||[]).join(', ')):esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=dmdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'';
-  return (bare?'':pgh('Nachrichten'))+(A?`<textarea id=mi rows=2 placeholder="Kurznachricht an alle…"></textarea><button class=p data-a=msend>Senden</button>`:dmH)
+  const dmH=dm.length?'<h3>'+(A?'An Admins oder Personen gesendet':'Nur für dich')+'</h3><div class=cols>'+dm.map(m=>`<div class=card>🔒 <span style="white-space:pre-wrap">${esc(m.t)}</span><br><span class=m>${A?'An: '+esc((m.toN||[]).join(', ')):esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=dmdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'';
+  return (bare?'':pgh('Nachrichten'))+(A?`<div class=popt style="margin-top:6px"><button class="${msMode=='all'?'on':''}" data-a=msmode data-k=all>Alle</button><button class="${msMode=='adm'?'on':''}" data-a=msmode data-k=adm>Nur Admins</button><button class="${msMode=='one'?'on':''}" data-a=msmode data-k=one>Bestimmte Person</button></div>
+   ${msMode=='one'?`<div class=card style="margin:0 0 8px"><b>Senden an:</b><div class=att>${MEM.map(m=>`<label><input type=checkbox data-a=msto data-u=${m.id} ${msTo.has(m.id)?'checked':''}> ${esc(m.n||m.id)}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>'}</div></div>`:''}
+   <textarea id=mi rows=2 placeholder="${msMode=='all'?'Kurznachricht an alle…':msMode=='adm'?'Nachricht nur an Admins…':'Nachricht nur an die gewählten Personen…'}">${esc(msDraft)}</textarea><button class=p data-a=msend>Senden${msMode=='one'&&msTo.size?' ('+msTo.size+')':''}</button>
+   <p class=m style="margin:6px 0 10px">${msMode=='all'?'Alle sehen die Nachricht, dazu kommt eine ntfy-Meldung.':msMode=='adm'?'Nur Admins sehen die Nachricht, dazu kommt eine ntfy-Meldung an die Admins.':'Nur die gewählten Personen sehen die Nachricht. Es gibt keine ntfy-Meldung.'}</p>`:dmH)
    +(MS.length?'<div class=cols>'+MS.map(m=>`<div class=card>${esc(m.t)}<br><span class=m>${esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=mdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'<p class=m>Keine Nachrichten</p>')
    +(A?dmH:'')
    +'<p class=m>Wer die App offen hat und Benachrichtigungen erlaubt hat, bekommt neue Nachrichten sofort als Mitteilung.</p>';
@@ -1818,7 +1822,13 @@ document.addEventListener('click',async ev=>{
   else if(a=='vapidsave'){const v=($('#vpk')&&$('#vpk').value||'').trim();lsSet('tkvapid',v);await pushOn(false)}
   else if(a=='pushtest'){if(!(await notify('Test-Benachrichtigung','Wenn du das siehst, funktionieren Benachrichtigungen auf diesem Gerät.')))alert('Test fehlgeschlagen'+(NOTI.err?': '+NOTI.err:'. Erst „Benachrichtigungen aktivieren“ tippen und erlauben.'))}
   else if(a=='copytok'){try{await navigator.clipboard.writeText(tok);alert('Token kopiert')}catch(_){prompt('Token:',tok)}}
-  else if(a=='msend'){const v=$('#mi').value.trim();if(v){try{await addDoc(collection(db,'messages'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});ntfy('Nachricht von '+myN(),v,3,['speech_balloon'],'all');$('#mi').value='';render()}catch(x){alert(x.message)}}}
+  else if(a=='msmode'){msDraft=($('#mi')||{}).value||'';msMode=t.dataset.k;render()}
+  else if(a=='msto'){const u=t.dataset.u;msTo.has(u)?msTo.delete(u):msTo.add(u)}
+  else if(a=='msend'){const v=$('#mi').value.trim();if(!v)return;try{
+    if(msMode=='all'){await addDoc(collection(db,'messages'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});ntfy('Nachricht von '+myN(),v,3,['speech_balloon'],'all')}
+    else if(msMode=='adm'){await addDoc(collection(db,'dm'),{t:v,n:myN(),uid:U.uid,to:[],toN:['Alle Admins'],adm:true,at:serverTimestamp()});ntfy('Admin-Nachricht von '+myN(),v,3,['speech_balloon'])}
+    else{if(!msTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>msTo.has(m.id)).map(m=>m.n||m.id);await addDoc(collection(db,'dm'),{t:v,n:myN(),uid:U.uid,to:[...msTo],toN:nm,at:serverTimestamp()});alert('Gesendet an: '+nm.join(', '))}
+    msDraft='';$('#mi').value='';render()}catch(x){alert(x.message)}}
   else if(a=='mdel'){if(confirm('Nachricht löschen?'))deleteDoc(doc(db,'messages',t.dataset.id))}
   else if(a=='calon'){const pr=new GoogleAuthProvider();pr.addScope('https://www.googleapis.com/auth/calendar.events');
     try{const r=await signInWithPopup(auth,pr),c=GoogleAuthProvider.credentialFromResult(r);
@@ -1870,7 +1880,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='vcopy'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;try{await navigator.clipboard.writeText(x.p);alert('Passwort kopiert')}catch(_){prompt('Passwort:',x.p)}}
   else if(a=='vsel'){vSel=vSel==t.dataset.id?'':t.dataset.id;vTo=new Set();render()}
   else if(a=='vto'){const u=t.dataset.u;vTo.has(u)?vTo.delete(u):vTo.add(u);render()}
-  else if(a=='vgo'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;if(!vTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>vTo.has(m.id)).map(m=>m.n||m.id);try{await addDoc(collection(db,'dm'),{t:'🔑 '+x.l+'\nPasswort: '+x.p+(x.n?'\n'+x.n:''),n:myN(),uid:U.uid,to:[...vTo],toN:nm,at:serverTimestamp()});ntfy('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.',4,['lock'],[...vTo]);vSel='';vTo=new Set();render();alert('Gesendet an: '+nm.join(', '))}catch(x2){alert(x2.message)}}
+  else if(a=='vgo'){const x=VT.find(v=>v.id==t.dataset.id);if(!x)return;if(!vTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>vTo.has(m.id)).map(m=>m.n||m.id);try{await addDoc(collection(db,'dm'),{t:'🔑 '+x.l+'\nPasswort: '+x.p+(x.n?'\n'+x.n:''),n:myN(),uid:U.uid,to:[...vTo],toN:nm,at:serverTimestamp()});vSel='';vTo=new Set();render();alert('Gesendet an: '+nm.join(', '))}catch(x2){alert(x2.message)}}
   else if(a=='vdel'){if(confirm('Zugang löschen?'))deleteDoc(doc(db,'secrets',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='dmdel'){if(confirm('Persönliche Nachricht löschen?'))deleteDoc(doc(db,'dm',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='ans'){const v=prompt('Antwort:');if(v)updateDoc(doc(db,'events',open,'questions',t.dataset.id),{a:v})}
@@ -2086,9 +2096,9 @@ function callStart(){
 var FKD={k:'',t:0};
 function funkAlert(d){
   if(!funkRx)return;
-  {const key=((FK[d.k]||FK.help)[0])+'|'+[d.n,d.r||d.t].filter(Boolean).join(' · '),now=Date.now();if(key==FKD.k&&now-FKD.t<20000)return;FKD={k:key,t:now}}
+  {const key=((FK[d.k]||FK.help)[0])+'|'+[d.n,d.r||d.t].filter(Boolean).join(' · ')+(d.g?' — '+d.g:''),now=Date.now();if(key==FKD.k&&now-FKD.t<20000)return;FKD={k:key,t:now}}
   pulse();try{navigator.vibrate&&navigator.vibrate([260,110,260,110,520])}catch(e){}
-  const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=[d.n,d.r||d.t].filter(Boolean).join(' · ');
+  const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=[d.n,d.r||d.t].filter(Boolean).join(' · ')+(d.g?' — '+d.g:'');
   b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><button data-a=funkok>OK</button>';
   b.classList.add('on');clearTimeout(funkT);funkT=setTimeout(()=>b.classList.remove('on'),10000);
   if(document.visibilityState!='visible')notify('Funk: '+lab,who,{silent:true,tag:'funk',renotify:true});
@@ -2116,15 +2126,16 @@ function ntfyListen(){
   es.onerror=()=>{NESok=false;try{es.close()}catch(_){}if(NES===es)NES=null;clearTimeout(NEST);NEST=setTimeout(ntfyListen,A?4000:0)};
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&A&&U&&!NES)ntfyListen()});
-function funkSend(k){
+function funkSend(k,why){
   if(!U||!FK[k])return;
   if(!A&&k!='help')return;
   if(Date.now()-funkLast<(A?3000:10000)){if(!A)flash('Hilfe wurde gerade erst gesendet');return}
   funkLast=Date.now();
+  const g=String(why||'').replace(/\s+/g,' ').trim().slice(0,140),gi=g$('fkr');if(gi)gi.value='';
   const e=EV.find(x=>x.date==today());
   try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
-  addDoc(collection(db,'calls'),{k,u:U.uid,n:myN(),r:e?(e.room||e.place||''):'',t:e?e.title:'',at:serverTimestamp()}).catch(x=>{if(A)fail(x)});
-  ntfy('Funk: '+FK[k][0],[myN(),e?(e.room||e.place||e.title):''].filter(Boolean).join(' · ')||'Hilfe angefordert',k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
+  addDoc(collection(db,'calls'),{k,u:U.uid,n:myN(),r:e?(e.room||e.place||''):'',t:e?e.title:'',g,at:serverTimestamp()}).catch(x=>{if(A)fail(x)});
+  ntfy('Funk: '+FK[k][0],[myN(),e?(e.room||e.place||e.title):''].filter(Boolean).join(' · ')+(g?' — '+g:''),k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
   CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
   if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');else if(!A)flash('Hilfe gesendet – die Admins wurden benachrichtigt');
   funkRedraw();setTimeout(funkRedraw,2600);
@@ -2133,9 +2144,9 @@ function funkRedraw(){funkDraw();if(view=='more'&&sub=='funk')render()}
 function funkPanel(){
   const f=t=>t&&t.toDate?t.toDate().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
   const sent=Date.now()-funkLast<2500;
-  if(!A)return '<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button><p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen.</p>';
-  const log=CALLS.slice(0,5).map(c=>'<div class=fl><span class=m>'+f(c.at)+'</span><b>'+esc((FK[c.k]||FK.help)[0])+'</b><span class=m>'+esc([c.n,c.r].filter(Boolean).join(' · '))+'</span></div>').join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
-  return '<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
+  if(!A)return '<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button><p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen und, wenn du willst, deinem Grund.</p>';
+  const log=CALLS.slice(0,5).map(c=>'<div class=fl><span class=m>'+f(c.at)+'</span><b>'+esc((FK[c.k]||FK.help)[0])+'</b><span class=m>'+esc([c.n,c.r].filter(Boolean).join(' · ')+(c.g?' — '+c.g:''))+'</span></div>').join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
+  return '<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
    +'<div class=fk-row>'+['sound','light','stop'].map(k=>'<button data-a=fk data-k='+k+'>'+FK[k][0]+'</button>').join('')+'</div>'
    +'<label class=fk-sw><input type=checkbox data-a=funkrx '+(funkRx?'checked':'')+'> Funk auf diesem Gerät empfangen</label>'
    +'<div class=fk-log><h4>Zuletzt</h4>'+log+'</div><button class=lnk data-a=funktest>Roten Puls testen</button>';
@@ -2143,7 +2154,9 @@ function funkPanel(){
 function funkDraw(){
   const s=g$('fsh');if(!s)return;
   if(!funkOpen){s.hidden=true;s.innerHTML='';return}
+  const o=g$('fkr'),ov=o&&funkOpen?o.value:'',of=!!o&&document.activeElement===o;
   s.hidden=false;s.innerHTML='<div class=fsb role=dialog aria-label="Funk"><div class=fhd><h2>Funk</h2><button class=ib data-a=funkclose aria-label="Schließen">'+ic('x')+'</button></div>'+funkPanel()+'</div>';
+  if(ov||of){const n=g$('fkr');if(n){n.value=ov;if(of)n.focus()}}
 }
 function funkPage(){
   return '<h3>Funk</h3><div class=card><p class=m style="margin-top:0">Ein Fingertipp schickt allen Admins einen stillen Ruf. Auf dem iPad pulsiert der Bildschirm kurz rot, auf Android-Handys vibriert es zusätzlich. Es gibt keinen Ton. Der Ruf kommt an, solange die App beim Empfänger geöffnet ist.</p><p class=m style="margin:0 0 10px">Empfang: '+(NESok?'✅ über ntfy verbunden':'⏳ verbindet …')+'</p>'+funkPanel()+'</div>';
@@ -2276,7 +2289,7 @@ document.addEventListener('click',async ev=>{
     else if(a=='patchimg'){const e=EV.find(x=>x.id==open);if(!e)return;const b=await patchImage(e);await shareFile(b,'Kanalliste-'+e.date+'.png','image/png','Kanalliste · '+e.title)}
     else if(a=='funk'){funkOpen=true;funkDraw()}
     else if(a=='funkclose'){funkOpen=false;funkDraw()}
-    else if(a=='fk')funkSend(k)
+    else if(a=='fk')funkSend(k,(g$('fkr')||{}).value)
     else if(a=='funkrx'){funkRx=t.checked;lsSet('tkfunk',funkRx?'':'0')}
     else if(a=='funkok'){g$('funkb').classList.remove('on')}
     else if(a=='funktest'){pulse();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
