@@ -266,6 +266,48 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .pnext[hidden]{display:none}
 .pnl{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a2)}
 .pnt{min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Player: nichts mehr abgeschnitten ===== */
+.pnext{padding:9px 14px}
+@media(min-width:720px){
+.lmusic{height:auto;min-height:0;grid-template-rows:auto;align-items:start}
+.lmusic>.pcard{overflow:visible}
+.lmusic>.plibc{min-height:360px;max-height:max(360px,calc(100vh - 335px));max-height:max(360px,calc(100dvh - 335px))}
+}
+@media(max-width:719px){
+#live[data-t=music] .lmusic>.pcard{gap:10px;padding:12px}
+#live[data-t=music] .part{width:60px;height:60px;border-radius:18px}
+#live[data-t=music] .part svg{width:28px;height:28px}
+#live[data-t=music] .pnow{font-size:19px}
+#live[data-t=music] .ptr button.ic{width:50px;height:50px}
+#live[data-t=music] .ptr button.big{width:66px;height:66px}
+#live[data-t=music] .pnext{padding:8px 12px}
+#live[data-t=music] #live .rg,#live[data-t=music] .rg{margin:6px 0}
+}
+/* ===== Skript-Reader ===== */
+#live[data-t=pdf] #lpc,#live[data-t=pdf] #lpm{display:none}
+#live:not([data-t=pdf]) #lpdf{display:none}
+.lpdf{display:grid;gap:12px}.pdl{margin:0}
+.pdh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.pdh h4{margin:0}.pdh p{margin:2px 0 0;font-size:13px}.pdh button{white-space:nowrap}
+.pdrow{min-height:60px}.pdi{flex:none;width:40px;height:40px;border-radius:12px;background:var(--c2);display:grid;place-items:center;color:var(--a2)}
+.pdm{font-size:12px;color:var(--m)}.pdempty{padding:26px 8px;text-align:center}
+.pdr{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.pdr[hidden]{display:none}
+.pdbar{display:flex;align-items:center;gap:6px}
+.pdbar button{width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.pdbar button.on{background:var(--a);color:#fff}.pdbar button:disabled{opacity:.35}
+.pdt{flex:1;min-width:0;font:700 15px var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdpg{display:flex;align-items:center;gap:4px;color:var(--m);font-size:13px;white-space:nowrap;flex:none}
+#pdn{width:48px;margin:0;padding:9px 4px;text-align:center;border-radius:12px}
+.pdv{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:16px;background:#1d1e27;padding:8px;outline:0}
+.pdin{width:max-content;min-width:100%;display:flex;flex-direction:column;align-items:center}
+.pdp{position:relative;flex:none;margin:0 0 10px;background:#fff;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.35);overflow:hidden}
+.pdp::before{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;color:#b5b8c8;font:700 28px var(--h)}
+.pdp canvas{position:relative;display:block;width:100%;height:100%;background:#fff}
+.pdv.inv{background:#000}.pdv.inv .pdp{background:#000}.pdv.inv .pdp::before{color:#444}.pdv.inv .pdp canvas{filter:invert(1) hue-rotate(180deg);background:#fff}
+.pdmsg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#b5b8c8}
+#live .pdbar2 .rg{margin:0;flex:1;min-width:60px}
+#live .pdbar .pdauto{width:auto;height:42px;padding:0 16px;border-radius:99px;display:flex;align-items:center;gap:6px;font-size:14px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -703,8 +745,8 @@ const mmss=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3
 
 // Speicher auf diesem Gerät: 'f' = eigene Dateien, 'c' = Offline-Kopien der gemeinsamen Dateien
 let dbp=null;
-const idb=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('tkmedia',2);
-  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('f'))d.createObjectStore('f',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('c'))d.createObjectStore('c',{keyPath:'id'})};
+const idb=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('tkmedia',3);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('f'))d.createObjectStore('f',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('c'))d.createObjectStore('c',{keyPath:'id'});if(!d.objectStoreNames.contains('s'))d.createObjectStore('s',{keyPath:'id',autoIncrement:true})};
   r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();dbp=null};d.onclose=()=>{dbp=null};res(d)};
   r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Speicher blockiert'))}).catch(e=>{dbp=null;throw e}));
 const tx=(s,m,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction(s,m),q=fn(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abgebrochen'))}));
@@ -779,7 +821,7 @@ let PM=lsGet('tkpm');if(!['single','all','shuffle'].includes(PM))PM='single';
 let LV={src:lsGet('tksrc')=='dev'?'dev':'sh',fid:''},curKey='',QK=[],SH=[],SHI=0,MENU='',MV='',UPMSG='',PSTAT='',CACHED=new Set(),loadTok=0,upBusy=false,fadeI=0,fadeV=1;
 let VOL=(()=>{const v=parseFloat(lsGet('tkvol'));return isFinite(v)&&v>=0&&v<=1?v:1})();if(volOK)AU.volume=VOL;
 let QQ=[],LB='lib',CTX='',SW=null,SWT=0,toastT=0;try{const a=JSON.parse(lsGet('tkqq')||'[]');if(Array.isArray(a))QQ=a.filter(x=>typeof x=='string')}catch(e){}
-const FDS=[2,3,5,10,15];let FD=FDS.includes(+lsGet('tkfd'))?+lsGet('tkfd'):5,pendIn=false,LT=['music','lib'].includes(lsGet('tklt'))?lsGet('tklt'):'clock';
+const FDS=[2,3,5,10,15];let FD=FDS.includes(+lsGet('tkfd'))?+lsGet('tkfd'):5,pendIn=false,LT=['music','lib','pdf'].includes(lsGet('tklt'))?lsGet('tklt'):'clock';
 const src=()=>A?LV.src:'dev';
 const BUSY='Es läuft gerade ein Upload oder Download. Bitte kurz warten.';
 
@@ -969,10 +1011,10 @@ function applyLT(){
   const eff=WMQ.matches&&LT=='lib'?'music':LT;
   live.dataset.t=LT;
   live.querySelectorAll('.lseg [data-k]').forEach(b=>{const on=b.dataset.k==eff;b.className=(on?'on ':'')+(b.classList.contains('lt-lib')?'lt-lib':'');b.setAttribute('aria-selected',on)});
-  if(eff!='clock'){drawPL();drawNow();pTime()}
+  if(eff=='pdf'){pdDraw()}else if(eff!='clock'){drawPL();drawNow();pTime()}
 }
 try{WMQ.addEventListener('change',()=>{if(liveBuilt)applyLT()})}catch(e){}
-function setLT(k){LT=k=='music'||k=='lib'?k:'clock';lsSet('tklt',LT);applyLT()}
+function setLT(k){LT=k=='music'||k=='lib'||k=='pdf'?k:'clock';lsSet('tklt',LT);applyLT()}
 function drawBadge(){
   const b=g$('ltb');if(!b)return;
   const n=TM.filter(t=>t.run||(t.done&&!t.ack)).length,d=TM.some(t=>t.done&&!t.ack);
@@ -990,6 +1032,7 @@ function drawNow(){
   const pxn=g$('pmh');pxn.hidden=!nx;if(nx)pxn.innerHTML='<span class=pnl>Als Nächstes</span><span class=pnt>'+esc(bn(nx.name))+'</span>';
   g$('pnote').textContent=UPMSG||(memNote?'Hinweis: Dateien konnten nicht dauerhaft gespeichert werden und sind nur bis zum Schließen der App da.':'');
   const mt=g$('pmt');if(mt){mt.textContent=t?bn(t.name):'Nichts ausgewählt';g$('pmp').innerHTML=AU.paused?PI.play:PI.pause}
+  const m2=g$('pmp2');if(m2){m2.innerHTML=AU.paused?PI.play:PI.pause;m2.setAttribute('aria-label',AU.paused?'Musik abspielen':'Musik pausieren')}
   const fi=g$('bfin'),fo=g$('bfade');
   if(fi){fi.disabled=!AU.paused||!!fadeI;fo.disabled=AU.paused||!!fadeI;g$('bfd').textContent=FD+' s'}
 }
@@ -1025,10 +1068,174 @@ function drawPL(){
   g$('plh').innerHTML=hh;el.innerHTML=h;
 }
 
+// ---- Skript-Reader: PDFs hochladen und wie in einem Reader lesen (pdf.js wird erst beim ersten Öffnen geladen) ----
+const PDCDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',PDZ=[.6,.8,1,1.25,1.5,2,2.5,3],PDK='tkpdpos';
+const PDI={
+ doc:sv('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
+ back:sv('<path d="M15 18l-6-6 6-6"/>'),minus:sv('<path d="M5 12h14"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>'),
+ moon:sv('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),down:sv('<path d="M12 4v13M6 12l6 6 6-6M6 21h12"/>')
+};
+let PDS=[],pdLibP=null,pdDoc=null,pdOpen=null,pdZ=1,pdGen=0,pdIO=null,pdPages=[],pdSz=[],pdBW=0,pdAuto=false,pdRaf=0,pdLast=0,pdAcc=0,pdSpd=Math.min(10,Math.max(1,+lsGet('tkpdspd')||4)),pdInv=lsGet('tkpdinv')=='1',pdBusy=false,pdT=0,pdSc=0;
+const isPdf=f=>f.type=='application/pdf'||/\.pdf$/i.test(f.name||'');
+const pdPos=()=>{try{return JSON.parse(lsGet(PDK)||'{}')||{}}catch(e){return{}}};
+const pdSizeTxt=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const sAll=()=>tx('s','readonly',s=>s.getAll());
+const sAdd=r=>tx('s','readwrite',s=>s.add(r));
+const sDel=id=>tx('s','readwrite',s=>s.delete(id));
+function pdSortList(){PDS.sort((a,b)=>a.name.localeCompare(b.name,'de',{numeric:true,sensitivity:'base'}))}
+function pdLoad(){sAll().then(r=>{PDS=r.concat(PDS.filter(x=>typeof x.id=='string'));pdSortList();pdDraw()}).catch(()=>{})}
+function pdLibLoad(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  return pdLibP||(pdLibP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDCDN+'pdf.min.js';
+    sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDCDN+'pdf.worker.min.js';res(window.pdfjsLib)}catch(e){pdLibP=null;rej(e)}};
+    sc.onerror=()=>{pdLibP=null;rej(new Error('Die PDF-Engine konnte nicht geladen werden. Bist du online?'))};document.head.appendChild(sc)}));
+}
+function pdDraw(){
+  const el=g$('pdl');if(!el)return;
+  if(!PDS.length){el.innerHTML='<div class="pdempty m">Noch kein Skript da.<br>Tippe oben auf „＋ PDF“ und wähle deine Dateien aus.</div>';return}
+  const pos=pdPos();
+  el.innerHTML=PDS.map(r=>{const o=pos[r.id],pg=o&&o.n?'Zuletzt Seite '+Math.min(o.n,Math.max(1,Math.round(o.p||1)))+' von '+o.n+' · ':'';
+    return`<div class="prow pdrow" data-x=popen data-id="${esc(r.id)}" role=button tabindex=0><span class=pdi>${PDI.doc}</span><span class=pnm>${esc(bn(r.name))}<span class=pdm style="display:block;font-weight:400">${pg}${pdSizeTxt(r.size||0)}</span></span><button data-x=pdel data-id="${esc(r.id)}" aria-label="Löschen">✕</button></div>`}).join('');
+}
+async function pdAddFiles(list){
+  const fs=[...list].filter(isPdf);
+  if(!fs.length){alert('Keine PDF-Datei gefunden.');return}
+  if(pdBusy)return;pdBusy=true;let mem=false;
+  try{
+    for(const f of fs){
+      const r={name:f.name,size:f.size,added:Date.now(),blob:f};
+      try{r.id=await sAdd(r)}catch(e){r.id='m'+Date.now()+Math.random().toString(36).slice(2,6);mem=true}
+      PDS.push(r);
+    }
+  }finally{pdBusy=false}
+  pdSortList();pdDraw();
+  toast(fs.length>1?fs.length+' Skripte hinzugefügt':'Skript hinzugefügt');
+  if(mem)alert('Hinweis: Die Datei konnte nicht dauerhaft gespeichert werden und ist nur bis zum Schließen der App da.');
+}
+async function pdDelete(id){
+  const r=PDS.find(x=>String(x.id)==String(id));if(!r)return;
+  if(!confirm('„'+bn(r.name)+'“ von diesem Gerät löschen?'))return;
+  try{if(typeof r.id!='string')await sDel(r.id)}catch(e){}
+  PDS=PDS.filter(x=>x!==r);const o=pdPos();delete o[r.id];lsSet(PDK,JSON.stringify(o));pdDraw();
+}
+async function pdSizesLoad(){
+  const n=pdDoc.numPages,lim=n<=400?n:1;pdSz=new Array(n);
+  for(let i=0;i<lim;i+=25){
+    await Promise.all(Array.from({length:Math.min(25,lim-i)},(_,j)=>pdDoc.getPage(i+j+1).then(pg=>{const v=pg.getViewport({scale:1});pdSz[i+j]=[v.width,v.height]})));
+  }
+  for(let i=0;i<n;i++)if(!pdSz[i])pdSz[i]=pdSz[0];
+}
+async function pdOpenDoc(id){
+  const r=PDS.find(x=>String(x.id)==String(id));if(!r)return;
+  const v=g$('pdv');
+  pdOpen=r;g$('pdr').hidden=false;g$('pdt').textContent=bn(r.name);g$('pdtot').textContent='';g$('pdn').value='';
+  v.classList.toggle('inv',pdInv);g$('pdinv').classList.toggle('on',pdInv);pdAutoUi();
+  v.innerHTML='<div class=pdmsg>Lädt …</div>';
+  try{
+    const lib=await pdLibLoad(),buf=await r.blob.arrayBuffer();
+    if(pdOpen!==r)return;
+    const doc=await lib.getDocument({data:buf}).promise;
+    if(pdOpen!==r){try{doc.destroy()}catch(e){}return}
+    pdDoc=doc;const sv0=pdPos()[r.id]||{};
+    pdZ=PDZ.includes(sv0.z)?sv0.z:1;
+    await pdSizesLoad();if(pdOpen!==r)return;
+    pdBuild(sv0.p||1,sv0.f||0);v.focus({preventScroll:true});
+  }catch(x){
+    if(pdOpen===r)v.innerHTML='<div class=pdmsg>'+esc(x&&x.name=='PasswordException'?'Dieses PDF ist passwortgeschützt und kann hier nicht geöffnet werden.':x&&x.name=='InvalidPDFException'?'Das ist keine gültige PDF-Datei.':(x&&x.message)||'Das PDF konnte nicht geöffnet werden.')+'</div>';
+  }
+}
+function pdBuild(page,frac){
+  const v=g$('pdv'),gen=++pdGen;
+  if(pdIO)pdIO.disconnect();pdPages.forEach(pdUnrender);
+  pdBW=v.clientWidth;const w=Math.max(120,Math.min(pdBW-16,900)*pdZ);
+  const inn=document.createElement('div');inn.className='pdin';pdPages=[];
+  for(let i=0;i<pdDoc.numPages;i++){const sz=pdSz[i]||pdSz[0],el=document.createElement('div');el.className='pdp';el.dataset.n=i+1;el.style.width=w+'px';el.style.height=(w*sz[1]/sz[0])+'px';inn.appendChild(el);pdPages.push(el)}
+  v.innerHTML='';v.appendChild(inn);
+  pdIO=new IntersectionObserver(es=>{for(const e of es){const el=e.target;el._vis=e.isIntersecting;if(e.isIntersecting)pdRender(el,gen);else pdUnrender(el)}},{root:v,rootMargin:'150% 0px'});
+  pdPages.forEach(el=>pdIO.observe(el));
+  g$('pdtot').textContent='/ '+pdDoc.numPages;
+  g$('pdzo').disabled=pdZ<=PDZ[0];g$('pdzi').disabled=pdZ>=PDZ[PDZ.length-1];
+  pdGoto(page,frac||0);pdUpdate();
+}
+async function pdRender(el,gen){
+  if(el._r||el._busy||!pdDoc)return;el._busy=true;
+  try{
+    const pg=await pdDoc.getPage(+el.dataset.n);if(gen!=pdGen||!el._vis)return;
+    const cw=el.clientWidth,v0=pg.getViewport({scale:1}),sc=cw/v0.width;
+    let dpr=Math.min(window.devicePixelRatio||1,2.5);const px=cw*dpr*v0.height*sc*dpr;if(px>7e6)dpr*=Math.sqrt(7e6/px);
+    const vp=pg.getViewport({scale:sc*dpr}),c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+    const task=pg.render({canvasContext:c.getContext('2d'),viewport:vp});el._task=task;await task.promise;
+    if(gen!=pdGen||!el._vis)return;el.appendChild(c);el._r=true;
+  }catch(e){if(!(e&&e.name=='RenderingCancelledException'))console.warn(e)}
+  finally{el._busy=false;el._task=null}
+}
+function pdUnrender(el){if(el._task){try{el._task.cancel()}catch(e){}}el._vis=false;if(el._r){el.textContent='';el._r=false}}
+function pdGoto(p,f){const v=g$('pdv'),el=pdPages[Math.min(Math.max(Math.round(p)||1,1),pdPages.length)-1];if(el)v.scrollTop=Math.max(0,el.offsetTop-8+(f||0)*el.offsetHeight)}
+function pdCurPos(){
+  const v=g$('pdv'),st=v.scrollTop,y=st+v.clientHeight*.3;let c=0,t=0;
+  for(let i=0;i<pdPages.length;i++){const o=pdPages[i].offsetTop;if(o<=y)c=i;if(o-8<=st+1)t=i;if(o>y&&o-8>st+1)break}
+  const el=pdPages[t];return{p:c+1,tp:t+1,tf:el?Math.max(0,(st-(el.offsetTop-8))/el.offsetHeight):0}
+}
+function pdUpdate(){
+  if(!pdOpen||!pdPages.length)return;const c=pdCurPos(),n=g$('pdn');
+  if(document.activeElement!==n)n.value=c.p;
+  clearTimeout(pdT);pdT=setTimeout(pdSaveNow,500);
+}
+function pdSaveNow(){
+  if(!pdOpen||!pdDoc||!pdPages.length)return;const c=pdCurPos(),o=pdPos();
+  o[pdOpen.id]={p:c.tp,f:Math.round(c.tf*1000)/1000,z:pdZ,n:pdDoc.numPages};lsSet(PDK,JSON.stringify(o));
+}
+function pdZoom(d){
+  if(!pdDoc)return;const i=PDZ.indexOf(pdZ),j=Math.min(PDZ.length-1,Math.max(0,i+d));if(j==i)return;
+  const c=pdCurPos();pdZ=PDZ[j];pdBuild(c.tp,c.tf);pdSaveNow();
+}
+function pdAutoUi(){const b=g$('pdauto');if(!b)return;b.className='pdauto'+(pdAuto?' on':'');b.innerHTML=pdAuto?PI.pause+'<span>Stopp</span>':PDI.down+'<span>Auto</span>';b.setAttribute('aria-pressed',pdAuto)}
+function pdTick(ts){
+  if(!pdAuto)return;const v=g$('pdv');
+  if(pdLast){pdAcc+=(ts-pdLast)/1000*pdSpd*8;const px=Math.floor(pdAcc);if(px>=1){v.scrollTop+=px;pdAcc-=px}}
+  pdLast=ts;
+  if(v.scrollTop+v.clientHeight>=v.scrollHeight-1){pdStopAuto();return}
+  pdRaf=requestAnimationFrame(pdTick);
+}
+function pdStartAuto(){if(!pdDoc)return;pdAuto=true;pdLast=0;pdAcc=0;pdAutoUi();pdRaf=requestAnimationFrame(pdTick)}
+function pdStopAuto(){pdAuto=false;cancelAnimationFrame(pdRaf);pdAutoUi()}
+function pdClose(){
+  pdStopAuto();pdSaveNow();clearTimeout(pdT);pdGen++;
+  if(pdIO){pdIO.disconnect();pdIO=null}pdPages.forEach(pdUnrender);pdPages=[];
+  if(pdDoc){try{pdDoc.destroy()}catch(e){}pdDoc=null}
+  pdOpen=null;g$('pdr').hidden=true;g$('pdv').innerHTML='';pdDraw();
+}
+function pdBind(){
+  const v=g$('pdv'),n=g$('pdn');
+  const go=()=>{const x=parseInt(n.value,10);if(x&&pdPages.length){pdGoto(x,0);pdUpdate()}n.blur()};
+  live.addEventListener('click',e=>{
+    const t=e.target.closest('[data-x]');if(!t)return;const a=t.dataset.x,id=t.dataset.id;
+    if(a=='padd')g$('pdfile').click();
+    else if(a=='popen')pdOpenDoc(id);
+    else if(a=='pdel')pdDelete(id);
+    else if(a=='pback')pdClose();
+    else if(a=='pzi')pdZoom(1);
+    else if(a=='pzo')pdZoom(-1);
+    else if(a=='pinv'){pdInv=!pdInv;lsSet('tkpdinv',pdInv?'1':'');v.classList.toggle('inv',pdInv);t.classList.toggle('on',pdInv)}
+    else if(a=='pauto')pdAuto?pdStopAuto():pdStartAuto();
+  });
+  live.addEventListener('keydown',e=>{
+    if(e.key=='Escape'&&pdOpen){pdClose();return}
+    if((e.key=='Enter'||e.key==' ')&&e.target.classList&&e.target.classList.contains('pdrow')&&e.target===e.target.closest('[data-x=popen]')){e.preventDefault();pdOpenDoc(e.target.dataset.id)}
+    if(e.key=='Enter'&&e.target===n)go();
+  });
+  n.addEventListener('change',go);
+  live.addEventListener('change',e=>{if(e.target.id=='pdfile')pdAddFiles(e.target.files).then(()=>{e.target.value=''}).catch(x=>{e.target.value='';fail(x)})});
+  live.addEventListener('input',e=>{if(e.target.id=='pdsp'){pdSpd=+e.target.value;lsSet('tkpdspd',String(pdSpd))}});
+  v.addEventListener('scroll',()=>{if(pdSc)return;pdSc=requestAnimationFrame(()=>{pdSc=0;pdUpdate()})},{passive:true});
+  ['touchstart','wheel'].forEach(k=>v.addEventListener(k,()=>{if(pdAuto)pdStopAuto()},{passive:true}));
+  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(pdOpen&&pdDoc&&Math.abs(v.clientWidth-pdBW)>2){const c=pdCurPos();pdBuild(c.tp,c.tf)}},200)});
+}
+
 function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
-<div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button></div>
+<div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button><button role=tab data-l=lt data-k=pdf>${PDI.doc}<span>Skript</span></button></div>
 <div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
 <div class=lwall><section class="tile lclock"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
@@ -1039,17 +1246,28 @@ function buildLive(){
 <div class=pmini id=pmini data-l=lt data-k=music role=button aria-label="Zum Player"><span class=pmt id=pmt></span><button class=p id=pmp data-l=pplay aria-label="Abspielen oder Pause"></button></div>
 <div class="tile pcard">
 <div class=pnp><div class=part id=part>${PI.note}<span class=eq><i></i><i></i><i></i></span></div><div class=pmeta><div class=pnow id=pn></div><div class=psub id=ps></div></div></div>
+<div class=pnext id=pmh hidden></div>
 <div class=pseekw><input class=rg type=range id=pseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=pcur>0:00</span><span id=pdur>0:00</span></div></div>
 <div class=ptr><button class=ic data-l=pprev aria-label="Zurück">${PI.prev}</button><button class="ic big p" id=pplay data-l=pplay aria-label="Abspielen"></button><button class=ic data-l=pnext aria-label="Weiter">${PI.next}</button></div>
 <div class=prm><div id=pmode role=group aria-label="Abspielmodus" style="display:contents"><button data-l=pm data-k=single>${PI.one}Einzeln</button><button data-l=pm data-k=all>${PI.all}Alle</button><button data-l=pm data-k=shuffle>${PI.shuf}Shuffle</button></div><button data-l=ploop id=bloop aria-label="Wiederholen" title="Wiederholen">${PI.rep}Wdh.</button></div>
 ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=pvol min=0 max=1 step=.01 value=${VOL} style="--p:${VOL*100}%" aria-label="Lautstärke"></div>
 <div class=pfade><button data-l=pfin id=bfin>${PI.fin}Einblenden</button><button data-l=pfade id=bfade>${PI.fout}Ausblenden</button><button data-l=pfd id=bfd aria-label="Dauer der Ein- und Ausblendung"></button></div></div>`:'<p class=m style="font-size:12px;margin:0">Lautstärke und Ein-/Ausblenden gehen auf diesem Gerät nur mit den Lautstärketasten.</p>'}
-<div class=pnext id=pmh hidden></div>
 </div>
 <div class="tile plibc"><input type=file id=pfile accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
 <div class="seg plseg" id=plt></div><div id=plh></div><div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></div>
-</section><div class=ptoast id=ptoast role=status></div></div>`;
-  applyLT();
+</section>
+<section class=lpdf id=lpdf>
+<div class="tile pdl"><input type=file id=pdfile accept="application/pdf,.pdf" multiple hidden>
+<div class=pdh><div><h4>Skripte</h4><p class=m>PDFs bleiben auf diesem Gerät gespeichert.</p></div><button class=p data-x=padd>＋ PDF</button></div><div id=pdl></div></div>
+<div class=pdr id=pdr hidden role=dialog aria-label=\"Skript lesen\">
+<div class=pdbar><button data-x=pback aria-label=\"Schließen\">${PDI.back}</button><div class=pdt id=pdt></div>
+<div class=pdpg><input type=text inputmode=numeric id=pdn maxlength=4 aria-label=\"Seite\"><span id=pdtot></span></div>
+<button data-x=pzo id=pdzo aria-label=\"Verkleinern\">${PDI.minus}</button><button data-x=pzi id=pdzi aria-label=\"Vergrößern\">${PDI.plus}</button><button data-x=pinv id=pdinv aria-label=\"Dunkel\">${PDI.moon}</button></div>
+<div class=pdv id=pdv tabindex=0></div>
+<div class=\"pdbar pdbar2\"><button class=pdauto data-x=pauto id=pdauto></button><input class=rg type=range id=pdsp min=1 max=10 value=${pdSpd} style=\"--p:${(pdSpd-1)/9*100}%\" aria-label=\"Scroll-Tempo\">
+<button data-l=pplay id=pmp2 aria-label=\"Musik abspielen\"></button><button data-l=pnext aria-label=\"Nächster Titel\">${PI.next}</button></div>
+</div></section><div class=ptoast id=ptoast role=status></div></div>`;
+  applyLT();pdBind();pdLoad();
   drawTools();drawTimers();drawPL();drawNow();refreshCached();
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
   live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}});
