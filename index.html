@@ -327,6 +327,20 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 #live .pdside .pnow{font-size:18px;-webkit-line-clamp:1}
 #live .pdside .ptr{gap:16px}#live .pdside .ptr button.ic{width:48px;height:48px}#live .pdside .ptr button.big{width:62px;height:62px}
 .pdr.split .pdbar2 button[data-l]{display:none}
+#offb{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-200%);background:#b91c1c;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;z-index:99;transition:transform .25s}#offb.on{transform:translate(-50%,0)}
+.tabs button{position:relative}.tabs .dot{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ef4444}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+#app>*{animation:fi .35s cubic-bezier(.2,.7,.2,1) both}
+.card,.ev,.row,.tile{transition:transform .2s,box-shadow .25s}.ev:active,.row:active{transform:scale(.985)}
+@media(hover:hover){.row:hover,.ev:hover{transform:translateY(-2px)}}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}::selection{background:rgba(91,75,255,.25)}
+.rmd{border-left:4px solid var(--a2)}
+.cue{display:block;width:100%;text-align:left;margin-top:8px;padding:14px;font-size:18px;border-radius:16px}.cue.on{opacity:.4;text-decoration:line-through}.cue.nx{border:2px solid var(--a2);background:rgba(255,138,61,.18)}
+img.plan{width:100%;border-radius:14px;margin:6px 0;cursor:zoom-in;display:block}
+.ovl{position:fixed;inset:0;z-index:120;background:rgba(10,10,20,.82);display:flex;align-items:center;justify-content:center;padding:20px;animation:fi .2s both}
+.qrb{background:#fff;color:#111;border-radius:24px;padding:20px;width:min(320px,100%);text-align:center}.qrb svg{width:100%;height:auto}
+html[data-red] #live{filter:grayscale(1) sepia(1) hue-rotate(-50deg) saturate(7) brightness(.5)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -363,7 +377,7 @@ let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const isLive=()=>A&&mode=='live';
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
-function stopData(){[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=null;remStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
+function stopData(){[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=null;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
 function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';render()}
 function startData(){
   evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()});
@@ -377,7 +391,7 @@ function startData(){
   if(A)secU=onSnapshot(collection(db,'secrets'),sn=>{VT=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));render()},()=>{});
   if(A){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(A)plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
-  if(A&&U&&!U.isAnonymous)remStart();
+  if(A&&U&&!U.isAnonymous)remStart();xStart();
   if(A)pwU=onSnapshot(doc(db,'config','access'),sn=>{PWC=sn.exists()?String(sn.data().pw||''):'';render()},()=>{});
   if(A){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>({id:d.id,n:d.data().n||''})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
   if('Notification' in window&&Notification.permission=='granted')pushOn(true);
@@ -473,6 +487,8 @@ function home(){
   let h=`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}${A?'<span class=badge>Admin</span>':''}</h1></div>${modeSw()}</div>`+widgets(),m='',sd='';
   if(td.length)m+=`<section class=hero><h2>Heute · ${td.length==1?'1 Termin':td.length+' Termine'}</h2><div class=evs>${td.map(e=>evc(e,1)).join('')}</div></section>`;
   else m+=`<section class="hero free"><h2>Heute ist nichts geplant</h2>`+(up[0]?`<p>Nächster Termin: ${(r=>r.startsWith('in ')?r:r.toLowerCase())(rel(up[0].date))}, ${fd(up[0].date,{weekday:'long',day:'numeric',month:'long'})}</p><div class=evs>${evc(up[0],1)}</div>`:'<p>Aktuell stehen keine Termine an.</p>')+'</section>';
+  if(!SIGok)loadSig();const tmr=iso(new Date(Date.now()+864e5)),rm=SE().filter(e=>e.date==tmr&&(SIG.has(e.id)||isPro(e)||taskMine(e).length));
+  if(rm.length){sd+=`<div class="card rmd">🔔 <b>Morgen</b>: ${rm.map(e=>esc(e.title)+(when(e)?' ('+esc(when(e))+')':'')).join(' · ')}</div>`;rm.forEach(e=>{const k='tkrm_'+e.id;if(!lsGet(k)){lsSet(k,'1');notify('Morgen: '+e.title,when(e)||'Du bist eingeteilt')}})}
   if(!PLn)sd+='<div class=card data-a=view data-k=set style="cursor:pointer">📋 Trag deinen Stundenplan ein, dann siehst du bei jedem Termin, ob du frei bist.</div>';
   const rest=(td.length?up:up.slice(1)).slice(0,4);
   if(rest.length)sd+='<h3>Danach</h3><div class=cols>'+rest.map(rw).join('')+'</div>';
@@ -514,7 +530,7 @@ function histView(){
    +(top.length?'<div class=card><b>Anwesenheiten pro Person</b><br>'+top.map(([n,c])=>`<span class=tag>${esc(n)} · ${c}</span>`).join(' ')+'</div>':'')
    +(past.length?'<div class=cols>'+past.map(e=>{const a=ATT[e.id];return `<div>${rw(e)}<div class=m style="margin:-4px 14px 8px">${a&&a.length?'Anwesend ('+a.length+'): '+esc(a.join(', ')):'Anwesenheit nicht eingetragen'}</div></div>`}).join('')+'</div>':'<div class="card m">Noch keine vergangenen Termine.</div>');
 }
-const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅']];
+const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️']];
 const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
 function splitView(title,groups,def,bodyFn){
@@ -526,7 +542,8 @@ function setv(){
   const g=[[null,SM.filter(x=>!(x[0]=='cal'&&U.isAnonymous))]];if(A)g.push(['Admin',SMA]);
   return splitView('Einstellungen',g,'acct',k=>{
     const nm=myN(),role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';let b='';
-    if(k=='acct')b=`<div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button>'}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
+    if(k=='acct')b=`<div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button><button data-n=gqr>Gast-QR-Code</button>'}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
+    else if(k=='def')b=defView();else if(k=='poll')b=pollView();
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
     else if(k=='cal')b='<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
@@ -599,6 +616,8 @@ function det(){
   ${T('w','Wann &amp; wo',ln('📅',fd(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+ln('🕒',when(e))+ln('📍',e.place)+ln('🚪',e.room?'Raum '+e.room:'')+myBadge(e))}
   ${e.arr?`<section class="tile hl">${esc(arrTxt(e))}</section>`:''}
   ${e.notes?T('w','Notizen',`<div style="white-space:pre-wrap">${esc(e.notes)}</div>`):''}
+  ${e.cues?T('w','Ablauf',`<ol style="margin:0;padding-left:20px">${lines(e.cues).map(c=>'<li>'+esc(c)+'</li>').join('')}</ol>`):''}
+  ${imgOk(e.plan)?T('w','Aufbauplan',`<img class=plan src="${esc(e.plan)}" alt="Aufbauplan">`):''}
   ${whoFree(e)}
   ${T('','Benötigt',row(e.items,'tick','d',()=>''))}
   ${tasks}
@@ -617,22 +636,26 @@ function form(){
   Notizen / genauere Erklärung<textarea id=f-n rows=4>${esc(e.notes)}</textarea>
   Benötigt (eine Zeile pro Ding)<textarea id=f-i rows=4>${esc(j(e.items))}</textarea>
   Profis (eine Zeile pro Person)<textarea id=f-r rows=3>${esc(j(e.pros))}</textarea>Aufgaben (eine Zeile: Aufgabe: Name, Name)<textarea id=f-tk rows=3 placeholder="Mikro: Philipp&#10;Licht: Anna, Ben">${esc((e.tasks||[]).map(x=>x.t+': '+x.n).join('\n'))}</textarea>
+  Ablauf / Cues für den Auftritt (eine Zeile pro Cue)<textarea id=f-cu rows=4>${esc(e.cues)}</textarea>
+  Aufbauplan (Bild)<input type=file id=f-pl accept="image/*"><span class=m id=f-plh>${e.plan?'✓ Plan vorhanden':''}</span>${e.plan?' <button class=x data-n=plx>Plan entfernen</button>':''}
+  <div class=card><b>Equipment-Vorlagen</b><select id=f-tpl><option value="">Vorlage wählen…</option>${TPL.map(t=>`<option value="${esc(t.id)}">${esc(t.n)}</option>`).join('')}</select><div class=stack><button data-n=tpu>In „Benötigt“ einfügen</button><button data-n=tps>Liste als Vorlage speichern</button><button class=x data-n=tpd>Vorlage löschen</button></div></div>
   <button class=p data-a=save>Speichern</button></div>`;
 }
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn')&&ae.value)return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='dt'||ae.id=='pq'||ae.id=='po')&&ae.value)return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
   if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Technik-Kalender</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><button data-a=out>Abmelden</button></p></div>';return}
-  const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('')}</nav>`:'';
+  const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
+  const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&((view=='home'&&!isLive())||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'';
-  a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;
+  a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();
 }
 function closeSubs(){unsub.forEach(f=>f());unsub=[];SU=[];QU=[];selq=''}
 const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -814,8 +837,9 @@ function nextLine(){
 setInterval(liveTick,250);
 
 // Display wach halten und Bühnenmodus (dunkel)
-async function wakeSet(){try{if(wlOn&&liveOn&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if((!wlOn||!liveOn)&&WL){await WL.release();WL=null}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')wakeSet()});
+async function wakeSet(){try{const need=(wlOn&&liveOn)||(IPAD&&!!remU);if(need&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!need&&WL){await WL.release();WL=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){wakeSet();if(IPAD)remPub()}});
+{const ob=document.createElement('div');ob.id='offb';ob.textContent='Keine Internetverbindung';document.body.appendChild(ob);const up=()=>ob.classList.toggle('on',!navigator.onLine);addEventListener('online',()=>{up();if(IPAD)remPub()});addEventListener('offline',up);up()}
 function drawTools(){
   const w=g$('bwl'),st=g$('bst'),sn=g$('bsnd');if(!w)return;
   w.hidden=!('wakeLock' in navigator);w.className=wlOn?'on':'';w.textContent=wlOn?'☀️ Display bleibt an':'☀️ Display darf ausgehen';
@@ -1037,6 +1061,7 @@ function remStart(){
       drawRem();drawNow();
     }
   },remNet);
+  wakeSet();
   clearInterval(remBeat);
   remBeat=IPAD?setInterval(remPub,15000):setInterval(()=>{if(REMON())remTick()},500);
 }
@@ -1429,7 +1454,7 @@ function buildLive(){
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
-</section><div class=tml2 id=ltl></div></div></div>
+</section><section class="tile lcues" id=lcues hidden></section><div class=tml2 id=ltl></div></div></div>
 <section class=lmusic id=lpm>
 <div class=pmini id=pmini data-l=lt data-k=music role=button aria-label="Zum Player"><span class=pmt id=pmt></span><button class=p id=pmp data-l=pplay aria-label="Abspielen oder Pause"></button></div>
 <div class="tile pcard">
@@ -1637,7 +1662,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='edit'){edit={...e};render()}
   else if(a=='save'){
     const old=edit.id?EV.find(x=>x.id==edit.id):{},was=(arr,k,n)=>!!(arr||[]).find(o=>o.n==n&&o[k]);
-    const d={title:$('#f-ti').value.trim(),date:$('#f-d').value,time:$('#f-t').value||(+$('#f-s1').value&&+$('#f-s1').value!=99?LS[+$('#f-s1').value][0]:''),s1:+$('#f-s1').value||0,s2:+$('#f-s1').value&&+$('#f-s1').value!=99?(+$('#f-s2').value||0):0,place:$('#f-p').value.trim(),room:$('#f-rm').value.trim(),tasks:parseTasks($('#f-tk').value,old.tasks),arr:$('#f-a').value||'',arrn:$('#f-ar').value.trim(),notes:$('#f-n').value.trim(),
+    const d={title:$('#f-ti').value.trim(),date:$('#f-d').value,time:$('#f-t').value||(+$('#f-s1').value&&+$('#f-s1').value!=99?LS[+$('#f-s1').value][0]:''),s1:+$('#f-s1').value||0,s2:+$('#f-s1').value&&+$('#f-s1').value!=99?(+$('#f-s2').value||0):0,place:$('#f-p').value.trim(),room:$('#f-rm').value.trim(),tasks:parseTasks($('#f-tk').value,old.tasks),arr:$('#f-a').value||'',arrn:$('#f-ar').value.trim(),notes:$('#f-n').value.trim(),cues:$('#f-cu').value.trim(),plan:edit.plan||'',
       items:lines($('#f-i').value).map(n=>({n,d:was(old.items,'d',n)})),pros:lines($('#f-r').value).map(n=>({n,p:was(old.pros,'p',n)}))};
     if(!d.title||!d.date)return alert('Titel und Datum fehlen');
     if(d.arr&&sk(d)!='99:99'&&d.arr>sk(d))return alert('„Da sein um“ muss vor dem Beginn des Termins liegen.');
@@ -1664,5 +1689,60 @@ document.addEventListener('click',async ev=>{
   else if(a=='vdel'){if(confirm('Zugang löschen?'))deleteDoc(doc(db,'secrets',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='dmdel'){if(confirm('Persönliche Nachricht löschen?'))deleteDoc(doc(db,'dm',t.dataset.id)).catch(x=>alert(x.message))}
   else if(a=='ans'){const v=prompt('Antwort:');if(v)updateDoc(doc(db,'events',open,'questions',t.dataset.id),{a:v})}
+});
+// ===== Neu: Vorlagen, Defekte, Umfragen, Cues, Plan, QR =====
+let TPL=[],DEF=[],POL=[],XU=[],DPH='';
+function xStop(){XU.forEach(f=>f&&f());XU=[];TPL=[];DEF=[];POL=[];DPH=''}
+function xStart(){
+  xStop();const L=(c,fn,q)=>XU.push(onSnapshot(q||collection(db,c),sn=>{fn(sn.docs.map(d=>({id:d.id,...d.data()})));render()},()=>{}));
+  const ts=x=>(x.at&&x.at.seconds)||9e9;
+  if(A)L('templates',a=>{TPL=a.sort((x,y)=>String(x.n).localeCompare(y.n))});
+  L('defects',a=>{DEF=a.sort((x,y)=>ts(y)-ts(x))},A?null:query(collection(db,'defects'),where('by','==',U.uid)));
+  L('polls',a=>{POL=a.sort((x,y)=>ts(y)-ts(x))});
+}
+const shrink=(f,mx,q)=>new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};i.onerror=()=>no(new Error('Bild nicht lesbar'));i.src=u});
+const imgOk=s=>typeof s=='string'&&s.startsWith('data:image/');
+const ovl=h=>{const o=document.createElement('div');o.className='ovl';o.innerHTML=h;o.onclick=()=>o.remove();document.body.appendChild(o)};
+function defView(){
+  const card=d=>`<div class=card>${imgOk(d.ph)?`<img class=plan src="${esc(d.ph)}" alt="Foto">`:''}<b>${esc(d.t)}</b><br><span class=m>${esc(d.byN||'')} · ${esc(d.at&&d.at.toDate?d.at.toDate().toLocaleDateString('de-DE'):'')}${d.done?' · ✅ erledigt':''}</span>${A?`<div class=stack><button data-n=ddone data-id=${d.id}>${d.done?'Wieder öffnen':'Erledigt'}</button><button class=x data-n=ddel data-id=${d.id}>Löschen</button></div>`:''}</div>`,o=DEF.filter(d=>!d.done),dn=DEF.filter(d=>d.done);
+  return '<h3>Defekt melden</h3><div class=card><p class=m style="margin-top:0">Etwas kaputt oder fehlt? Kurz beschreiben, optional mit Foto. Die Admins sehen es sofort.</p><input type=text id=dt placeholder="Was ist kaputt? (z. B. Mikro 3 Wackelkontakt)" maxlength=200><input type=file id=dph accept="image/*"><span class=m id=dphh>'+(DPH?'✓ Foto angehängt':'')+'</span><button class=p data-n=dadd>Melden</button></div>'
+   +(A?'<h3>Offen ('+o.length+')</h3>':'<h3>Deine Meldungen</h3>')+(o.length?'<div class=cols>'+o.map(card).join('')+'</div>':'<div class="card m">Nichts offen 🎉</div>')+(dn.length?'<h3>Erledigt</h3><div class=cols>'+dn.map(card).join('')+'</div>':'');
+}
+function pollView(){
+  const h=A?'<div class=card><input type=text id=pq placeholder="Frage, z. B. Wann ist der Aufbau?" maxlength=120><textarea id=po rows=4 placeholder="Eine Option pro Zeile&#10;Mo 15.12. 14:00&#10;Di 16.12. 13:30"></textarea><button class=p data-n=padd>Umfrage starten</button></div>':'';
+  return '<h3>Terminumfrage</h3>'+h+(POL.length?'<div class=cols>'+POL.map(p=>{const V=p.votes||{},o=p.opts||[],cnt=i=>Object.values(V).filter(v=>v.includes(i)).length,mx=Math.max(1,...o.map((_,i)=>cnt(i))),my=V[U.uid]||[];
+    return `<div class=card><b>${esc(p.q)}</b>${o.map((x,i)=>`<label style="display:block;margin-top:12px"><input type=checkbox data-n=pvote data-id=${p.id} data-i=${i} ${my.includes(i)?'checked':''}> ${esc(x)} <b>(${cnt(i)})</b><div class=pr><i><u style="width:${cnt(i)/mx*100}%"></u></i></div><span class=m style="font-size:12px">${esc(Object.entries(V).filter(([,v])=>v.includes(i)).map(([u])=>(p.names||{})[u]||'?').join(', '))}</span></label>`).join('')}${A?`<div class=stack><button class=x data-n=pdel data-id=${p.id}>Löschen</button></div>`:''}</div>`}).join('')+'</div>':'<div class="card m">Aktuell läuft keine Umfrage.</div>');
+}
+function cuesDraw(){
+  const el=g$('lcues');if(!el)return;const e=A&&EV.find(x=>x.date==today()&&x.cues);
+  if(!e){el.hidden=true;return}
+  const L=lines(e.cues),k='tkcue_'+e.id,dn=new Set((lsGet(k)||'').split(',').filter(Boolean).map(Number)),nx=L.findIndex((_,i)=>!dn.has(i));
+  el.hidden=false;el.innerHTML=`<h4>Ablauf · ${esc(e.title)}</h4><div class=stack><button data-n=cred>🔴 Rotlicht</button><button data-n=creset data-e=${e.id}>Zurücksetzen</button></div>`+L.map((c,i)=>`<button class="cue${dn.has(i)?' on':i==nx?' nx':''}" data-n=cue data-e=${e.id} data-i=${i}>${i+1}. ${esc(c)}</button>`).join('');
+}
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  try{
+    if(t.id=='f-pl'&&t.files[0]&&edit){edit.plan=await shrink(t.files[0],1200,.6);if(edit.plan.length>700000)edit.plan=await shrink(t.files[0],900,.5);$('#f-plh').textContent='✓ Plan übernommen'}
+    else if(t.id=='dph'&&t.files[0]){DPH=await shrink(t.files[0],900,.55);g$('dphh').textContent='✓ Foto angehängt'}
+    else if(t.dataset&&t.dataset.n=='pvote'){const id=t.dataset.id,ids=[...document.querySelectorAll(`[data-n=pvote][data-id="${id}"]:checked`)].map(x=>+x.dataset.i);await setDoc(doc(db,'polls',id),{votes:{[U.uid]:ids},names:{[U.uid]:myN()}},{merge:true})}
+  }catch(x){alert(x.message)}
+});
+document.addEventListener('click',async e=>{
+  const im=e.target.closest&&e.target.closest('img.plan');if(im&&!im.closest('.ovl')){ovl(`<img src="${im.src}" style="max-width:100%;max-height:100%;border-radius:12px">`);return}
+  const t=e.target.closest&&e.target.closest('[data-n]');if(!t||t.type=='checkbox')return;const n=t.dataset.n,id=t.dataset.id;
+  try{
+    if(n=='cue'||n=='creset'){const k='tkcue_'+t.dataset.e,s=new Set((lsGet(k)||'').split(',').filter(Boolean).map(Number));if(n=='creset')s.clear();else s.has(+t.dataset.i)?s.delete(+t.dataset.i):s.add(+t.dataset.i);lsSet(k,[...s].join(','));cuesDraw()}
+    else if(n=='cred')document.documentElement.toggleAttribute('data-red')
+    else if(n=='dadd'){const v=($('#dt').value||'').trim();if(!v)return alert('Bitte kurz beschreiben, was kaputt ist.');const d={t:v,by:U.uid,byN:myN(),done:false,at:serverTimestamp()};if(DPH)d.ph=DPH;await addDoc(collection(db,'defects'),d);DPH='';$('#dt').value='';render()}
+    else if(n=='ddone'){const d=DEF.find(x=>x.id==id);await updateDoc(doc(db,'defects',id),{done:!d.done})}
+    else if(n=='ddel'){if(confirm('Meldung löschen?'))await deleteDoc(doc(db,'defects',id))}
+    else if(n=='padd'){const q=($('#pq').value||'').trim(),o=lines($('#po').value);if(!q||o.length<2)return alert('Frage und mindestens zwei Optionen eintragen.');await addDoc(collection(db,'polls'),{q,opts:o,votes:{},names:{},at:serverTimestamp()});$('#pq').value=$('#po').value='';render()}
+    else if(n=='pdel'){if(confirm('Umfrage löschen?'))await deleteDoc(doc(db,'polls',id))}
+    else if(n=='tpu'){const x=TPL.find(v=>v.id==$('#f-tpl').value);if(!x)return alert('Erst eine Vorlage wählen.');const c=lines($('#f-i').value);$('#f-i').value=[...c,...(x.items||[]).filter(i=>!c.includes(i))].join('\n')}
+    else if(n=='tps'){const it=lines($('#f-i').value);if(!it.length)return alert('Die Liste „Benötigt“ ist leer.');const nm=(prompt('Name der Vorlage:')||'').trim().slice(0,60);if(nm){await addDoc(collection(db,'templates'),{n:nm,items:it});alert('Vorlage gespeichert.')}}
+    else if(n=='tpd'){const x=TPL.find(v=>v.id==$('#f-tpl').value);if(x&&confirm('Vorlage „'+x.n+'“ löschen?'))await deleteDoc(doc(db,'templates',x.id))}
+    else if(n=='plx'){edit.plan='';$('#f-plh').textContent='Plan wird beim Speichern entfernt'}
+    else if(n=='gqr'){const l=location.origin+location.pathname+'?gast',m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm'),q=(m.default||m)(0,'M');q.addData(l);q.make();ovl(`<div class=qrb>${q.createSvgTag({scalable:true,cellSize:4,margin:2})}<p><b>Gast-Zugang</b><br>Scannen und das Passwort eingeben</p></div>`)}
+  }catch(x){alert(x.code=='permission-denied'?'Keine Berechtigung. Sind die neuen Firestore-Regeln veröffentlicht?':x.message)}
 });
 </script></body></html>
