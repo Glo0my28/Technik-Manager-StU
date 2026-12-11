@@ -344,9 +344,9 @@ if(cfg.apiKey.startsWith("DEIN"))throw new Error("Firebase-Daten fehlen: trage s
 const V="https://www.gstatic.com/firebasejs/10.12.2/";
 let M;try{M=await Promise.all(["app","auth","firestore","messaging"].map(n=>import(V+"firebase-"+n+".js")))}
 catch(e){throw new Error("Firebase konnte nicht geladen werden. Öffne die Seite über https (GitHub Pages), nicht als Datei. "+e.message)}
-const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,updateProfile,getFirestore,collection,doc,getDoc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,Bytes,query,where,orderBy,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
+const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,updateProfile,getFirestore,initializeFirestore,collection,doc,getDoc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,Bytes,query,where,orderBy,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
 
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(cfg),auth=getAuth(app),db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let U=null,A=false,EV=[],sel=iso(new Date()),mo=new Date(),open=null,edit=null,SU=[],QU=[],unsub=[];
@@ -1084,7 +1084,7 @@ if(IPAD){
 // Handy = Fernbedienung
 function remSend(o){
   if(!remOK())return;
-  setDoc(remRef(),{cmd:{...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:serverTimestamp()}},{merge:true}).catch(remNet);
+  setDoc(remRef(),{cmd:{...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:serverTimestamp()}},{mergeFields:['cmd']}).catch(remNet);
 }
 function remPos(){if(!RS)return 0;let p=RS.pos||0;if(remOnline()&&RS.pl)p+=(Date.now()-RS.rx)/1000;return RS.dur?Math.min(p,RS.dur):p}
 function remOpt(pl){if(!RS)return;RS.pos=remPos();RS.rx=Date.now();RS.pl=pl;drawNow()}
