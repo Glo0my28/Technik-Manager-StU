@@ -1,0 +1,51 @@
+# Speichern unter: .github/workflows/deploy.yml
+# Einmalig: Repository > Settings > Pages > Source = "GitHub Actions"
+# Secret anlegen: Settings > Secrets and variables > Actions > New repository secret > Name: VAPID_KEY
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: VAPID-Schluessel aus Secret einsetzen
+        env:
+          VAPID_KEY: ${{ secrets.VAPID_KEY }}
+        run: |
+          KEY=$(printf %s "$VAPID_KEY" | tr -d '[:space:]')
+          if [ -z "$KEY" ]; then
+            echo "::warning::Secret VAPID_KEY ist nicht gesetzt. Push-Benachrichtigungen bleiben aus."
+            exit 0
+          fi
+          sed -i "s|__VAPID_KEY__|${KEY}|g" index.html
+          if grep -q "__VAPID_KEY__" index.html; then
+            echo "::error::Platzhalter wurde nicht ersetzt."
+            exit 1
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
