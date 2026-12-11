@@ -1931,7 +1931,7 @@ function patchImage(e){
 
 // ---- ntfy: Meldungen an Admins (App ntfy, Thema abonnieren) ----
 // Thema hier eintragen, z. B. 'technik-kalender-x7k2q9m4w8'. Leer = aus.
-const NTFY_TOPIC='';
+const NTFY_TOPIC='Technik_Manager_StU';
 function ntfy(title,msg,prio,tags){
   if(!NTFY_TOPIC||!navigator.onLine)return;
   try{fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:NTFY_TOPIC,title:String(title).slice(0,120),message:String(msg||'-').slice(0,400),priority:prio||3,tags:tags||[]})}).catch(()=>{})}catch(_){}
