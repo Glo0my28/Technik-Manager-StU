@@ -158,10 +158,11 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .lbadge[hidden]{display:none}
 .lbadge.done{background:#ff4d5e;color:#fff;animation:fl2 1s steps(2) infinite}
 @keyframes fl2{50%{opacity:.4}}
-.lmusic{display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:470px}
-@media(min-width:900px){.lmusic{grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);height:calc(100vh - 250px);height:calc(100dvh - 250px)}}
+.lmusic{display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 335px);height:calc(100dvh - 335px);min-height:430px}
+.lmusic>.tile{grid-column:auto;min-height:0}
+@media(min-width:900px){.lmusic{grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);height:calc(100vh - 335px);height:calc(100dvh - 335px);min-height:360px}}
 .pcard,.plibc{margin:0;min-width:0}
-.pcard{display:flex;flex-direction:column;gap:14px}
+.pcard{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
 .plibc{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .plibc .popt{margin-top:0}
 #pl{max-height:none;overflow:visible}
@@ -522,7 +523,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
