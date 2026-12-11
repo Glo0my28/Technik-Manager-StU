@@ -197,6 +197,14 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .pfade button:disabled{opacity:.4;cursor:default}
 .prow.cur{box-shadow:inset 3px 0 0 var(--a)}
 .prow.cur .pnm{color:var(--a)}
+
+.plseg{position:sticky;top:-1px;z-index:3;width:100%;margin:0 0 10px;background:color-mix(in srgb,var(--bg) 80%,var(--c3))}
+.plseg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 6px}
+.prow[data-l=prow]{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.prow.sw::before{content:'＋ Warteschlange';position:absolute;left:0;top:0;bottom:0;width:calc(var(--sw,0)*1px);max-width:100%;overflow:hidden;white-space:nowrap;display:flex;align-items:center;padding-left:14px;border-radius:14px;background:var(--a);color:#fff;font-weight:600;font-size:14px;opacity:.55;z-index:1}
+.prow.sw.arm::before{opacity:1}
+.ptoast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--a);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:90vw;text-align:center}
+.ptoast.on{opacity:1;transform:translate(-50%,0)}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -523,7 +531,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
@@ -709,6 +717,7 @@ const fail=x=>alert(x&&x.code=='permission-denied'?'Keine Berechtigung. Sind die
 let PM=lsGet('tkpm');if(!['single','all','shuffle'].includes(PM))PM='single';
 let LV={src:lsGet('tksrc')=='dev'?'dev':'sh',fid:''},curKey='',QK=[],SH=[],SHI=0,MENU='',MV='',UPMSG='',PSTAT='',CACHED=new Set(),loadTok=0,upBusy=false,fadeI=0,fadeV=1;
 let VOL=(()=>{const v=parseFloat(lsGet('tkvol'));return isFinite(v)&&v>=0&&v<=1?v:1})();if(volOK)AU.volume=VOL;
+let QQ=[],LB='lib',CTX='',SW=null,SWT=0,toastT=0;try{const a=JSON.parse(lsGet('tkqq')||'[]');if(Array.isArray(a))QQ=a.filter(x=>typeof x=='string')}catch(e){}
 const FDS=[2,3,5,10,15];let FD=FDS.includes(+lsGet('tkfd'))?+lsGet('tkfd'):5,pendIn=false,LT=lsGet('tklt')=='music'?'music':'clock';
 const src=()=>A?LV.src:'dev';
 const BUSY='Es läuft gerade ein Upload oder Download. Bitte kurz warten.';
@@ -723,17 +732,17 @@ function trk(k){const s=String(k||''),id=s.slice(2);
   if(s[0]=='s'){const m=SMD.find(x=>x.id==id&&x.ready);return m?{key:s,name:m.name,size:m.size,m}:null}
   return null}
 const Q=()=>QK.filter(k=>trk(k));
-function mkSh(q){const a=shuf(q.filter(k=>k!=curKey));SH=curKey&&q.includes(curKey)?[curKey,...a]:a;SHI=0}
+function mkSh(q){const a=shuf(q.filter(k=>k!=CTX));SH=CTX&&q.includes(CTX)?[CTX,...a]:a;SHI=0}
 function stepKey(d,auto){
   const q=Q();if(!q.length)return'';
   if(PM=='shuffle'){
-    if(SH.length!=q.length||SH[SHI]!=curKey||!q.every(k=>SH.includes(k)))mkSh(q);
+    if(SH.length!=q.length||SH[SHI]!=CTX||!q.every(k=>SH.includes(k)))mkSh(q);
     let n=SHI+d;
     if(n<0)return'';
-    if(n>=SH.length){if(auto&&!pLoop)return'';const a=shuf(q);if(a.length>1&&a[0]==curKey)[a[0],a[1]]=[a[1],a[0]];SH=a;n=0}
+    if(n>=SH.length){if(auto&&!pLoop)return'';const a=shuf(q);if(a.length>1&&a[0]==CTX)[a[0],a[1]]=[a[1],a[0]];SH=a;n=0}
     SHI=n;return SH[n];
   }
-  const i=q.indexOf(curKey);
+  const i=q.indexOf(CTX);
   if(i<0)return q[0];
   let n=i+d;
   if(n<0)return'';
@@ -741,9 +750,21 @@ function stepKey(d,auto){
   return q[n];
 }
 function peek(){
+  const qn=QQ.find(k=>trk(k));if(qn)return qn;
   const q=Q();if(PM=='single'||!q.length)return'';
-  if(PM=='shuffle')return SH.length==q.length&&SH[SHI]==curKey?(SH[SHI+1]||''):'';
-  const i=q.indexOf(curKey);return i>=0?(q[i+1]||(pLoop?q[0]:'')):'';
+  if(PM=='shuffle')return SH.length==q.length&&SH[SHI]==CTX?(SH[SHI+1]||''):'';
+  const i=q.indexOf(CTX);return i>=0?(q[i+1]||(pLoop?q[0]:'')):'';
+}
+// Warteschlange
+const saveQQ=()=>lsSet('tkqq',QQ.length?JSON.stringify(QQ):'');
+function nextQ(){while(QQ.length){const k=QQ.shift();if(trk(k)){saveQQ();return k}}saveQQ();return''}
+function toast(m){const e=g$('ptoast');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+function qAdd(k,front){const t=trk(k);if(!t)return;if(front)QQ.unshift(k);else QQ.push(k);saveQQ();toast((front?'Als Nächstes: ':'In der Warteschlange: ')+bn(t.name));drawPL();drawNow()}
+function drawLBT(){const e=g$('plt');if(!e)return;const n=QQ.filter(k=>trk(k)).length;e.innerHTML=`<button data-l=lbt data-k=lib class="${LB=='lib'?'on':''}">Bibliothek</button><button data-l=lbt data-k=q class="${LB=='q'?'on':''}">Warteschlange${n?' <span class=lbadge>'+n+'</span>':''}</button>`}
+function qHtml(){
+  const it=QQ.map((k,i)=>({k,i,t:trk(k)})).filter(x=>x.t);
+  if(!it.length)return'<p class=m style="margin:10px 0">Die Warteschlange ist leer. Wische einen Titel in der Bibliothek nach rechts oder tippe auf ⋯ › Warteschlange.</p>';
+  return'<div class=popt><button class=x data-l=pqc>Warteschlange leeren</button></div><p class=m style="font-size:12px;margin:0 0 6px">Diese Titel laufen als Nächstes. Danach geht es mit der Liste weiter.</p>'+it.map((x,j)=>`<div class=prow data-l=pqgo data-k="${x.i}"><span class=m style="width:22px;text-align:center">${j+1}</span><span class=pnm>${esc(bn(x.t.name))}</span>${j?`<button data-l=pqt data-k="${x.i}" aria-label="Nach oben">⤒</button>`:''}<button class=x data-l=pqr data-k="${x.i}" aria-label="Entfernen">✕</button></div>`).join('');
 }
 // </logic>
 
@@ -822,11 +843,11 @@ async function addFiles(list){
 // Wiedergabe
 function msMeta(t){try{if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:bn(t.name),artist:'Technik-Kalender'})}catch(e){}}
 try{if('mediaSession' in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};h('play',()=>AU.play().catch(()=>{}));h('pause',()=>AU.pause());h('previoustrack',()=>go(-1));h('nexttrack',()=>go(1));h('stop',()=>{AU.pause();AU.currentTime=0})}}catch(e){}
-async function playKey(k,play,q){
+async function playKey(k,play,q,fromQ){
   const t=trk(k);if(!t)return;
   const my=++loadTok;fadeStop();
-  if(q)QK=q;curKey=k;PSTAT=t.m&&!CACHED.has(t.m.id)?'Lädt …':'';
-  if(PM=='shuffle'){const qq=Q();if(SH.length!=qq.length||SH[SHI]!=curKey)mkSh(qq)}
+  if(q)QK=q;curKey=k;if(!fromQ)CTX=k;PSTAT=t.m&&!CACHED.has(t.m.id)?'Lädt …':'';
+  if(PM=='shuffle'){const qq=Q();if(SH.length!=qq.length||SH[SHI]!=CTX)mkSh(qq)}
   drawPL();drawNow();
   let b;
   try{b=await blobOf(t,p=>{if(my==loadTok){PSTAT='Lädt … '+p+' %';drawNow()}})}
@@ -839,7 +860,7 @@ async function playKey(k,play,q){
   const pk=peek(),pt=pk&&trk(pk);if(pt&&pt.m&&!CACHED.has(pt.m.id))blobOf(pt).catch(()=>{});
 }
 function startDefault(play){const q=curKeys();if(!q.length){alert('In diesem Ordner liegen noch keine Dateien.');return}playKey(PM=='shuffle'?shuf(q)[0]:q[0],play!==false,q)}
-function go(d){const was=!AU.paused;if(!curKey){startDefault(was);return}const k=stepKey(d,false);if(k)playKey(k,was);else if(d<0)AU.currentTime=0}
+function go(d){const was=!AU.paused;if(d>0){const qk=nextQ();if(qk){playKey(qk,was,null,true);return}}if(!curKey){startDefault(was);return}const k=stepKey(d,false);if(k)playKey(k,was);else if(d<0)AU.currentTime=0}
 function fadeStop(){if(fadeI){clearInterval(fadeI);fadeI=0}if(volOK)AU.volume=VOL}
 function fadeTo(from,to,sec,done){
   fadeStop();const t0=Date.now();AU.volume=from;
@@ -862,7 +883,7 @@ function pTime(){
 }
 ['timeupdate','loadedmetadata','durationchange'].forEach(n=>AU.addEventListener(n,pTime));
 ['play','pause'].forEach(n=>AU.addEventListener(n,()=>{try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=AU.paused?'paused':'playing'}catch(e){}drawNow()}));
-AU.addEventListener('ended',()=>{if(PM=='single'){drawNow();return}const k=stepKey(1,true);if(k)playKey(k,true);else drawNow()});
+AU.addEventListener('ended',()=>{const qk=nextQ();if(qk){playKey(qk,true,null,true);return}if(PM=='single'){drawNow();return}const k=stepKey(1,true);if(k)playKey(k,true);else drawNow()});
 AU.addEventListener('error',()=>{if(liveBuilt&&curKey&&AU.getAttribute('src')){PSTAT='Datei lässt sich nicht abspielen';drawNow()}});
 
 const HINT={single:'Spielt nur den gewählten Titel und hält dann an.',all:'Spielt alle Titel der Liste nacheinander.',shuffle:'Spielt alle Titel der Liste in zufälliger Reihenfolge.'};
@@ -909,6 +930,8 @@ function drawNow(){
 }
 function drawPL(){
   const el=g$('pl');if(!el)return;
+  drawLBT();
+  if(LB=='q'){g$('plh').innerHTML='';el.innerHTML=qHtml();return}
   const sh=src()=='sh',B=(l,k,t,c,f)=>`<button${c?' class="'+c+'"':''} data-l=${l}${k!=null?' data-k="'+k+'"':''}${f!=null?' data-f="'+f+'"':''}>${t}</button>`;
   if(sh&&LV.fid&&!SFD.some(f=>f.id==LV.fid))LV.fid='';
   let h='';
@@ -930,7 +953,7 @@ function drawPL(){
     const k=it.key;
     h+=`<div class="prow${k==curKey?' cur':''}" data-l=prow data-k="${k}"><span class=pnm>${esc(bn(it.name))}</span><span class=m style="font-size:12px">${(it.size/1048576).toFixed(1)} MB${sh?(it.c?' · ✓':' · ☁'):''}</span><button data-l=pgo data-k="${k}" aria-label="Abspielen">▶</button><button data-l=pmenu data-k="${k}" aria-label="Mehr">⋯</button></div>`;
     if(MENU==k){
-      h+=`<div class=pmenu>${sh?B('prn',k,'✎ Umbenennen')+B('pmv',k,'📁 Verschieben')+(it.c?'':B('pdl',k,'⬇ Offline laden')):(A?B('pshare',k,'☁️ Mit Admins teilen'):'')}${B('pdel',k,'🗑 Löschen','x')}</div>`;
+      h+=`<div class=pmenu>${B('pqa',k,'＋ Warteschlange')}${B('pqn',k,'⤒ Als Nächstes')}${sh?B('prn',k,'✎ Umbenennen')+B('pmv',k,'📁 Verschieben')+(it.c?'':B('pdl',k,'⬇ Offline laden')):(A?B('pshare',k,'☁️ Mit Admins teilen'):'')}${B('pdel',k,'🗑 Löschen','x')}</div>`;
       if(sh&&MV==k)h+=`<div class=pmenu><span class=m style="width:100%;font-size:13px">Verschieben nach:</span>${fpaths().map(o=>B('pmvgo',k,esc(o.label),'',o.id)).join('')}</div>`;
     }
   });
@@ -959,15 +982,36 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
 <p class=m id=pmh style="font-size:12px;margin:0"></p>
 </div>
 <div class="tile plibc"><input type=file id=pfile accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
-<div id=plh></div><div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></div>
-</section></div>`;
+<div class="seg plseg" id=plt></div><div id=plh></div><div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></div>
+</section><div class=ptoast id=ptoast role=status></div></div>`;
   applyLT();
   drawTools();drawTimers();drawPL();drawNow();refreshCached();
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
   live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}});
   live.addEventListener('change',e=>{if(e.target.id=='pfile')addFiles(e.target.files).then(()=>{e.target.value=''}).catch(x=>{e.target.value='';fail(x)})});
+  live.addEventListener('pointerdown',e=>{
+    const r=e.target.closest('.prow[data-l=prow]');if(!r||e.target.closest('button')||(e.pointerType=='mouse'&&e.button))return;
+    SW={r,x:e.clientX,y:e.clientY,dx:0,id:e.pointerId,on:false};
+  });
+  live.addEventListener('pointermove',e=>{
+    if(!SW||e.pointerId!=SW.id)return;
+    const dx=e.clientX-SW.x,dy=e.clientY-SW.y;
+    if(!SW.on){
+      if(dx>12&&dx>Math.abs(dy)*1.5){SW.on=true;SW.r.classList.add('sw');try{SW.r.setPointerCapture(e.pointerId)}catch(_){}}
+      else{if(Math.abs(dy)>12||dx<-12)SW=null;return}
+    }
+    SW.dx=Math.max(0,Math.min(dx,240));SW.r.style.setProperty('--sw',SW.dx);SW.r.classList.toggle('arm',SW.dx>=90);
+  });
+  const swEnd=e=>{
+    if(!SW||e.pointerId!=SW.id)return;
+    const s2=SW;SW=null;
+    s2.r.classList.remove('sw','arm');s2.r.style.removeProperty('--sw');
+    if(s2.on){SWT=Date.now();if(e.type=='pointerup'&&s2.dx>=90)qAdd(s2.r.dataset.k,false)}
+  };
+  live.addEventListener('pointerup',swEnd);live.addEventListener('pointercancel',swEnd);
   live.addEventListener('click',async ev=>{
     const t=ev.target.closest('[data-l]');if(!t)return;
+    if(Date.now()-SWT<450)return;
     try{
     const l=t.dataset.l,id=t.dataset.id,k=t.dataset.k,f=t.dataset.f,tm=TM.find(x=>x.id==id);
     if(l=='wl'){wlOn=!wlOn;lsSet('tkwl',wlOn?'1':'0');drawTools();wakeSet()}
@@ -991,6 +1035,13 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='pfin')fadeIn();
     else if(l=='pfd'){FD=FDS[(FDS.indexOf(FD)+1)%FDS.length];lsSet('tkfd',String(FD));drawNow()}
     else if(l=='lt')setLT(k);
+    else if(l=='lbt'){LB=k=='q'?'q':'lib';drawPL()}
+    else if(l=='pqa'){MENU='';qAdd(k,false)}
+    else if(l=='pqn'){MENU='';qAdd(k,true)}
+    else if(l=='pqr'){QQ.splice(+k,1);saveQQ();drawPL();drawNow()}
+    else if(l=='pqt'){const x=QQ.splice(+k,1);QQ.unshift(...x);saveQQ();drawPL();drawNow()}
+    else if(l=='pqc'){QQ=[];saveQQ();drawPL();drawNow()}
+    else if(l=='pqgo'){const kk=QQ.splice(+k,1)[0];saveQQ();playKey(kk,true,null,true)}
     else if(l=='padd'){if(upBusy)return alert(BUSY);g$('pfile').click()}
     else if(l=='pgo')playKey(k,true,curKeys());
     else if(l=='prow')playKey(k,false,curKeys());
@@ -1028,7 +1079,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='pdel'){
       const x=trk(k);if(!x||!confirm('„'+bn(x.name)+'“ '+(x.m?'für alle Admins löschen?':'von diesem Gerät entfernen?')))return;
       if(k==curKey){loadTok++;AU.pause();curKey='';AU.removeAttribute('src');AU.load()}
-      MENU='';
+      MENU='';QQ=QQ.filter(y=>y!=k);saveQQ();
       if(x.l){PLI=PLI.filter(y=>y!==x.l);if(typeof x.l.id!='string')idbDel(x.l.id).catch(()=>{})}
       drawPL();drawNow();
       if(x.m)await delShared(x.m);
