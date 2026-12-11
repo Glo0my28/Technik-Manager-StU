@@ -341,7 +341,98 @@ img.plan{width:100%;border-radius:14px;margin:6px 0;cursor:zoom-in;display:block
 .qrb{background:#fff;color:#111;border-radius:24px;padding:20px;width:min(320px,100%);text-align:center}.qrb svg{width:100%;height:auto}
 html[data-red] #live{filter:grayscale(1) sepia(1) hue-rotate(-50deg) saturate(7) brightness(.5)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
+
+/* ===== Politur v2: einheitliche Abstände, Header, Raster ohne Waisen ===== */
+:root{--gap:14px;--r:22px}
+html{-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-font-smoothing:antialiased}
+h3{margin:26px 0 12px}h3:first-child{margin-top:0}
+.card{margin:0 0 var(--gap)}.row{margin:0 0 10px}.cols>*{margin:0}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.cols>h3{margin:12px 0 0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}.ph h1{margin:0}
+.hhead{align-items:center;margin-bottom:18px}.hhead .hello{margin:0}
+.hact{display:flex;align-items:center;gap:10px}.hact .seg{margin:0}
+.ib{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;flex:none;display:inline-grid;place-items:center}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:has(>.i){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.stack{align-items:center}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.dtitle{margin:10px 0 16px}
+.dstack{display:grid;gap:var(--gap)}
+.dstack>.tile,.tgrid>.tile{grid-column:auto;margin:0}
+.dstack>.acts{margin-top:0}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+@media(min-width:640px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tgrid>.tile:last-child:nth-child(odd){grid-column:1/-1}}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.thead h4{margin:0}
+.thead button,.dtop button,.fk-row button{min-height:40px;padding:8px 14px;font-size:14px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0}.kv+.kv{border-top:1px solid var(--bi)}
+.lnk{background:none;border:0;box-shadow:none;color:var(--a);padding:8px 0;min-height:40px}
+
+/* Kanalliste */
+.ptw{border-radius:16px;overflow:hidden;border:1px solid var(--bi)}
+.pt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+.pt th{background:var(--c3);text-align:left;font:600 13px system-ui,-apple-system,sans-serif;color:var(--m);padding:10px 12px}
+.pt td{padding:11px 12px;border-top:1px solid var(--bi);overflow-wrap:anywhere;vertical-align:top}
+.pt th:nth-child(1),.pt td:nth-child(1){width:64px;font-weight:700;font-variant-numeric:tabular-nums}
+.pt th:nth-child(2),.pt td:nth-child(2){width:28%}
+.pt th:nth-child(3),.pt td:nth-child(3){width:24%}
+.pt tbody tr:nth-child(even){background:var(--c2)}
+.lpatch .pt{font-size:17px}
+.pe-row{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.pe-row input{margin:0}
+.pe-row .ib{width:44px;height:44px}
+@media(max-width:560px){.pe-row{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 44px}.pe-row>:nth-child(1){grid-area:1/1}.pe-row>:nth-child(2){grid-area:1/2/2/4}.pe-row>:nth-child(3){grid-area:2/1/3/3}.pe-row>:nth-child(4){grid-area:2/3/3/4}.pe-row>:nth-child(5){grid-area:1/4/3/5}}
+
+/* Auftritt: Uhr-Tab als ruhiges Zwei-Spalten-Raster */
+.lwall{grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+@media(min-width:720px){.lwall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lwall>.lclock,.lwall>.ltimers,.lwall>.lcues,.lwall>.lpatch{grid-column:auto;margin:0}
+.lwall>.solo{grid-column:1/-1}
+.lwall .tml2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--gap);margin:0;grid-column:1/-1}
+.lwall .tml2:empty{display:none}
+.lmusic>.pcard{overflow:visible}
+#live.dv .lv>*:not(#lpdf){display:none!important}
+#live.dv #lpdf>.pdl{display:none}
+
+/* Funk: still, roter Puls statt Ton */
+#pulse{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0;background:rgba(255,40,40,.14);box-shadow:inset 0 0 0 6px rgba(255,59,48,.95),inset 0 0 180px 50px rgba(255,59,48,.8)}
+#pulse.on{animation:pls .9s ease-in-out 3 both}
+@keyframes pls{0%,100%{opacity:0}45%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#pulse.on{animation:none!important;opacity:1}}
+#funkb{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-170%);z-index:210;width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:#c1121f;color:#fff;box-shadow:0 14px 40px rgba(193,18,31,.5);transition:transform .25s}
+#funkb.on{transform:translate(-50%,0)}
+#funkb .t{flex:1;min-width:0}#funkb b{display:block;font:700 19px var(--h)}#funkb span{font-size:14px;opacity:.92}
+#funkb button{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.45)}
+.fab.fk{background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(229,56,59,.45)}
+.fsh{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,18,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fsh[hidden]{display:none}
+.fsb{width:min(540px,100%);background:var(--bg);border:1px solid var(--b);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--sh);animation:fi .25s both}
+@media(min-width:720px){.fsh{align-items:center}.fsb{border-radius:28px;padding-bottom:18px}}
+.fhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.fhd h2{margin:0}
+.fk-help{width:100%;min-height:96px;border-radius:24px;font:700 22px var(--h);gap:12px;background:linear-gradient(180deg,#ff6a5c,#e5383b);color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 26px rgba(229,56,59,.4)}
+.fk-help .i{width:28px;height:28px}.fk-help.ok{background:linear-gradient(180deg,#34d399,#17b26a);box-shadow:0 10px 26px rgba(23,178,106,.4)}
+.fk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.fk-row button{min-height:56px;font-size:15px}
+.fk-sw{display:flex;gap:12px;align-items:center;margin:16px 0 4px}
+.fk-log{margin-top:10px;border-top:1px solid var(--bi);padding-top:4px}.fk-log h4{margin:10px 0 6px;font-size:14px;color:var(--m)}
+.fl{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:baseline;padding:6px 0;font-size:15px}
+.flash{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--a);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:210;max-width:90vw;text-align:center}.flash.on{opacity:1;transform:translate(-50%,0)}
+
+/* Suche */
+.sbar{display:flex;gap:10px;align-items:center;margin:6px 0 18px}.sbar input{margin:0;flex:1;min-height:46px;font-size:17px}
+mark{background:rgba(255,138,61,.35);color:inherit;border-radius:4px;padding:0 2px}
+.sempty,.dempty{text-align:center;padding:28px 16px}
+
+/* Dokumente */
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.chipbar{display:flex;flex-wrap:wrap;gap:8px}
+.chipbar button{border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--m)}
+.chipbar button.on{background:var(--a);color:#fff;border-color:transparent}.chipbar .cn{opacity:.7;font-weight:500;margin-left:4px}
+.dw+.dw{border-top:1px solid var(--bi)}.dw .srow+.srow{border:0}
+.dmenu{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px 64px}.dmenu button{min-height:40px;padding:8px 14px;font-size:14px}
+.dtx{background:var(--bg);color:var(--t);border-radius:20px;padding:18px;width:min(720px,100%);max-height:100%;overflow:auto}
+.dtx pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;margin:10px 0 0;overflow-wrap:anywhere}
+</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
 function show(m){
@@ -358,9 +449,12 @@ if(cfg.apiKey.startsWith("DEIN"))throw new Error("Firebase-Daten fehlen: trage s
 const V="https://www.gstatic.com/firebasejs/10.12.2/";
 let M;try{M=await Promise.all(["app","auth","firestore","messaging"].map(n=>import(V+"firebase-"+n+".js")))}
 catch(e){throw new Error("Firebase konnte nicht geladen werden. Öffne die Seite über https (GitHub Pages), nicht als Datei. "+e.message)}
-const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,updateProfile,getFirestore,initializeFirestore,collection,doc,getDoc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,Bytes,query,where,orderBy,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
+const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,updateProfile,getFirestore,initializeFirestore,collection,doc,getDoc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,Bytes,query,where,orderBy,limit,persistentLocalCache,persistentMultipleTabManager,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
 
-const app=initializeApp(cfg),auth=getAuth(app),db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
+const app=initializeApp(cfg),auth=getAuth(app);
+let PERSIST=false,db;
+try{db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});PERSIST=true}
+catch(e){try{db=getFirestore(app)}catch(_){db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let U=null,A=false,EV=[],sel=iso(new Date()),mo=new Date(),open=null,edit=null,SU=[],QU=[],unsub=[];
@@ -377,8 +471,8 @@ let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const isLive=()=>A&&mode=='live';
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
-function stopData(){[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=null;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
-function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';render()}
+function stopData(){[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=null;CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
+function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';lsSet('tkok_'+(U&&U.uid),'');render()}
 function startData(){
   evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()});
   let init=true;
@@ -389,19 +483,20 @@ function startData(){
   plU=onSnapshot(doc(db,'plans',U.uid),sn=>{PLn=sn.exists();PL=PLn?(sn.data().d||{}):{};render()},()=>{});
   {let di=true;dmU=onSnapshot(A?query(collection(db,'dm'),orderBy('at','desc')):query(collection(db,'dm'),where('to','array-contains',U.uid)),sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.at&&b.at.seconds)||9e9)-((a.at&&a.at.seconds)||9e9));if(!di)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites&&(c.doc.data().to||[]).includes(U.uid))notify('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.')});di=false;render()},()=>{})}
   if(A)secU=onSnapshot(collection(db,'secrets'),sn=>{VT=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));render()},()=>{});
-  if(A){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
+  if(A){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(A)plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
-  if(A&&U&&!U.isAnonymous)remStart();xStart();
+  if(A&&U&&!U.isAnonymous)remStart();xStart();callStart();
   if(A)pwU=onSnapshot(doc(db,'config','access'),sn=>{PWC=sn.exists()?String(sn.data().pw||''):'';render()},()=>{});
   if(A){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>({id:d.id,n:d.data().n||''})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
   if('Notification' in window&&Notification.permission=='granted')pushOn(true);
 }
-function grant(){if(acc)return;acc=true;err='';startData();render()}
+function grant(){if(acc)return;acc=true;err='';lsSet('tkok_'+U.uid,'1');startData();render()}
 async function access(manual){
   if(!U||acc||trying)return;
   if(A)return grant();
   const pw=lsGet('tkpw');
   if(!pw){render();return}
+  if(!navigator.onLine&&lsGet('tkok_'+U.uid))return grant();
   trying=true;render();
   try{if(!CN&&!U.isAnonymous){try{const m=await getDoc(doc(db,'members',U.uid)),en=m.exists()?String(m.data().n||''):'';if(en&&en!==(U.displayName||U.email||'')){CN=en;lsSet('tkn_'+U.uid,en)}}catch(_){}}await setDoc(doc(db,'members',U.uid),{pw,n:myN()});trying=false;pwErr='';grant()}
   catch(x){trying=false;pwErr=x.code=='permission-denied'?(manual?'Falsches Passwort.':'Das Passwort stimmt nicht (mehr). Bitte neu eingeben.'):'Fehler: '+x.message;render()}
@@ -481,10 +576,10 @@ function widgets(){
 }
 const modeSw=()=>!A?'':`<div class=seg role=group aria-label="Modus"><button class="${mode=='plan'?'on':''}" data-a=mode data-k=plan>Planung</button><button class="${mode=='live'?'on':''}" data-a=mode data-k=live>Auftritt</button></div>`;
 function home(){
-  if(isLive())return `<div class=hhead><div class=hello><span class=m>Live-Ansicht</span><h1>Auftritt</h1></div>${modeSw()}</div>`;
+  if(isLive())return `<div class=hhead><div class=hello><span class=m>Live-Ansicht</span><h1>Auftritt</h1></div><div class=hact>${modeSw()}${sbtn()}</div></div>`;
   if(!evLoaded)return'<p class=m>Lädt…</p>';
   const t=today(),all=SE(),td=all.filter(e=>e.date==t),up=all.filter(e=>e.date>t),n=myN().split(' ')[0];
-  let h=`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}${A?'<span class=badge>Admin</span>':''}</h1></div>${modeSw()}</div>`+widgets(),m='',sd='';
+  let h=`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}${A?'<span class=badge>Admin</span>':''}</h1></div><div class=hact>${modeSw()}${sbtn()}</div></div>`+widgets(),m='',sd='';
   if(td.length)m+=`<section class=hero><h2>Heute · ${td.length==1?'1 Termin':td.length+' Termine'}</h2><div class=evs>${td.map(e=>evc(e,1)).join('')}</div></section>`;
   else m+=`<section class="hero free"><h2>Heute ist nichts geplant</h2>`+(up[0]?`<p>Nächster Termin: ${(r=>r.startsWith('in ')?r:r.toLowerCase())(rel(up[0].date))}, ${fd(up[0].date,{weekday:'long',day:'numeric',month:'long'})}</p><div class=evs>${evc(up[0],1)}</div>`:'<p>Aktuell stehen keine Termine an.</p>')+'</section>';
   if(!SIGok)loadSig();const tmr=iso(new Date(Date.now()+864e5)),rm=SE().filter(e=>e.date==tmr&&(SIG.has(e.id)||isPro(e)||taskMine(e).length));
@@ -497,7 +592,7 @@ function home(){
 }
 function cal(){
   const y=mo.getFullYear(),m=mo.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t=today();
-  let h=`<h1 class=pg>Kalender</h1><div class=calw><div class="card calm"><div class=bar><button data-a=prev>‹</button><b>${mo.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b><button data-a=next>›</button></div><div class=grid>`
+  let h=`${pgh('Kalender')}<div class=calw><div class="card calm"><div class=bar><button data-a=prev>‹</button><b>${mo.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</b><button data-a=next>›</button></div><div class=grid>`
    +['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<i>${x}</i>`).join('');
   for(let i=0;i<first;i++)h+='<span></span>';
   for(let d=1;d<=n;d++){const k=iso(new Date(y,m,d));h+=`<button class="d ${k==sel?'s':''} ${k==t?'t':''}" data-a=day data-k=${k}>${d}${EV.some(e=>e.date==k)?'<u></u>':''}</button>`}
@@ -530,20 +625,20 @@ function histView(){
    +(top.length?'<div class=card><b>Anwesenheiten pro Person</b><br>'+top.map(([n,c])=>`<span class=tag>${esc(n)} · ${c}</span>`).join(' ')+'</div>':'')
    +(past.length?'<div class=cols>'+past.map(e=>{const a=ATT[e.id];return `<div>${rw(e)}<div class=m style="margin:-4px 14px 8px">${a&&a.length?'Anwesend ('+a.length+'): '+esc(a.join(', ')):'Anwesenheit nicht eingetragen'}</div></div>`}).join('')+'</div>':'<div class="card m">Noch keine vergangenen Termine.</div>');
 }
-const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️']];
+const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴']];
 const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
 function splitView(title,groups,def,bodyFn){
   const cur=sub||(WIDE()?def:'');
   const list=groups.map(([g,it])=>(g?`<h3 class=sh>${g}</h3>`:'')+'<div class=slist>'+it.map(([k,t,d,ic])=>`<div class="srow${k==cur?' on':''}" data-a=sub data-k=${k}><span class=sic>${ic}</span><div class=rb><b>${t}</b><span class=m>${d}</span></div><span class=chev>›</span></div>`).join('')+'</div>').join('');
-  return `<h1 class=pg>${title}</h1><div class="sgrid${cur?' in':''}"><div class=snav>${list}</div><div class=spane>${cur?`<button class=sback data-a=subback>‹ ${title}</button>`+bodyFn(cur):''}</div></div>`;
+  return `${pgh(title)}<div class="sgrid${cur?' in':''}"><div class=snav>${list}</div><div class=spane>${cur?`<button class=sback data-a=subback>‹ ${title}</button>`+bodyFn(cur):''}</div></div>`;
 }
 function setv(){
   const g=[[null,SM.filter(x=>!(x[0]=='cal'&&U.isAnonymous))]];if(A)g.push(['Admin',SMA]);
   return splitView('Einstellungen',g,'acct',k=>{
     const nm=myN(),role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';let b='';
     if(k=='acct')b=`<div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button><button data-n=gqr>Gast-QR-Code</button>'}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
-    else if(k=='def')b=defView();else if(k=='poll')b=pollView();
+    else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
     else if(k=='cal')b='<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
@@ -554,7 +649,7 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑']]]],'msg',k=>k=='vault'?vaultView():msgView(true));
+  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡']]]],'msg',k=>k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 function vaultView(){
   let h='<h3>Zugänge &amp; WLAN</h3><p class=m style="margin-top:0">Nur Admins sehen diese Liste. Mit „Senden“ geht ein Zugang als persönliche Nachricht nur an die gewählten Personen.</p>'
@@ -589,7 +684,7 @@ function youView(){
   if(!evLoaded)return'<p class=m>Lädt…</p>';
   if(!SIGok)loadSig();
   const t=today(),mine=SE().filter(e=>e.date>=t&&(SIG.has(e.id)||isPro(e)||taskMine(e).length));
-  let h='<h1 class=pg>Meine Einsätze</h1><p class=m>Termine, bei denen du zugesagt hast, als Profi eingetragen bist oder eine Aufgabe hast (dein Name: <b style="color:var(--t)">'+esc(myN())+'</b>).</p>';
+  let h=pgh('Meine Einsätze')+'<p class=m>Termine, bei denen du zugesagt hast, als Profi eingetragen bist oder eine Aufgabe hast (dein Name: <b style="color:var(--t)">'+esc(myN())+'</b>).</p>';
   if(!SIGok)h+='<p class=m>Lädt deine Zusagen…</p>';
   if(!mine.length&&SIGok)return h+'<div class="card m">Aktuell bist du bei keinem Termin eingeteilt. Tippe im Termin auf „Eintragen“, oder ein Admin trägt dich bei „Profis“ ein.</div>';
   let last='';h+='<div class=cols>';
@@ -607,25 +702,21 @@ function det(){
   const T=(c,h,b)=>`<section class="tile${c?' '+c:''}">${h?`<h4>${h}</h4>`:''}${b}</section>`;
   const ln=(ic,v)=>v?`<div>${ic} ${esc(v)}</div>`:'';
   const tasks=(e.tasks||[]).length?T('','Aufgaben',e.tasks.map((x,i)=>`<label><input type=checkbox data-a=task data-i=${i} ${x.d?'checked':''} ${A?'':'disabled'}> <span><b>${esc(x.t)}</b> → ${esc(x.n||'offen')}${x.d?' ✅':''}</span></label>`).join('')):'';
-  const so=!U?T('w','','<p class=m style="margin:0">Zum Eintragen und Fragen bitte anmelden.</p>')
+  const so=!U?T('','','<p class=m style="margin:0">Zum Eintragen und Fragen bitte anmelden.</p>')
    :T('',`Eingetragen (${SU.length})`,`<div>${SU.map(s=>A?`<span class=tag>${esc(s.n)} <button class=x data-a=unjoin data-id=${s.id} style="border:0;background:none;padding:0 4px">✕</button></span> `:esc(s.n)).join(A?'':', ')||'<span class=m>Noch niemand</span>'}</div><p style="margin:12px 0 0"><button class=p data-a=join>${me?'Austragen':'Eintragen'}</button></p>`)
-   +T('w','Fragen',`${QU.map(q=>`<div class=card><b>${esc(q.n)}:</b> ${esc(q.t)}${visTag(q)}${q.a?`<br><span class=m>Antwort: ${esc(q.a)}</span>`:''}${A?` <br><button data-a=ans data-id=${q.id}>${q.a?'Antwort ändern':'Antworten'}</button>${q.a?` <button class=x data-a=delans data-id=${q.id}>Antwort löschen</button>`:''} <button class=x data-a=delq data-id=${q.id}>Frage löschen</button><br>${visBtns(q)}`:''}</div>`).join('')}
+  ;const qa=!U?'':T('w','Fragen',`${QU.map(q=>`<div class=card><b>${esc(q.n)}:</b> ${esc(q.t)}${visTag(q)}${q.a?`<br><span class=m>Antwort: ${esc(q.a)}</span>`:''}${A?` <br><button data-a=ans data-id=${q.id}>${q.a?'Antwort ändern':'Antworten'}</button>${q.a?` <button class=x data-a=delans data-id=${q.id}>Antwort löschen</button>`:''} <button class=x data-a=delq data-id=${q.id}>Frage löschen</button><br>${visBtns(q)}`:''}</div>`).join('')}
   <input type=text id=qi placeholder="Frage stellen…"><label style="display:block;margin:6px 0"><input type=checkbox id=qpriv> Nur Admins dürfen die Frage lesen</label><button data-a=ask>Senden</button>`);
-  return `<button data-a=back>‹ Zurück</button><h1 class=pg style="margin-top:12px">${esc(e.title)}</h1>
-  <div class=tiles>
-  ${T('w','Wann &amp; wo',ln('📅',fd(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+ln('🕒',when(e))+ln('📍',e.place)+ln('🚪',e.room?'Raum '+e.room:'')+myBadge(e))}
-  ${e.arr?`<section class="tile hl">${esc(arrTxt(e))}</section>`:''}
-  ${e.notes?T('w','Notizen',`<div style="white-space:pre-wrap">${esc(e.notes)}</div>`):''}
-  ${e.cues?T('w','Ablauf',`<ol style="margin:0;padding-left:20px">${lines(e.cues).map(c=>'<li>'+esc(c)+'</li>').join('')}</ol>`):''}
-  ${imgOk(e.plan)?T('w','Aufbauplan',`<img class=plan src="${esc(e.plan)}" alt="Aufbauplan">`):''}
-  ${whoFree(e)}
-  ${T('','Benötigt',row(e.items,'tick','d',()=>''))}
-  ${tasks}
-  ${T('','Profis',row(e.pros,'pres','p',x=>x.p?' ✅ da':' ⏳'))}
-  ${so}
-  ${attSec(e)}
-  ${A?`<div class=acts><button data-a=edit>Bearbeiten</button><button class=x data-a=del>Löschen</button></div>`:''}
-  </div>`;
+  const ik=(sym,v)=>v?`<div>${sym} ${esc(v)}</div>`:'';
+  const full=[
+    T('','Wann &amp; wo',ik('📅',fd(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+ik('🕒',when(e))+ik('📍',e.place)+ik('🚪',e.room?'Raum '+e.room:'')+myBadge(e)),
+    e.arr?`<section class="tile hl">${esc(arrTxt(e))}</section>`:'',
+    e.notes?T('','Notizen',`<div style="white-space:pre-wrap">${esc(e.notes)}</div>`):'',
+    e.cues?T('','Ablauf',`<ol style="margin:0;padding-left:20px">${lines(e.cues).map(c=>'<li>'+esc(c)+'</li>').join('')}</ol>`):'',
+    imgOk(e.plan)?T('','Aufbauplan',`<img class=plan src="${esc(e.plan)}" alt="Aufbauplan">`):'',
+    patchTile(e),whoFree(e)
+  ].join('');
+  const half=[T('','Benötigt',row(e.items,'tick','d',()=>'')),tasks,T('','Profis',row(e.pros,'pres','p',x=>x.p?' ✅ da':' ⏳')),so].join('');
+  return `<div class=dhead><button data-a=back>${ic('back')}Zurück</button><button data-a=shev>${ic('share')}Teilen</button></div><h1 class="pg dtitle">${esc(e.title)}</h1><div class=dstack>${full}<div class=tgrid>${half}</div>${qa}${attSec(e)}${A?`<div class=acts><button data-a=edit>Bearbeiten</button><button class=x data-a=del>Löschen</button></div>`:''}</div>`;
 }
 function form(){
   const e=edit,j=a=>(a||[]).map(x=>x.n).join('\n');
@@ -644,7 +735,7 @@ function form(){
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='dt'||ae.id=='pq'||ae.id=='po')&&ae.value)return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq')&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
@@ -653,9 +744,10 @@ function _render(){
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
-  const body=edit?form():open?det():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
-  const fab=A&&!open&&!edit&&((view=='home'&&!isLive())||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'';
-  a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();
+  const body=edit?form():open?det():view=='search'?searchView():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
+  const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):'';
+  a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();
+   if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
 }
 function closeSubs(){unsub.forEach(f=>f());unsub=[];SU=[];QU=[];selq=''}
 const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -684,12 +776,12 @@ const _V="__VAPID_KEY__",VAPID=/^__/.test(_V)?"":_V; // wird beim Deploy aus dem
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
-  swReg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
+  swReg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
   await navigator.serviceWorker.ready;return swReg;
 }
-async function notify(t,b){
+async function notify(t,b,o){
   try{if(!('Notification' in window)||Notification.permission!='granted')return false;
-    (await getReg()).showNotification(t,{body:b});return true}catch(e){return false}
+    (await getReg()).showNotification(t,{body:b,...(o||{})});return true}catch(e){return false}
 }
 async function pushOn(silent){
   if(!('Notification' in window)){if(!silent)alert('Dieser Browser kann keine Benachrichtigungen. iPhone: In Safari über Teilen → „Zum Home-Bildschirm“ hinzufügen und die App von dort öffnen.');return}
@@ -720,7 +812,7 @@ function msgView(bare){
   const f=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
   const dm=A?DM:DM.filter(m=>(m.to||[]).includes(U.uid));
   const dmH=dm.length?'<h3>'+(A?'Persönlich gesendet':'Nur für dich')+'</h3><div class=cols>'+dm.map(m=>`<div class=card>🔒 <span style="white-space:pre-wrap">${esc(m.t)}</span><br><span class=m>${A?'An: '+esc((m.toN||[]).join(', ')):esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=dmdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'';
-  return (bare?'':`<h1 class=pg>Nachrichten</h1>`)+(A?`<textarea id=mi rows=2 placeholder="Kurznachricht an alle…"></textarea><button class=p data-a=msend>Senden</button>`:dmH)
+  return (bare?'':pgh('Nachrichten'))+(A?`<textarea id=mi rows=2 placeholder="Kurznachricht an alle…"></textarea><button class=p data-a=msend>Senden</button>`:dmH)
    +(MS.length?'<div class=cols>'+MS.map(m=>`<div class=card>${esc(m.t)}<br><span class=m>${esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=mdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'<p class=m>Keine Nachrichten</p>')
    +(A?dmH:'')
    +'<p class=m>Wer die App offen hat und Benachrichtigungen erlaubt hat, bekommt neue Nachrichten sofort als Mitteilung.</p>';
@@ -839,7 +931,7 @@ setInterval(liveTick,250);
 // Display wach halten und Bühnenmodus (dunkel)
 async function wakeSet(){try{const need=(wlOn&&liveOn)||(IPAD&&!!remU);if(need&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!need&&WL){await WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){wakeSet();if(IPAD)remPub()}});
-{const ob=document.createElement('div');ob.id='offb';ob.textContent='Keine Internetverbindung';document.body.appendChild(ob);const up=()=>ob.classList.toggle('on',!navigator.onLine);addEventListener('online',()=>{up();if(IPAD)remPub()});addEventListener('offline',up);up()}
+{const ob=document.createElement('div');ob.id='offb';ob.textContent='Offline · gespeicherte Daten werden angezeigt';document.body.appendChild(ob);const up=()=>ob.classList.toggle('on',!navigator.onLine);addEventListener('online',()=>{up();if(IPAD)remPub()});addEventListener('offline',up);up()}
 function drawTools(){
   const w=g$('bwl'),st=g$('bst'),sn=g$('bsnd');if(!w)return;
   w.hidden=!('wakeLock' in navigator);w.className=wlOn?'on':'';w.textContent=wlOn?'☀️ Display bleibt an':'☀️ Display darf ausgehen';
@@ -920,7 +1012,7 @@ function qHtml(){
 
 // Bibliothek (gemeinsam = Firestore, Gerät = IndexedDB)
 function folderKids(p){return SFD.filter(f=>(f.p||'')==p).sort((a,b)=>nat(a.n,b.n))}
-function filesIn(p){return SMD.filter(m=>m.ready&&m.kind!='pdf'&&(m.fid||'')==p).sort((a,b)=>nat(a.name,b.name))}
+function filesIn(p){return SMD.filter(m=>m.ready&&!m.kind&&(m.fid||'')==p).sort((a,b)=>nat(a.name,b.name))}
 function curKeys(){return src()=='dev'?PLI.map(f=>'l:'+f.id):filesIn(LV.fid).map(m=>'s:'+m.id)}
 function deepKeys(p,d){d=d||0;if(d>8)return[];return filesIn(p).map(m=>'s:'+m.id).concat(...folderKids(p).map(f=>deepKeys(f.id,d+1)))}
 function crumbs(){const o=[];let id=LV.fid,n=0;while(id&&n++<10){const f=SFD.find(x=>x.id==id);if(!f)break;o.unshift(f);id=f.p||''}return o}
@@ -937,7 +1029,7 @@ async function blobOf(t,prog){
     prog&&prog(Math.round(Math.min(n,i+4)/n*100));
   }
   const b=new Blob(parts,{type:mime(m.name,m.type)});
-  cPut({id:m.id,blob:b}).then(()=>{CACHED.add(m.id);drawPL();pdDraw()}).catch(()=>{});
+  cPut({id:m.id,blob:b}).then(()=>{CACHED.add(m.id);drawPL();pdDraw();docRefresh()}).catch(()=>{});
   return b;
 }
 async function upShared(blob,name,type,fid,onp,extra){
@@ -955,7 +1047,7 @@ async function upShared(blob,name,type,fid,onp,extra){
     try{for(let i=0;i<n;i+=400){const b=writeBatch(db);for(let j=i;j<Math.min(n,i+400);j++)b.delete(doc(db,'media',ref.id,'chunks',pad(j)));await b.commit()}}catch(_){}
     throw x;
   }
-  cPut({id:ref.id,blob}).then(()=>{CACHED.add(ref.id);drawPL();pdDraw()}).catch(()=>{});
+  cPut({id:ref.id,blob}).then(()=>{CACHED.add(ref.id);drawPL();pdDraw();docRefresh()}).catch(()=>{});
   return ref.id;
 }
 async function delShared(m){
@@ -1254,7 +1346,7 @@ const PDI={
  back:sv('<path d="M15 18l-6-6 6-6"/>'),minus:sv('<path d="M5 12h14"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>'),
  moon:sv('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),down:sv('<path d="M12 4v13M6 12l6 6 6-6M6 21h12"/>'),split:sv('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/>')
 };
-let PDS=[],pdLibP=null,pdDoc=null,pdOpen=null,pdZ=1,pdGen=0,pdIO=null,pdPages=[],pdSz=[],pdBW=0,pdAuto=false,pdRaf=0,pdLast=0,pdAcc=0,pdSpd=Math.min(10,Math.max(1,+lsGet('tkpdspd')||4)),pdInv=lsGet('tkpdinv')=='1',pdBusy=false,pdT=0,pdSc=0;
+let dvOn=false,PDS=[],pdLibP=null,pdDoc=null,pdOpen=null,pdZ=1,pdGen=0,pdIO=null,pdPages=[],pdSz=[],pdBW=0,pdAuto=false,pdRaf=0,pdLast=0,pdAcc=0,pdSpd=Math.min(10,Math.max(1,+lsGet('tkpdspd')||4)),pdInv=lsGet('tkpdinv')=='1',pdBusy=false,pdT=0,pdSc=0;
 const isPdf=f=>f.type=='application/pdf'||/\.pdf$/i.test(f.name||'');
 const pdPos=()=>{try{return JSON.parse(lsGet(PDK)||'{}')||{}}catch(e){return{}}};
 const pdSizeTxt=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
@@ -1327,7 +1419,9 @@ async function pdSizesLoad(){
   for(let i=0;i<n;i++)if(!pdSz[i])pdSz[i]=pdSz[0];
 }
 async function pdOpenDoc(id){
-  const r=pdList().find(x=>String(x.id)==String(id));if(!r)return;
+  if(!liveBuilt)buildLive();
+  const r=pdList().find(x=>String(x.id)==String(id))||pdExtra(id);if(!r)return;
+  if(!dvOn&&!(liveOn&&live.dataset.t=='pdf')){dvOn=true;live.classList.add('dv');live.dataset.t='pdf';live.hidden=false}
   const v=g$('pdv');
   pdOpen=r;g$('pdr').hidden=false;pdSplitSync();g$('pdt').textContent=bn(r.name);g$('pdtot').textContent='';g$('pdn').value='';
   v.classList.toggle('inv',pdInv);g$('pdinv').classList.toggle('on',pdInv);pdAutoUi();
@@ -1405,6 +1499,7 @@ function pdClose(){
   if(pdIO){pdIO.disconnect();pdIO=null}pdPages.forEach(pdUnrender);pdPages=[];
   if(pdDoc){try{pdDoc.destroy()}catch(e){}pdDoc=null}
   pdOpen=null;g$('pdr').hidden=true;g$('pdv').innerHTML='';pdSplitSync();pdDraw();
+  if(dvOn){dvOn=false;live.classList.remove('dv');live.dataset.t=LT;live.hidden=!liveOn}
 }
 const pdWide=()=>IPAD&&pdSplit&&innerWidth>=720;
 function pdSplitSync(rb){
@@ -1454,7 +1549,7 @@ function buildLive(){
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
-</section><section class="tile lcues" id=lcues hidden></section><div class=tml2 id=ltl></div></div></div>
+</section><div class=tml2 id=ltl></div><section class="tile lcues" id=lcues hidden></section><section class="tile lpatch" id=lpatch hidden></section></div></div>
 <section class=lmusic id=lpm>
 <div class=pmini id=pmini data-l=lt data-k=music role=button aria-label="Zum Player"><span class=pmt id=pmt></span><button class=p id=pmp data-l=pplay aria-label="Abspielen oder Pause"></button></div>
 <div class="tile pcard">
@@ -1714,10 +1809,17 @@ function pollView(){
     return `<div class=card><b>${esc(p.q)}</b>${o.map((x,i)=>`<label style="display:block;margin-top:12px"><input type=checkbox data-n=pvote data-id=${p.id} data-i=${i} ${my.includes(i)?'checked':''}> ${esc(x)} <b>(${cnt(i)})</b><div class=pr><i><u style="width:${cnt(i)/mx*100}%"></u></i></div><span class=m style="font-size:12px">${esc(Object.entries(V).filter(([,v])=>v.includes(i)).map(([u])=>(p.names||{})[u]||'?').join(', '))}</span></label>`).join('')}${A?`<div class=stack><button class=x data-n=pdel data-id=${p.id}>Löschen</button></div>`:''}</div>`}).join('')+'</div>':'<div class="card m">Aktuell läuft keine Umfrage.</div>');
 }
 function cuesDraw(){
-  const el=g$('lcues');if(!el)return;const e=A&&EV.find(x=>x.date==today()&&x.cues);
-  if(!e){el.hidden=true;return}
-  const L=lines(e.cues),k='tkcue_'+e.id,dn=new Set((lsGet(k)||'').split(',').filter(Boolean).map(Number)),nx=L.findIndex((_,i)=>!dn.has(i));
-  el.hidden=false;el.innerHTML=`<h4>Ablauf · ${esc(e.title)}</h4><div class=stack><button data-n=cred>🔴 Rotlicht</button><button data-n=creset data-e=${e.id}>Zurücksetzen</button></div>`+L.map((c,i)=>`<button class="cue${dn.has(i)?' on':i==nx?' nx':''}" data-n=cue data-e=${e.id} data-i=${i}>${i+1}. ${esc(c)}</button>`).join('');
+  const el=g$('lcues'),pl=g$('lpatch');if(!el)return;
+  const e=A&&EV.find(x=>x.date==today()&&x.cues);
+  if(!e)el.hidden=true;
+  else{
+    const L=lines(e.cues),k='tkcue_'+e.id,dn=new Set((lsGet(k)||'').split(',').filter(Boolean).map(Number)),nx=L.findIndex((_,i)=>!dn.has(i));
+    el.hidden=false;el.innerHTML=`<h4>Ablauf · ${esc(e.title)}</h4><div class=stack><button data-n=cred>🔴 Rotlicht</button><button data-n=creset data-e=${e.id}>Zurücksetzen</button></div>`+L.map((c,i)=>`<button class="cue${dn.has(i)?' on':i==nx?' nx':''}" data-n=cue data-e=${e.id} data-i=${i}>${i+1}. ${esc(c)}</button>`).join('');
+  }
+  const pe=A&&EV.find(x=>x.date==today()&&patchRows(x).length);
+  if(pl){if(!pe)pl.hidden=true;else{pl.hidden=false;pl.innerHTML=`<h4>Kanalliste · ${esc(pe.title)}</h4>`+patchTable(patchRows(pe))}}
+  [el,pl].forEach(x=>x&&x.classList.remove('solo'));
+  const vis=[el,pl].filter(x=>x&&!x.hidden);if(vis.length==1)vis[0].classList.add('solo');
 }
 document.addEventListener('change',async e=>{
   const t=e.target;
@@ -1744,5 +1846,289 @@ document.addEventListener('click',async e=>{
     else if(n=='plx'){edit.plan='';$('#f-plh').textContent='Plan wird beim Speichern entfernt'}
     else if(n=='gqr'){const l=location.origin+location.pathname+'?gast',m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm'),q=(m.default||m)(0,'M');q.addData(l);q.make();ovl(`<div class=qrb>${q.createSvgTag({scalable:true,cellSize:4,margin:2})}<p><b>Gast-Zugang</b><br>Scannen und das Passwort eingeben</p></div>`)}
   }catch(x){alert(x.code=='permission-denied'?'Keine Berechtigung. Sind die neuen Firestore-Regeln veröffentlicht?':x.message)}
+});
+
+// ===== Erweiterungen: Funk, Suche, Kanalliste, Dokumente, Offline, Teilen =====
+const IX={
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+ share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+ funk:'<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ down:'<path d="M12 4v13M6 12l6 6 6-6M6 21h12"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
+};
+function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IX[n]+'</svg>'}
+function pgh(t){return '<div class=ph><h1>'+t+'</h1>'+sbtn()+'</div>'}
+function sbtn(){return '<button class=ib data-a=search aria-label="Suchen">'+ic('search')+'</button>'}
+let flashT=0;
+function flash(m){const e=g$('flash');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>e.classList.remove('on'),2400)}
+// Beim Antippen eines Buttons ein noch fokussiertes Kanallisten-Feld verlassen, damit neu gezeichnet werden darf
+document.addEventListener('click',ev=>{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('pi')&&!ev.target.closest('input'))a.blur()},true);
+
+// ---- Teilen ----
+async function shareText(title,text){
+  try{if(navigator.share){await navigator.share({title,text});return}}catch(x){if(x&&x.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(text);flash('In die Zwischenablage kopiert')}catch(_){prompt('Text kopieren:',text)}
+}
+async function shareFile(blob,name,type,title){
+  const f=new File([blob],name,{type:type||blob.type||'application/octet-stream'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:title||name});return}}catch(x){if(x&&x.name=='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+function evText(e){
+  const L=['🎛️ '+e.title,'📅 '+fd(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})];
+  const w=when(e);if(w)L.push('🕒 '+w);
+  if(e.place||e.room)L.push('📍 '+[e.place,e.room?'Raum '+e.room:''].filter(Boolean).join(' · '));
+  if(e.arr)L.push(arrTxt(e));
+  if(e.notes)L.push('',e.notes);
+  if((e.items||[]).length)L.push('','Benötigt: '+e.items.map(x=>x.n).join(', '));
+  if((e.pros||[]).length)L.push('Profis: '+e.pros.map(x=>x.n).join(', '));
+  if((e.tasks||[]).length)L.push('Aufgaben: '+e.tasks.map(x=>x.t+(x.n?' → '+x.n:'')).join('; '));
+  if(patchRows(e).length)L.push('','Kanalliste:',patchText(e));
+  return L.join('\n');
+}
+
+// ---- Kanalliste (Patchliste) ----
+const PF=[['c','Kanal'],['q','Quelle'],['m','Mikro'],['n','Hinweis']];
+let PE=null;
+const patchRows=e=>(e.patch||[]).filter(r=>r&&(r.c||r.q||r.m||r.n));
+const patchText=e=>patchRows(e).map(r=>(r.c||'–')+': '+[r.q,r.m].filter(Boolean).join(' / ')+(r.n?' ('+r.n+')':'')).join('\n');
+function patchTable(rows){
+  return '<div class=ptw><table class=pt><thead><tr>'+PF.map(f=>'<th>'+f[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+PF.map(f=>'<td>'+esc(r[f[0]])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function patchEditor(){
+  return '<div class=pe>'+PE.rows.map((r,i)=>'<div class=pe-row data-i='+i+'>'+PF.map(f=>'<input class=pi data-f='+f[0]+' type=text value="'+esc(r[f[0]])+'" placeholder="'+f[1]+'" autocomplete=off>').join('')+'<button class="ib x" data-a=patchrm data-i='+i+' aria-label="Kanal entfernen">'+ic('x')+'</button></div>').join('')+'</div>'
+   +'<div class=stack style="margin-top:12px"><button data-a=patchadd>'+ic('plus')+'Kanal</button><button class=p data-a=patchsave>Speichern</button><button data-a=patchcancel>Abbrechen</button></div>';
+}
+function patchTile(e){
+  const rows=patchRows(e);
+  if(A&&PE&&PE.id==e.id)return '<section class=tile><div class=thead><h4>Kanalliste bearbeiten</h4></div>'+patchEditor()+'</section>';
+  if(!rows.length&&!A)return '';
+  const acts=(rows.length?'<button data-a=patchtxt>'+ic('share')+'Teilen</button><button data-a=patchimg>Als Bild</button>':'')+(A?'<button data-a=patchedit>'+ic('edit')+(rows.length?'Bearbeiten':'Anlegen')+'</button>':'');
+  return '<section class=tile><div class=thead><h4>Kanalliste'+(rows.length?' · '+rows.length+(rows.length==1?' Kanal':' Kanäle'):'')+'</h4><div class=stack>'+acts+'</div></div>'+(rows.length?patchTable(rows):'<p class=m style="margin:0">Noch keine Kanäle eingetragen.</p>')+'</section>';
+}
+function peRead(){if(!PE)return;PE.rows=[...document.querySelectorAll('.pe-row')].map(r=>{const o={};r.querySelectorAll('.pi').forEach(i=>{o[i.dataset.f]=i.value.trim()});return o})}
+function patchImage(e){
+  const rows=patchRows(e),W=1200,P=56,RH=64,TH=176,H=TH+rows.length*RH+P,X=[P,P+134,P+414,P+674],WD=[110,260,240,W-P-(P+674)];
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const clip=(t,w)=>{t=String(t||'');if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';
+  g.fillStyle='#14151c';g.font='700 46px system-ui,-apple-system,sans-serif';g.fillText(clip('Kanalliste · '+e.title,W-2*P),P,58);
+  g.fillStyle='#666b82';g.font='400 28px system-ui,-apple-system,sans-serif';g.fillText(clip(fd(e.date,{weekday:'long',day:'numeric',month:'long'})+(e.place?' · '+e.place:''),W-2*P),P,112);
+  g.fillStyle='#5b4bff';g.fillRect(P-16,TH-RH,W-2*P+32,RH);
+  g.fillStyle='#fff';g.font='700 26px system-ui,-apple-system,sans-serif';PF.forEach((f,i)=>g.fillText(f[1],X[i],TH-RH/2));
+  rows.forEach((r,j)=>{
+    const y=TH+j*RH;if(j%2==0){g.fillStyle='#f3f4fb';g.fillRect(P-16,y,W-2*P+32,RH)}
+    g.fillStyle='#14151c';
+    PF.forEach((f,i)=>{g.font=(i==0?'700':'400')+' 28px system-ui,-apple-system,sans-serif';g.fillText(clip(r[f[0]],WD[i]-14),X[i],y+RH/2)});
+  });
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+
+// ---- Funk: still, roter Puls + Vibration ----
+const FK={help:['Hilfe an Technik'],sound:['Ton-Problem'],light:['Licht-Problem'],stop:['Pause / Stopp']};
+let callU=null,CALLS=[],callInit=true,funkRx=lsGet('tkfunk')!='0',funkOpen=false,funkLast=0,funkT=0,pulseT=0;
+function pulse(){const p=g$('pulse');if(!p)return;p.classList.remove('on');void p.offsetWidth;p.classList.add('on');clearTimeout(pulseT);pulseT=setTimeout(()=>p.classList.remove('on'),2800)}
+function callStart(){
+  if(!A||!U||callU)return;callInit=true;
+  callU=onSnapshot(query(collection(db,'calls'),orderBy('at','desc'),limit(20)),sn=>{
+    CALLS=sn.docs.map(d=>({id:d.id,...d.data()}));
+    if(!callInit)sn.docChanges().forEach(c=>{
+      if(c.type!='added'||c.doc.metadata.hasPendingWrites)return;
+      const d=c.doc.data();if(d.u===U.uid)return;
+      const ms=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(Date.now()-ms>90000)return;
+      funkAlert(d);
+    });
+    callInit=false;funkDraw();
+  },()=>{});
+}
+function funkAlert(d){
+  if(!funkRx)return;
+  pulse();try{navigator.vibrate&&navigator.vibrate([260,110,260,110,520])}catch(e){}
+  const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=[d.n,d.r||d.t].filter(Boolean).join(' · ');
+  b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><button data-a=funkok>OK</button>';
+  b.classList.add('on');clearTimeout(funkT);funkT=setTimeout(()=>b.classList.remove('on'),10000);
+  if(document.visibilityState!='visible')notify('Funk: '+lab,who,{silent:true,tag:'funk',renotify:true});
+}
+function funkSend(k){
+  if(!A||!U||!FK[k])return;
+  if(Date.now()-funkLast<3000)return;
+  funkLast=Date.now();
+  const e=EV.find(x=>x.date==today());
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
+  addDoc(collection(db,'calls'),{k,u:U.uid,n:myN(),r:e?(e.room||e.place||''):'',t:e?e.title:'',at:serverTimestamp()}).catch(fail);
+  CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
+  if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');
+  funkRedraw();setTimeout(funkRedraw,2600);
+}
+function funkRedraw(){funkDraw();if(view=='more'&&sub=='funk')render()}
+function funkPanel(){
+  const f=t=>t&&t.toDate?t.toDate().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
+  const sent=Date.now()-funkLast<2500;
+  const log=CALLS.slice(0,5).map(c=>'<div class=fl><span class=m>'+f(c.at)+'</span><b>'+esc((FK[c.k]||FK.help)[0])+'</b><span class=m>'+esc([c.n,c.r].filter(Boolean).join(' · '))+'</span></div>').join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
+  return '<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
+   +'<div class=fk-row>'+['sound','light','stop'].map(k=>'<button data-a=fk data-k='+k+'>'+FK[k][0]+'</button>').join('')+'</div>'
+   +'<label class=fk-sw><input type=checkbox data-a=funkrx '+(funkRx?'checked':'')+'> Funk auf diesem Gerät empfangen</label>'
+   +'<div class=fk-log><h4>Zuletzt</h4>'+log+'</div><button class=lnk data-a=funktest>Roten Puls testen</button>';
+}
+function funkDraw(){
+  const s=g$('fsh');if(!s)return;
+  if(!funkOpen){s.hidden=true;s.innerHTML='';return}
+  s.hidden=false;s.innerHTML='<div class=fsb role=dialog aria-label="Funk"><div class=fhd><h2>Funk</h2><button class=ib data-a=funkclose aria-label="Schließen">'+ic('x')+'</button></div>'+funkPanel()+'</div>';
+}
+function funkPage(){
+  return '<h3>Funk</h3><div class=card><p class=m style="margin-top:0">Ein Fingertipp schickt allen Admins einen stillen Ruf. Auf dem iPad pulsiert der Bildschirm kurz rot, auf Android-Handys vibriert es zusätzlich. Es gibt keinen Ton. Der Ruf kommt an, solange die App beim Empfänger geöffnet ist.</p>'+funkPanel()+'</div>';
+}
+
+// ---- Suche ----
+let SQ='',prevView='home';
+function searchView(){
+  return '<div class=sbar><button class=ib data-a=sback aria-label="Zurück">'+ic('back')+'</button><input type=text id=sq inputmode=search enterkeyhint=search placeholder="Termine, Nachrichten, Dateien …" value="'+esc(SQ)+'" autocomplete=off autocapitalize=off spellcheck=false></div><div id=sres>'+searchRes(SQ)+'</div>';
+}
+function searchRes(raw){
+  const q=nrm(raw);
+  if(q.length<2)return '<div class="card m sempty">Suche über Termine, Nachrichten'+(A?', Dokumente und Zugänge':'')+'.<br>Tippe mindestens zwei Buchstaben.</div>';
+  const has=(...v)=>v.some(s=>String(s||'').toLowerCase().includes(q));
+  const hl=s=>{s=String(s||'');const i=s.toLowerCase().indexOf(q);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
+  const sn=s=>{s=String(s||'');return s.length>160?s.slice(0,160)+'…':s};
+  const t=today(),hit=SE().filter(e=>has(e.title,e.place,e.room,e.notes,e.cues,(e.items||[]).map(x=>x.n).join(' '),(e.pros||[]).map(x=>x.n).join(' '),(e.tasks||[]).map(x=>x.t+' '+x.n).join(' '),patchRows(e).map(r=>[r.q,r.m,r.n].join(' ')).join(' ')));
+  const ev=[...hit.filter(e=>e.date>=t),...hit.filter(e=>e.date<t).reverse()];
+  const dm=A?DM:DM.filter(m=>(m.to||[]).includes(U.uid));
+  const ms=[...MS,...dm].filter(m=>has(m.t,m.n));
+  const dc=A?SMD.filter(m=>m.ready&&(m.kind=='doc'||m.kind=='pdf')&&has(m.name,m.cat)):[];
+  const vt=A?VT.filter(v=>has(v.l,v.n)):[];
+  const grp=(h,items)=>items.length?'<h3>'+h+' <span class=m>'+items.length+'</span></h3><div class=cols>'+items.slice(0,24).join('')+'</div>':'';
+  const fdt=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+  const out=grp('Termine',ev.map(rw))
+   +grp('Nachrichten',ms.map(m=>'<div class=card data-a=sgo data-k=msg style="cursor:pointer">'+hl(sn(m.t))+'<br><span class=m>'+esc(m.n||'')+' · '+esc(fdt(m))+'</span></div>'))
+   +grp('Dateien',dc.map(m=>'<div class=row data-a=docopen data-id="'+m.id+'"><span class=sic>'+dIcon(m)+'</span><div class=rb><b>'+hl(bn(m.name))+'</b><span class=m>'+(m.kind=='pdf'?'Skript':esc(m.cat||'Dokument'))+'</span></div></div>'))
+   +grp('Zugänge',vt.map(v=>'<div class=row data-a=sgo data-k=vault><span class=sic>🔑</span><div class=rb><b>'+hl(v.l)+'</b><span class=m>Zugänge &amp; WLAN</span></div></div>'));
+  return out||'<div class="card m sempty">Nichts gefunden für „'+esc(raw.trim())+'“.</div>';
+}
+function docRefresh(){
+  try{
+    if(view=='search'){const r=g$('sres');if(r)r.innerHTML=searchRes(SQ)}
+    else if((view=='more'&&(sub=='docs'||sub=='funk'))||(view=='set'&&sub=='off'))render();
+  }catch(e){}
+}
+document.addEventListener('input',e=>{if(e.target.id=='sq'){SQ=e.target.value;const r=g$('sres');if(r)r.innerHTML=searchRes(SQ)}});
+
+// ---- Dokumente (Mehr > Dokumente) ----
+const DCATS=['Anleitung','Rider','Plan','Sonstiges'];
+let DCAT=lsGet('tkdcat')||'Alle',DMENU='',DMSG='';
+const DMIME={pdf:'application/pdf',txt:'text/plain',md:'text/markdown',csv:'text/csv',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+const docMime=f=>f.type||DMIME[ext(f.name).slice(1).toLowerCase()]||'application/octet-stream';
+function dIcon(m){
+  const n=String(m.name||''),t=String(m.type||'');
+  return /pdf/i.test(t)||/\.pdf$/i.test(n)?'📕':/^image\//.test(t)||/\.(png|jpe?g|gif|webp|heic)$/i.test(n)?'🖼️':/\.docx?$/i.test(n)?'📘':/\.(xlsx?|csv)$/i.test(n)?'📗':/\.pptx?$/i.test(n)?'📙':'📄';
+}
+const pdExtra=id=>{const m=SMD.find(x=>'d:'+x.id==String(id));return m?{id:String(id),name:m.name,size:m.size||0,m}:null};
+function docsView(){
+  const all=SMD.filter(m=>m.ready&&m.kind=='doc'),cnt=c=>c=='Alle'?all.length:all.filter(m=>(m.cat||'Sonstiges')==c).length;
+  const list=all.filter(m=>DCAT=='Alle'||(m.cat||'Sonstiges')==DCAT).sort((a,b)=>nat(a.name,b.name));
+  const chips=['Alle',...DCATS].map(c=>'<button class="'+(DCAT==c?'on':'')+'" data-a=doccat data-k="'+c+'">'+c+(cnt(c)?'<span class=cn>'+cnt(c)+'</span>':'')+'</button>').join('');
+  const row=m=>{
+    const meta=[(String(m.type||'').split('/')[1]||ext(m.name).slice(1)||'Datei').replace(/^vnd\..*\./,'').toUpperCase().slice(0,5),pdSizeTxt(m.size||0),m.cat||'Sonstiges',CACHED.has(m.id)?'✓ offline':'☁ online'].join(' · ');
+    const menu=DMENU==m.id?'<div class=dmenu><button data-a=docshare data-id="'+m.id+'">'+ic('share')+'Teilen</button><button data-a=docren data-id="'+m.id+'">Umbenennen</button><button data-a=doccatset data-id="'+m.id+'">Kategorie: '+esc(m.cat||'Sonstiges')+'</button>'+(CACHED.has(m.id)?'':'<button data-a=docdl data-id="'+m.id+'">'+ic('down')+'Offline laden</button>')+'<button class=x data-a=docdel data-id="'+m.id+'">Löschen</button></div>':'';
+    return '<div class=dw><div class=srow data-a=docopen data-id="'+m.id+'"><span class=sic>'+dIcon(m)+'</span><div class=rb><b>'+esc(bn(m.name))+'</b><span class=m>'+esc(meta)+'</span></div><button class=ib data-a=docmenu data-id="'+m.id+'" aria-label="Mehr">'+ic('more')+'</button></div>'+menu+'</div>';
+  };
+  return '<h3>Dokumente</h3><p class=m style="margin-top:0">Anleitungen, Riders und Pläne für alle Admins. Dateien bis 40 MB. Was offline geladen ist, lässt sich auch ohne Netz öffnen.</p>'
+   +'<div class=dtop><div class=chipbar>'+chips+'</div><div class=stack><button class=p data-a=docadd>'+ic('plus')+'Hochladen</button><button data-a=docoff>'+ic('down')+'Alle offline</button></div></div>'
+   +(DMSG?'<p class=m style="margin:0 0 12px">'+esc(DMSG)+'</p>':'')
+   +(list.length?'<div class=slist>'+list.map(row).join('')+'</div>':'<div class="card m dempty">'+(all.length?'In dieser Kategorie liegt noch nichts.':'Noch keine Dokumente.<br>Tippe auf „Hochladen“ und wähle PDFs, Fotos oder andere Dateien.')+'</div>');
+}
+async function docAdd(list){
+  const fs=[...list];if(!fs.length)return;
+  if(!navigator.onLine)return alert('Zum Hochladen brauchst du eine Internetverbindung.');
+  if(upBusy||pdBusy)return alert(BUSY);
+  upBusy=true;const bad=[],cat=DCATS.includes(DCAT)?DCAT:'Sonstiges';
+  try{
+    for(let i=0;i<fs.length;i++){
+      const f=fs[i],lab=(fs.length>1?'('+(i+1)+'/'+fs.length+') ':'')+f.name;
+      if(f.size>MAXSH){bad.push(f.name+': größer als 40 MB');continue}
+      try{DMSG='Lädt hoch '+lab+' …';docRefresh();await upShared(f,f.name,docMime(f),'',p=>{DMSG='Lädt hoch '+lab+' · '+p+' %';docRefresh()},{kind:'doc',cat})}
+      catch(x){bad.push(f.name+': '+(x&&x.code=='permission-denied'?'keine Berechtigung (Regeln prüfen)':(x&&x.message)||x))}
+    }
+  }finally{upBusy=false;DMSG=''}
+  docRefresh();
+  if(bad.length)alert('Nicht alles hat geklappt:\n'+bad.join('\n'));else flash(fs.length>1?fs.length+' Dokumente hochgeladen':'Dokument hochgeladen');
+}
+async function docOpen(id){
+  const m=SMD.find(x=>x.id==id&&x.ready);if(!m)return;
+  const t=String(m.type||''),n=String(m.name||'');
+  if(/pdf/i.test(t)||/\.pdf$/i.test(n))return pdOpenDoc('d:'+m.id);
+  flash(CACHED.has(m.id)?'Öffnet …':'Lädt …');
+  let b;try{b=await blobOf({m})}catch(x){return alert(navigator.onLine?'Die Datei konnte nicht geladen werden.':'Offline: Diese Datei liegt noch nicht auf dem Gerät. Lade sie vorher unter „Alle offline“.')}
+  if(/^image\//.test(t)||/\.(png|jpe?g|gif|webp)$/i.test(n)){ovl('<img src="'+URL.createObjectURL(b)+'" alt="'+esc(bn(n))+'" style="max-width:100%;max-height:100%;border-radius:12px">');return}
+  if(/^text\//.test(t)||/\.(txt|md|csv)$/i.test(n)){const s=await b.text();ovl('<div class=dtx onclick="event.stopPropagation()"><b>'+esc(bn(n))+'</b><pre>'+esc(s.slice(0,200000))+'</pre></div>');return}
+  await shareFile(b,n,t,bn(n));
+}
+
+// ---- Offline ----
+let SWOK=false,offBusy=false,offMsg='';
+function offView(){
+  const kv=(l,v)=>'<div class=kv><span>'+l+'</span><b>'+v+'</b></div>',n=SMD.filter(m=>m.ready&&CACHED.has(m.id)).length;
+  return '<h3>Offline-Modus</h3><div class=card>'+kv('Verbindung',navigator.onLine?'online':'offline')+kv('App auf diesem Gerät',SWOK?'bereit ✓':'wird vorbereitet …')+kv('Termine, Pläne, Nachrichten',PERSIST?'gespeichert ✓':'nur mit Netz')+(A?kv('Dateien auf diesem Gerät',n+' gespeichert'):'')+'</div>'
+   +(A?'<div class=card><b>Für den Auftritt vorbereiten</b><p class=m style="margin:6px 0 12px">Lade Dokumente, Skripte und Musik einmal mit Netz auf dieses Gerät. Danach laufen sie auch in Räumen ohne WLAN.</p><div class=stack><button class=p data-a=offdocs>'+ic('down')+'Dokumente &amp; Skripte</button><button data-a=offaudio>'+ic('down')+'Musik</button></div>'+(offMsg?'<p class=m style="margin:12px 0 0">'+esc(offMsg)+'</p>':'')+'</div>':'')
+   +'<div class=card><b>Was geht ohne Netz?</b><p class=m style="margin:8px 0">Läuft: Termine, Stundenpläne, Nachrichten und Kanallisten im zuletzt geladenen Stand, geladene Dokumente und Musik, Uhr und Timer.</p><p class=m style="margin:8px 0">Braucht Netz: Funk, Hochladen, Fernsteuerung und Push. Eigene Änderungen werden gespeichert und gesendet, sobald wieder Netz da ist.</p><p class=m style="margin:8px 0 0">Wichtig: Die App einmal mit Netz öffnen, damit sie sich für offline vorbereiten kann.</p></div>';
+}
+async function offlineLoad(what){
+  if(offBusy||upBusy)return alert(BUSY);
+  if(!navigator.onLine)return alert('Dafür brauchst du eine Internetverbindung.');
+  const ms=SMD.filter(m=>m.ready&&!CACHED.has(m.id)&&(what=='audio'?!m.kind:(m.kind=='doc'||m.kind=='pdf')));
+  if(!ms.length){offMsg='Alles ist schon auf diesem Gerät.';DMSG=offMsg;docRefresh();setTimeout(()=>{DMSG='';docRefresh()},2500);return}
+  offBusy=upBusy=true;
+  try{
+    if(what!='audio'){try{await Promise.all([pdLibLoad(),fetch(PDCDN+'pdf.worker.min.js',{mode:'no-cors'})])}catch(_){}}
+    for(let i=0;i<ms.length;i++){offMsg=DMSG='Lädt '+(i+1)+' von '+ms.length+' · '+bn(ms[i].name);docRefresh();await blobOf({m:ms[i]})}
+    offMsg='✓ '+ms.length+(ms.length==1?' Datei':' Dateien')+' sind jetzt offline verfügbar.';
+  }catch(x){offMsg='Abgebrochen: '+((x&&x.message)||x)}
+  finally{offBusy=upBusy=false;DMSG='';docRefresh()}
+}
+if('serviceWorker' in navigator){const swGo=()=>getReg().then(()=>{SWOK=true;docRefresh()}).catch(()=>{});document.readyState=='complete'?swGo():addEventListener('load',swGo)}
+
+// ---- Alle neuen Aktionen ----
+document.addEventListener('click',async ev=>{
+  if(ev.target&&ev.target.id=='fsh'){funkOpen=false;funkDraw();return}
+  const t=ev.target.closest&&ev.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a,id=t.dataset.id,k=t.dataset.k;
+  try{
+    if(a=='back'){PE=null}
+    else if(a=='search'){if(view!='search')prevView=view;SQ='';view='search';open=edit=null;render();window.scrollTo(0,0)}
+    else if(a=='sback'){view=prevView||'home';render()}
+    else if(a=='sgo'){if(k=='msg'){if(A){view='more';sub='msg'}else view='msg'}else if(k=='vault'){view='more';sub='vault'}render()}
+    else if(a=='shev'){const e=EV.find(x=>x.id==open);if(e)shareText(e.title,evText(e))}
+    else if(a=='patchedit'){const e=EV.find(x=>x.id==open);if(!e)return;PE={id:open,rows:patchRows(e).map(r=>({...r}))};if(!PE.rows.length)PE.rows=[{c:'1',q:'',m:'',n:''}];render()}
+    else if(a=='patchadd'){peRead();const l=PE.rows[PE.rows.length-1],n=l&&/^\d+$/.test(l.c||'')?+l.c+1:PE.rows.length+1;PE.rows.push({c:String(n),q:'',m:'',n:''});render();const r=document.querySelectorAll('.pe-row');const f=r.length&&r[r.length-1].querySelectorAll('.pi')[1];if(f)f.focus()}
+    else if(a=='patchrm'){peRead();PE.rows.splice(+t.dataset.i,1);if(!PE.rows.length)PE.rows=[{c:'1',q:'',m:'',n:''}];render()}
+    else if(a=='patchcancel'){PE=null;render()}
+    else if(a=='patchsave'){peRead();const rows=PE.rows.filter(r=>r.c||r.q||r.m||r.n);PE=null;upd({patch:rows}).catch(fail);render()}
+    else if(a=='patchtxt'){const e=EV.find(x=>x.id==open);if(e)shareText('Kanalliste · '+e.title,'Kanalliste · '+e.title+' ('+fd(e.date,{day:'numeric',month:'long'})+')\n'+patchText(e))}
+    else if(a=='patchimg'){const e=EV.find(x=>x.id==open);if(!e)return;const b=await patchImage(e);await shareFile(b,'Kanalliste-'+e.date+'.png','image/png','Kanalliste · '+e.title)}
+    else if(a=='funk'){funkOpen=true;funkDraw()}
+    else if(a=='funkclose'){funkOpen=false;funkDraw()}
+    else if(a=='fk')funkSend(k)
+    else if(a=='funkrx'){funkRx=t.checked;lsSet('tkfunk',funkRx?'':'0')}
+    else if(a=='funkok'){g$('funkb').classList.remove('on')}
+    else if(a=='funktest'){pulse();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
+    else if(a=='docadd'){g$('docfile').click()}
+    else if(a=='doccat'){DCAT=k;lsSet('tkdcat',k);DMENU='';render()}
+    else if(a=='docmenu'){ev.stopPropagation();DMENU=DMENU==id?'':id;render()}
+    else if(a=='docopen'){if(ev.target.closest('[data-a=docmenu]'))return;docOpen(id)}
+    else if(a=='docshare'){const m=SMD.find(x=>x.id==id);if(!m)return;flash('Lädt …');const b=await blobOf({m});await shareFile(b,m.name,m.type,bn(m.name))}
+    else if(a=='docren'){const m=SMD.find(x=>x.id==id);if(!m)return;const v=(prompt('Neuer Name:',bn(m.name))||'').trim().slice(0,150);DMENU='';render();if(v)await updateDoc(doc(db,'media',id),{name:v+ext(m.name)})}
+    else if(a=='doccatset'){const m=SMD.find(x=>x.id==id);if(!m)return;const c=DCATS[(DCATS.indexOf(m.cat||'Sonstiges')+1)%DCATS.length];await updateDoc(doc(db,'media',id),{cat:c})}
+    else if(a=='docdl'){const m=SMD.find(x=>x.id==id);if(!m||upBusy)return;upBusy=true;try{DMSG='Lädt offline '+bn(m.name)+' …';docRefresh();await blobOf({m},p=>{DMSG='Lädt offline '+bn(m.name)+' · '+p+' %';docRefresh()})}catch(x){fail(x)}finally{upBusy=false;DMSG='';DMENU='';docRefresh()}}
+    else if(a=='docdel'){const m=SMD.find(x=>x.id==id);if(!m||!confirm('„'+bn(m.name)+'“ für alle Admins löschen?'))return;DMENU='';render();await delShared(m)}
+    else if(a=='docoff'||a=='offdocs')offlineLoad('docs')
+    else if(a=='offaudio')offlineLoad('audio')
+  }catch(x){fail(x)}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id=='docfile'){const f=[...e.target.files];e.target.value='';docAdd(f).catch(fail)}
 });
 </script></body></html>
