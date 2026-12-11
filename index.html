@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
@@ -151,7 +153,7 @@ function parsePlan(t){
   return d;
 }
 function plCard(){return `<h3>Mein Stundenplan</h3><div class=card><p class=m style="margin-top:0">Tippe die Stunden an, in denen du <b>Unterricht</b> hast. Nicht markiert heißt frei. Bei jedem Termin siehst du dann, ob du Zeit hast.</p>${grid(PL,1)}<p class=m style="font-size:13px">Violett = Unterricht · Grau = frei</p><button class=p data-a=plsave>Speichern</button>${PLn?' <span class=m>✓ gespeichert</span>':''}</div>
-  <h4>Oder per KI importieren</h4><div class=card><p class=m style="margin-top:0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude oder ChatGPT) einfügen und deinen Stundenplan-Screenshot anhängen (bei kleinen Handys bis zu zwei Screenshots). 3. Die Antwort der KI hier einfügen.</p><button data-a=plcopy>Prompt kopieren</button><textarea id=plin rows=4 placeholder="Antwort der KI hier einfügen…" style="margin-top:12px"></textarea><button class=p data-a=plimp>Stundenplan übernehmen</button><p class=m style="margin-bottom:0;font-size:13px">Das ersetzt die Tage, für die die KI Stunden gefunden hat. Danach kannst du im Raster noch ändern.</p></div>`}
+  <h4>Oder per KI importieren</h4><div class=card><p class=m style="margin-top:0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude oder ChatGPT) einfügen und deinen Stundenplan-Screenshot anhängen (bei kleinen Handys bis zu zwei Screenshots). 3. Die Antwort der KI hier einfügen.</p><button data-a=plcopy>Prompt kopieren</button> <span class=m style="font-size:12px">Prompt v2 (mit Ausfällen)</span><textarea id=plin rows=4 placeholder="Antwort der KI hier einfügen…" style="margin-top:12px"></textarea><button class=p data-a=plimp>Stundenplan übernehmen</button><p class=m style="margin-bottom:0;font-size:13px">Das ersetzt die Tage, für die die KI Stunden gefunden hat. Danach kannst du im Raster noch ändern.</p></div>`}
 function plAll(){return '<h3>Stundenpläne aller</h3>'+(PLA.length?PLA.map(p=>`<details class=card><summary><b>${esc(p.n)}</b></summary><div style="margin-top:10px">${grid(p.d,0)}</div></details>`).join(''):'<div class="card m">Noch niemand hat einen Stundenplan eingetragen.</div>')}
 async function savePlan(){try{await setDoc(doc(db,'plans',U.uid),{n:U.displayName||U.email||'',d:PL,at:serverTimestamp()});PLn=true;render()}catch(x){alert(x.message)}}
 function evc(e,big){
@@ -253,7 +255,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
