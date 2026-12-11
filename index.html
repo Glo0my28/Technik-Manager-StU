@@ -328,7 +328,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
