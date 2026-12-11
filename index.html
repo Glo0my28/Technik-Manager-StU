@@ -141,7 +141,7 @@ function grid(d,ed){
   for(let l=1;l<=11;l++)h+=`<i>${l}</i>`+DK.map(k=>{const on=(d[k]||[]).includes(l);return ed?`<button class="cl${on?' on':''}" data-a=cell data-k=${k} data-l=${l} aria-pressed=${on} aria-label="${DN[DK.indexOf(k)]} ${l}. Stunde"></button>`:`<span class="cl${on?' on':''}"></span>`}).join('');
   return h+'</div>';
 }
-const PROMPT='Ich schicke dir einen Screenshot meines Schulstundenplans. Lies ihn genau aus und gib mir NUR einen JSON-Code zurück, ohne Erklärung und ohne Text davor oder danach. Format: {"mo":[...],"di":[...],"mi":[...],"do":[...],"fr":[...]}. In jede Liste kommen die Nummern der Schulstunden (1 bis 11), in denen ich an diesem Tag Unterricht habe. Freistunden, Mittagspausen und Pausen werden NICHT eingetragen. Zeitzuordnung: 1=07:40-08:25, 2=08:25-09:10, 3=09:30-10:15, 4=10:15-11:00, 5=11:15-12:00, 6=12:05-12:50, 7=12:55-13:40, 8=13:45-14:30, 9=14:35-15:20, 10=15:25-16:10, 11=16:15-17:00. Beispiel: Wenn ich montags Unterricht in der 1., 2., 3. und 5. Stunde habe, steht dort "mo":[1,2,3,5]. Hat mein Plan andere Zeiten, ordne jede Unterrichtsstunde der Stunde zu, die zeitlich am besten passt. Wenn der Screenshot nur einen Teil der Woche zeigt, trage nur diese Tage ein und lass die anderen Tage leer: []. Die Antwort muss ausschließlich der JSON-Code sein.';
+const PROMPT='Ich schicke dir einen Screenshot meines Schulstundenplans. Lies ihn genau aus und gib mir NUR einen JSON-Code zurück, ohne Erklärung und ohne Text davor oder danach. Format: {"mo":[...],"di":[...],"mi":[...],"do":[...],"fr":[...]}. In jede Liste kommen die Nummern der Schulstunden (1 bis 11), in denen ich an diesem Tag Unterricht habe. Trage AUCH Stunden ein, die durchgestrichen, rot markiert, als entfallen, Ausfall oder Vertretung gekennzeichnet sind, denn sie fallen nur in dieser einen Woche aus und gehören trotzdem zum regulären Plan. Ein Block, der über mehrere Stunden geht, zählt für jede Stunde, die er abdeckt. Freistunden, Mittagspausen und Pausen werden NICHT eingetragen. Zeitzuordnung: 1=07:40-08:25, 2=08:25-09:10, 3=09:30-10:15, 4=10:15-11:00, 5=11:15-12:00, 6=12:05-12:50, 7=12:55-13:40, 8=13:45-14:30, 9=14:35-15:20, 10=15:25-16:10, 11=16:15-17:00. Beispiel: Wenn ich montags Unterricht in der 1., 2., 3. und 5. Stunde habe, steht dort "mo":[1,2,3,5]. Hat mein Plan andere Zeiten, ordne jede Unterrichtsstunde der Stunde zu, die zeitlich am besten passt. Wenn der Screenshot nur einen Teil der Woche zeigt, trage nur diese Tage ein und lass die anderen Tage leer: []. Die Antwort muss ausschließlich der JSON-Code sein.';
 function parsePlan(t){
   const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('Kein Code gefunden. Füge die Antwort der KI komplett ein.');
   let o;try{o=JSON.parse(m[0])}catch(_){throw new Error('Der Code ist nicht lesbar. Bitte die KI die Antwort nochmal im genauen Format ausgeben lassen.')}
@@ -253,7 +253,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
