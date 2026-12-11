@@ -147,6 +147,55 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .pwrap{grid-template-columns:minmax(320px,.85fr) minmax(0,1.15fr);gap:30px;align-items:start}
 #pl{max-height:min(58vh,620px)}
 }
+
+/* ===== Auftritt: Tabs + neuer Player ===== */
+#live[data-t=music] #lpc{display:none}
+#live[data-t=clock] #lpm{display:none}
+#live svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+.lseg{width:100%;margin:0 0 12px}
+.lseg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px}
+.lbadge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--a2);color:#1b1000;font:700 12px/20px system-ui,sans-serif;text-align:center}
+.lbadge[hidden]{display:none}
+.lbadge.done{background:#ff4d5e;color:#fff;animation:fl2 1s steps(2) infinite}
+@keyframes fl2{50%{opacity:.4}}
+.lmusic{display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:470px}
+@media(min-width:900px){.lmusic{grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);height:calc(100vh - 250px);height:calc(100dvh - 250px)}}
+.pcard,.plibc{margin:0;min-width:0}
+.pcard{display:flex;flex-direction:column;gap:14px}
+.plibc{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.plibc .popt{margin-top:0}
+#pl{max-height:none;overflow:visible}
+.pnp{display:flex;gap:14px;align-items:center}
+.part{position:relative;flex:none;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,var(--a),#8f5cff 60%,var(--a2));box-shadow:0 10px 24px rgba(91,75,255,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+#live .part svg{width:34px;height:34px}
+.part .eq{display:none;align-items:flex-end;justify-content:center;gap:4px;height:26px}
+.part.on svg{display:none}.part.on .eq{display:flex}
+.eq i{width:6px;height:8px;border-radius:3px;background:#fff;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.35s}.eq i:nth-child(3){animation-delay:-.7s}
+@keyframes eq{0%,100%{height:6px}50%{height:26px}}
+@media(prefers-reduced-motion:reduce){.eq i{animation:none;height:16px}}
+.pmeta{min-width:0;flex:1}
+#live .pnow{font:700 clamp(18px,4.6vw,24px)/1.2 var(--h);min-height:0;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.psub{font-size:13px;color:var(--m)}
+#live .rg{-webkit-appearance:none;appearance:none;display:block;width:100%;height:8px;border-radius:99px;margin:12px 0;padding:0;border:0;background:linear-gradient(90deg,var(--a) var(--p,0%),rgba(127,127,127,.3) var(--p,0%));cursor:pointer}
+#live .rg::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#live .rg::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#live .rg::-moz-range-track{background:transparent}
+.pseekw .ptime{margin-top:-4px}
+#live .ptr{display:flex;align-items:center;justify-content:center;gap:20px;margin:0}
+#live .ptr button.ic{width:56px;height:56px;padding:0;border-radius:50%;display:grid;place-items:center}
+#live .ptr button.big{width:76px;height:76px}
+#live .ptr .ic svg{width:26px;height:26px}#live .ptr .big svg{width:32px;height:32px}
+.prm{display:grid;grid-template-columns:repeat(3,1fr) 48px;gap:6px}
+.prm button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:13px}
+.prm button.on{background:var(--a);color:#fff}
+.pfx{display:grid;gap:10px}
+.pvol{display:flex;align-items:center;gap:12px;color:var(--m)}.pvol .rg{margin:8px 0;flex:1}
+.pfade{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.pfade button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;padding:10px 8px}
+.pfade button:disabled{opacity:.4;cursor:default}
+.prow.cur{box-shadow:inset 3px 0 0 var(--a)}
+.prow.cur .pnm{color:var(--a)}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -473,7 +522,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
@@ -605,7 +654,7 @@ function ring(){if(alarmI)return;beep();alarmI=setInterval(()=>{if(!TM.some(t=>t
 // Timer
 function addTimer(dur,label,kind){TM.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),label:label||'',dur,end:Date.now()+dur,left:dur,run:true,done:false,ack:false,kind:kind||''});saveTM();drawTimers()}
 function drawTimers(){
-  const el=g$('ltl');if(!el)return;
+  const el=g$('ltl');if(!el)return;drawBadge();
   el.innerHTML=TM.map(t=>{
     const b=t.done?`<button class=p data-l=tok data-id=${t.id}>OK</button>`:t.kind=='at'?`<button class=x data-l=td data-id=${t.id} aria-label="Timer löschen">✕</button>`:`<button data-l=tp data-id=${t.id} aria-label="${t.run?'Pause':'Weiter'}">${t.run?'⏸':'▶'}</button><button data-l=tr data-id=${t.id} aria-label="Zurücksetzen">⟲</button><button class=x data-l=td data-id=${t.id} aria-label="Timer löschen">✕</button>`;
     return `<div class="tm${t.done?' done':''}"><div class=tml>${esc(t.label||(t.kind=='at'?'':'Timer'))}${t.done?' · fertig':''}</div><div class=tmt id=tmt-${t.id}>${mmss(t.left)}</div><div class=tmb><u id=tmb-${t.id} style="width:${t.dur?Math.max(0,Math.min(100,t.left/t.dur*100)):0}%"></u></div><div class=tmx>${b}</div></div>`}).join('')||'';
@@ -658,6 +707,8 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const fail=x=>alert(x&&x.code=='permission-denied'?'Keine Berechtigung. Sind die neuen Firestore-Regeln veröffentlicht und bist du als Admin eingetragen?':(x&&x.message)||String(x));
 let PM=lsGet('tkpm');if(!['single','all','shuffle'].includes(PM))PM='single';
 let LV={src:lsGet('tksrc')=='dev'?'dev':'sh',fid:''},curKey='',QK=[],SH=[],SHI=0,MENU='',MV='',UPMSG='',PSTAT='',CACHED=new Set(),loadTok=0,upBusy=false,fadeI=0,fadeV=1;
+let VOL=(()=>{const v=parseFloat(lsGet('tkvol'));return isFinite(v)&&v>=0&&v<=1?v:1})();if(volOK)AU.volume=VOL;
+const FDS=[2,3,5,10,15];let FD=FDS.includes(+lsGet('tkfd'))?+lsGet('tkfd'):5,pendIn=false,LT=lsGet('tklt')=='music'?'music':'clock';
 const src=()=>A?LV.src:'dev';
 const BUSY='Es läuft gerade ein Upload oder Download. Bitte kurz warten.';
 
@@ -781,20 +832,32 @@ async function playKey(k,play,q){
   catch(x){if(my==loadTok){PSTAT='Datei konnte nicht geladen werden';drawNow()}return}
   if(my!=loadTok)return;
   PSTAT='';
-  try{if(pUrl)URL.revokeObjectURL(pUrl);pUrl=URL.createObjectURL(b);AU.src=pUrl;AU.loop=pLoop&&PM=='single';msMeta(t);if(play)AU.play().catch(()=>{})}
+  try{if(pUrl)URL.revokeObjectURL(pUrl);pUrl=URL.createObjectURL(b);AU.src=pUrl;AU.loop=pLoop&&PM=='single';msMeta(t);if(play){if(pendIn&&volOK){pendIn=false;fadeIn()}else AU.play().catch(()=>{})}}
   catch(x){PSTAT='Datei lässt sich nicht abspielen'}
   drawPL();drawNow();
   const pk=peek(),pt=pk&&trk(pk);if(pt&&pt.m&&!CACHED.has(pt.m.id))blobOf(pt).catch(()=>{});
 }
 function startDefault(play){const q=curKeys();if(!q.length){alert('In diesem Ordner liegen noch keine Dateien.');return}playKey(PM=='shuffle'?shuf(q)[0]:q[0],play!==false,q)}
 function go(d){const was=!AU.paused;if(!curKey){startDefault(was);return}const k=stepKey(d,false);if(k)playKey(k,was);else if(d<0)AU.currentTime=0}
-function fadeStop(){if(fadeI){clearInterval(fadeI);fadeI=0;if(volOK)AU.volume=fadeV}}
-function fadeOut(){if(AU.paused||fadeI||!volOK)return;fadeV=AU.volume;const t0=Date.now();fadeI=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/3000);AU.volume=fadeV*(1-k);if(k>=1){clearInterval(fadeI);fadeI=0;AU.pause();AU.volume=fadeV}},50)}
+function fadeStop(){if(fadeI){clearInterval(fadeI);fadeI=0}if(volOK)AU.volume=VOL}
+function fadeTo(from,to,sec,done){
+  fadeStop();const t0=Date.now();AU.volume=from;
+  fadeI=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/(sec*1000));AU.volume=Math.max(0,Math.min(1,from+(to-from)*k));
+    if(k>=1){clearInterval(fadeI);fadeI=0;done&&done();drawNow()}},50);
+  drawNow();
+}
+function fadeOut(){if(AU.paused||fadeI||!volOK)return;fadeTo(AU.volume,0,FD,()=>{AU.pause();AU.volume=VOL})}
+function fadeIn(){
+  if(!volOK||fadeI||PSTAT)return;
+  if(!curKey){const q=curKeys();if(!q.length)return alert('In diesem Ordner liegen noch keine Dateien.');pendIn=true;playKey(PM=='shuffle'?shuf(q)[0]:q[0],true,q);return}
+  if(!AU.paused)return;
+  AU.volume=0;AU.play().then(()=>fadeTo(0,VOL,FD)).catch(()=>{AU.volume=VOL});
+}
 function pTime(){
   if(!liveBuilt)return;
   const d=AU.duration,sk2=g$('pseek');if(!sk2)return;
   g$('pcur').textContent=fmtT(AU.currentTime);g$('pdur').textContent=fmtT(d);
-  if(document.activeElement!==sk2)sk2.value=isFinite(d)&&d>0?AU.currentTime/d*1000:0;
+  if(document.activeElement!==sk2){const v=isFinite(d)&&d>0?AU.currentTime/d*1000:0;sk2.value=v;sk2.style.setProperty('--p',v/10+'%')}
 }
 ['timeupdate','loadedmetadata','durationchange'].forEach(n=>AU.addEventListener(n,pTime));
 ['play','pause'].forEach(n=>AU.addEventListener(n,()=>{try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=AU.paused?'paused':'playing'}catch(e){}drawNow()}));
@@ -802,22 +865,53 @@ AU.addEventListener('ended',()=>{if(PM=='single'){drawNow();return}const k=stepK
 AU.addEventListener('error',()=>{if(liveBuilt&&curKey&&AU.getAttribute('src')){PSTAT='Datei lässt sich nicht abspielen';drawNow()}});
 
 const HINT={single:'Spielt nur den gewählten Titel und hält dann an.',all:'Spielt alle Titel der Liste nacheinander.',shuffle:'Spielt alle Titel der Liste in zufälliger Reihenfolge.'};
+const sv=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>',F=' fill="currentColor" stroke="none"';
+const PI={
+ play:sv('<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"'+F+'/>'),
+ pause:sv('<rect x="6" y="5" width="4" height="14" rx="1.2"'+F+'/><rect x="14" y="5" width="4" height="14" rx="1.2"'+F+'/>'),
+ prev:sv('<path d="M6 5v14"/><path d="M19 5.8v12.4a.8.8 0 0 1-1.25.66L9.2 12.66a.8.8 0 0 1 0-1.32l8.55-6.2A.8.8 0 0 1 19 5.8z"'+F+'/>'),
+ next:sv('<path d="M18 5v14"/><path d="M5 5.8v12.4a.8.8 0 0 0 1.25.66l8.55-6.2a.8.8 0 0 0 0-1.32L6.25 5.14A.8.8 0 0 0 5 5.8z"'+F+'/>'),
+ one:sv('<circle cx="12" cy="12" r="9"/><path d="M10 9.5l2-1.5v8"/>'),
+ all:sv('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+ shuf:sv('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
+ rep:sv('<path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>'),
+ vol:sv('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'),
+ fin:sv('<path d="M7 17L17 7M8 7h9v9"/>'),
+ fout:sv('<path d="M7 7l10 10M17 8v9H8"/>'),
+ note:sv('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'),
+ clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+};
+function applyLT(){
+  live.dataset.t=LT;
+  live.querySelectorAll('.lseg [data-k]').forEach(b=>{const on=b.dataset.k==LT;b.className=on?'on':'';b.setAttribute('aria-selected',on)});
+  if(LT=='music'){drawPL();drawNow();pTime()}
+}
+function setLT(k){LT=k=='music'?'music':'clock';lsSet('tklt',LT);applyLT()}
+function drawBadge(){
+  const b=g$('ltb');if(!b)return;
+  const n=TM.filter(t=>t.run||(t.done&&!t.ack)).length,d=TM.some(t=>t.done&&!t.ack);
+  b.hidden=!n;b.textContent=n;b.className='lbadge'+(d?' done':'');
+}
 function drawNow(){
   const n=g$('pn');if(!n)return;
-  const t=trk(curKey);
-  n.textContent=PSTAT||(t?bn(t.name):'Keine Datei gewählt');
-  g$('pplay').textContent=AU.paused?'▶':'⏸';
-  g$('bloop').className=pLoop?'on':'';
+  const t=trk(curKey),q=Q(),i=q.indexOf(curKey),pk=peek(),nx=pk&&trk(pk);
+  n.textContent=t?bn(t.name):'Noch nichts ausgewählt';
+  g$('ps').textContent=PSTAT||UPMSG||(t?(i>=0&&q.length>1?'Titel '+(i+1)+' von '+q.length:(AU.paused?'Pausiert':'Läuft')):'Tippe unten auf einen Titel');
+  const pp=g$('pplay');pp.innerHTML=AU.paused?PI.play:PI.pause;pp.setAttribute('aria-label',AU.paused?'Abspielen':'Pause');
+  g$('part').classList.toggle('on',!AU.paused&&!!curKey);
+  const lp=g$('bloop');lp.className=pLoop?'on':'';lp.setAttribute('aria-pressed',pLoop);
   document.querySelectorAll('#pmode [data-k]').forEach(b=>{const on=b.dataset.k==PM;b.className=on?'on':'';b.setAttribute('aria-pressed',on)});
-  g$('pmh').textContent=HINT[PM]+(pLoop?(PM=='single'?' Der Titel wiederholt sich.':' Die Liste startet danach von vorn.'):'');
+  g$('pmh').textContent=HINT[PM]+(pLoop?(PM=='single'?' Der Titel wiederholt sich.':' Die Liste startet danach von vorn.'):'')+(nx?' Als Nächstes: '+bn(nx.name)+'.':'');
   g$('pnote').textContent=UPMSG||(memNote?'Hinweis: Dateien konnten nicht dauerhaft gespeichert werden und sind nur bis zum Schließen der App da.':'');
+  const fi=g$('bfin'),fo=g$('bfade');
+  if(fi){fi.disabled=!AU.paused||!!fadeI;fo.disabled=AU.paused||!!fadeI;g$('bfd').textContent=FD+' s'}
 }
 function drawPL(){
   const el=g$('pl');if(!el)return;
   const sh=src()=='sh',B=(l,k,t,c,f)=>`<button${c?' class="'+c+'"':''} data-l=${l}${k!=null?' data-k="'+k+'"':''}${f!=null?' data-f="'+f+'"':''}>${t}</button>`;
   if(sh&&LV.fid&&!SFD.some(f=>f.id==LV.fid))LV.fid='';
   let h='';
-  if(A)h+=`<div class=popt style="margin-top:14px">${B('ptab','sh','☁️ Gemeinsam',sh?'on':'')}${B('ptab','dev','📱 Dieses Gerät',sh?'':'on')}</div>`;
+  if(A)h+=`<div class=popt>${B('ptab','sh','☁️ Gemeinsam',sh?'on':'')}${B('ptab','dev','📱 Dieses Gerät',sh?'':'on')}</div>`;
   if(sh){
     h+=`<div class=pcrumb>${B('pgf',null,'Alle Dateien','','')}${crumbs().map(f=>' › '+B('pgf',null,esc(f.n),'',f.id)).join('')}</div>`;
     h+=`<div class=popt>${B('pnf',null,'＋ Ordner')}${B('pdeep',null,'▶ Ordner abspielen')}${B('poff',null,'⬇ Offline laden')}</div>`;
@@ -846,24 +940,30 @@ function drawPL(){
 function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
-<div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
+<div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span>Musik</span></button></div>
+<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
 <div class=lwall><section class="tile lclock"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
-</section><div class=tml2 id=ltl></div></div>
-<section class="tile lplayer"><h4>Musik &amp; Sounds</h4><div class=pwrap><div class=pctl><div class=pnow id=pn></div>
-<input type=range id=pseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=pcur>0:00</span><span id=pdur>0:00</span></div>
-<div class=ptr><button data-l=pprev aria-label="Zurück">⏮</button><button class="p big" id=pplay data-l=pplay aria-label="Abspielen oder Pause">▶</button><button data-l=pnext aria-label="Weiter">⏭</button><button data-l=pstop aria-label="Stopp">⏹</button></div>
-<div class=pmode id=pmode role=group aria-label="Abspielmodus"><button data-l=pm data-k=single>▶ Einzeln</button><button data-l=pm data-k=all>⏭ Alle</button><button data-l=pm data-k=shuffle>🔀 Shuffle</button></div>
-<p class=m id=pmh style="font-size:12px;margin:0 0 8px"></p>
-<div class=popt><button data-l=ploop id=bloop>🔁 Wiederholen</button>${volOK?'<button data-l=pfade>Ausblenden</button>':''}</div>
-${volOK?'<input type=range id=pvol min=0 max=1 step=.01 value=1 aria-label="Lautstärke">':''}
-</div><div class=plib><input type=file id=pfile accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
-<div id=plh></div><div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></div></div></section></div>`;
+</section><div class=tml2 id=ltl></div></div></div>
+<section class=lmusic id=lpm>
+<div class="tile pcard">
+<div class=pnp><div class=part id=part>${PI.note}<span class=eq><i></i><i></i><i></i></span></div><div class=pmeta><div class=pnow id=pn></div><div class=psub id=ps></div></div></div>
+<div class=pseekw><input class=rg type=range id=pseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=pcur>0:00</span><span id=pdur>0:00</span></div></div>
+<div class=ptr><button class=ic data-l=pprev aria-label="Zurück">${PI.prev}</button><button class="ic big p" id=pplay data-l=pplay aria-label="Abspielen"></button><button class=ic data-l=pnext aria-label="Weiter">${PI.next}</button></div>
+<div class=prm><div id=pmode role=group aria-label="Abspielmodus" style="display:contents"><button data-l=pm data-k=single>${PI.one}Einzeln</button><button data-l=pm data-k=all>${PI.all}Alle</button><button data-l=pm data-k=shuffle>${PI.shuf}Shuffle</button></div><button data-l=ploop id=bloop aria-label="Wiederholen" title="Wiederholen">${PI.rep}</button></div>
+${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=pvol min=0 max=1 step=.01 value=${VOL} style="--p:${VOL*100}%" aria-label="Lautstärke"></div>
+<div class=pfade><button data-l=pfin id=bfin>${PI.fin}Einblenden</button><button data-l=pfade id=bfade>${PI.fout}Ausblenden</button><button data-l=pfd id=bfd aria-label="Dauer der Ein- und Ausblendung"></button></div></div>`:'<p class=m style="font-size:12px;margin:0">Lautstärke und Ein-/Ausblenden gehen auf diesem Gerät nur mit den Lautstärketasten.</p>'}
+<p class=m id=pmh style="font-size:12px;margin:0"></p>
+</div>
+<div class="tile plibc"><input type=file id=pfile accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
+<div id=plh></div><div id=pl></div><p class=m id=pnote style="font-size:13px;margin:8px 0 0"></p></div>
+</section></div>`;
+  applyLT();
   drawTools();drawTimers();drawPL();drawNow();refreshCached();
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
-  live.addEventListener('input',e=>{const i=e.target.id;if(i=='pseek'&&isFinite(AU.duration))AU.currentTime=e.target.value/1000*AU.duration;if(i=='pvol'&&!fadeI)AU.volume=+e.target.value});
+  live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}});
   live.addEventListener('change',e=>{if(e.target.id=='pfile')addFiles(e.target.files).then(()=>{e.target.value=''}).catch(x=>{e.target.value='';fail(x)})});
   live.addEventListener('click',async ev=>{
     const t=ev.target.closest('[data-l]');if(!t)return;
@@ -880,13 +980,16 @@ ${volOK?'<input type=range id=pvol min=0 max=1 step=.01 value=1 aria-label="Laut
     else if(l=='td'&&tm){TM=TM.filter(x=>x.id!=id);saveTM();drawTimers()}
     else if(l=='tok'&&tm){tm.ack=true;if(tm.kind=='at')TM=TM.filter(x=>x.id!=id);else{tm.done=false;tm.left=tm.dur}saveTM();drawTimers()}
     // Player
-    else if(l=='pplay'){if(!curKey)startDefault(true);else if(AU.paused)AU.play().catch(()=>{});else AU.pause()}
+    else if(l=='pplay'){fadeStop();if(!curKey)startDefault(true);else if(AU.paused)AU.play().catch(()=>{});else AU.pause()}
     else if(l=='pstop'){AU.pause();AU.currentTime=0;pTime()}
     else if(l=='pprev'){if(!curKey||AU.currentTime>3){AU.currentTime=0}else go(-1)}
     else if(l=='pnext')go(1)
     else if(l=='pm'){PM=k;lsSet('tkpm',PM);AU.loop=pLoop&&PM=='single';SH=[];drawNow()}
     else if(l=='ploop'){pLoop=!pLoop;lsSet('tkloop',pLoop?'1':'');AU.loop=pLoop&&PM=='single';drawNow()}
     else if(l=='pfade')fadeOut();
+    else if(l=='pfin')fadeIn();
+    else if(l=='pfd'){FD=FDS[(FDS.indexOf(FD)+1)%FDS.length];lsSet('tkfd',String(FD));drawNow()}
+    else if(l=='lt')setLT(k);
     else if(l=='padd'){if(upBusy)return alert(BUSY);g$('pfile').click()}
     else if(l=='pgo')playKey(k,true,curKeys());
     else if(l=='prow')playKey(k,false,curKeys());
