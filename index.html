@@ -503,7 +503,7 @@ let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const isLive=()=>A&&mode=='live';
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
-function stopData(){[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=null;CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
+function stopData(){try{ntfyStop()}catch(_){}[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=null;CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
 function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';lsSet('tkok_'+(U&&U.uid),'');render()}
 function startData(){
   evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()});
@@ -517,7 +517,7 @@ function startData(){
   if(A)secU=onSnapshot(collection(db,'secrets'),sn=>{VT=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));render()},()=>{});
   if(A){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(A)plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
-  if(A&&U&&!U.isAnonymous)remStart();xStart();callStart();
+  if(A&&U&&!U.isAnonymous)remStart();xStart();callStart();ntfyListen();
   if(A)pwU=onSnapshot(doc(db,'config','access'),sn=>{PWC=sn.exists()?String(sn.data().pw||''):'';render()},()=>{});
   if(A){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>({id:d.id,n:d.data().n||''})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
   if('Notification' in window&&Notification.permission=='granted')pushOn(true);
@@ -773,11 +773,11 @@ function _render(){
   const a=$('#app');
   if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Technik-Kalender</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
-  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><button data-a=out>Abmelden</button></p></div>';return}
+  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
-  const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):'';
+  const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();
    if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
 }
@@ -2083,30 +2083,57 @@ function callStart(){
     callInit=false;funkDraw();
   },()=>{});
 }
+var FKD={k:'',t:0};
 function funkAlert(d){
   if(!funkRx)return;
+  {const key=((FK[d.k]||FK.help)[0])+'|'+[d.n,d.r||d.t].filter(Boolean).join(' · '),now=Date.now();if(key==FKD.k&&now-FKD.t<20000)return;FKD={k:key,t:now}}
   pulse();try{navigator.vibrate&&navigator.vibrate([260,110,260,110,520])}catch(e){}
   const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=[d.n,d.r||d.t].filter(Boolean).join(' · ');
   b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><button data-a=funkok>OK</button>';
   b.classList.add('on');clearTimeout(funkT);funkT=setTimeout(()=>b.classList.remove('on'),10000);
   if(document.visibilityState!='visible')notify('Funk: '+lab,who,{silent:true,tag:'funk',renotify:true});
 }
+
+// ---- Funk-Empfang über ntfy (läuft parallel zu Firestore, unabhängig von den Regeln) ----
+var NES=null,NESok=false,NEStime=0,NEST=0;
+function ntfyStop(){clearTimeout(NEST);if(NES){try{NES.close()}catch(_){}NES=null}NESok=false}
+function ntfyListen(){
+  if(!A||!U||NES||!window.EventSource)return;
+  const since=NEStime?String(NEStime+1):'30s';
+  let es;try{es=new EventSource(NTFY_SRV+'/'+NTFY_TOPIC+'/sse?since='+since)}catch(_){return}
+  NES=es;
+  es.onopen=()=>{NESok=true};
+  es.onmessage=ev=>{
+    let m;try{m=JSON.parse(ev.data)}catch(_){return}
+    if(!m||m.event!='message')return;
+    if(m.time)NEStime=Math.max(NEStime,m.time);
+    if(m.time&&Date.now()/1000-m.time>90)return;
+    const t=String(m.title||'');if(!t.startsWith('Funk: '))return;
+    if(Date.now()-funkLast<15000)return; // eigener Ruf
+    const lab=t.slice(6),k=Object.keys(FK).find(x=>FK[x][0]==lab)||'help';
+    funkAlert({k,n:String(m.message||'')});
+  };
+  es.onerror=()=>{NESok=false;try{es.close()}catch(_){}if(NES===es)NES=null;clearTimeout(NEST);NEST=setTimeout(ntfyListen,A?4000:0)};
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&A&&U&&!NES)ntfyListen()});
 function funkSend(k){
-  if(!A||!U||!FK[k])return;
-  if(Date.now()-funkLast<3000)return;
+  if(!U||!FK[k])return;
+  if(!A&&k!='help')return;
+  if(Date.now()-funkLast<(A?3000:10000)){if(!A)flash('Hilfe wurde gerade erst gesendet');return}
   funkLast=Date.now();
   const e=EV.find(x=>x.date==today());
   try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
-  addDoc(collection(db,'calls'),{k,u:U.uid,n:myN(),r:e?(e.room||e.place||''):'',t:e?e.title:'',at:serverTimestamp()}).catch(fail);
-  ntfy('Funk: '+FK[k][0],[myN(),e?(e.room||e.place||e.title):''].filter(Boolean).join(' · '),k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
+  addDoc(collection(db,'calls'),{k,u:U.uid,n:myN(),r:e?(e.room||e.place||''):'',t:e?e.title:'',at:serverTimestamp()}).catch(x=>{if(A)fail(x)});
+  ntfy('Funk: '+FK[k][0],[myN(),e?(e.room||e.place||e.title):''].filter(Boolean).join(' · ')||'Hilfe angefordert',k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
   CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
-  if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');
+  if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');else if(!A)flash('Hilfe gesendet – die Admins wurden benachrichtigt');
   funkRedraw();setTimeout(funkRedraw,2600);
 }
 function funkRedraw(){funkDraw();if(view=='more'&&sub=='funk')render()}
 function funkPanel(){
   const f=t=>t&&t.toDate?t.toDate().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
   const sent=Date.now()-funkLast<2500;
+  if(!A)return '<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button><p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen.</p>';
   const log=CALLS.slice(0,5).map(c=>'<div class=fl><span class=m>'+f(c.at)+'</span><b>'+esc((FK[c.k]||FK.help)[0])+'</b><span class=m>'+esc([c.n,c.r].filter(Boolean).join(' · '))+'</span></div>').join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
   return '<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
    +'<div class=fk-row>'+['sound','light','stop'].map(k=>'<button data-a=fk data-k='+k+'>'+FK[k][0]+'</button>').join('')+'</div>'
@@ -2119,7 +2146,7 @@ function funkDraw(){
   s.hidden=false;s.innerHTML='<div class=fsb role=dialog aria-label="Funk"><div class=fhd><h2>Funk</h2><button class=ib data-a=funkclose aria-label="Schließen">'+ic('x')+'</button></div>'+funkPanel()+'</div>';
 }
 function funkPage(){
-  return '<h3>Funk</h3><div class=card><p class=m style="margin-top:0">Ein Fingertipp schickt allen Admins einen stillen Ruf. Auf dem iPad pulsiert der Bildschirm kurz rot, auf Android-Handys vibriert es zusätzlich. Es gibt keinen Ton. Der Ruf kommt an, solange die App beim Empfänger geöffnet ist.</p>'+funkPanel()+'</div>';
+  return '<h3>Funk</h3><div class=card><p class=m style="margin-top:0">Ein Fingertipp schickt allen Admins einen stillen Ruf. Auf dem iPad pulsiert der Bildschirm kurz rot, auf Android-Handys vibriert es zusätzlich. Es gibt keinen Ton. Der Ruf kommt an, solange die App beim Empfänger geöffnet ist.</p><p class=m style="margin:0 0 10px">Empfang: '+(NESok?'✅ über ntfy verbunden':'⏳ verbindet …')+'</p>'+funkPanel()+'</div>';
 }
 
 // ---- Suche ----
