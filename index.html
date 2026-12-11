@@ -239,6 +239,31 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .prow .sz{display:none}
 .prow button{padding:6px 10px}
 }
+.lt-lib{display:none!important}
+.lseg button{position:relative}
+.lp{display:none}
+.pmini{display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:99px;background:var(--c);border:1px solid var(--b);box-shadow:var(--sh);cursor:pointer}
+.pmt{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#live .pmini button{width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+@media(max-width:719px){
+.lt-lib{display:flex!important}
+.lw{display:none}.lp{display:inline}
+.lseg{gap:2px}
+.lseg button{flex-direction:column;gap:2px;font-size:12px;padding:7px 2px}
+.lseg .lbadge{position:absolute;top:3px;right:6px;min-width:18px;height:18px;line-height:18px;font-size:11px;padding:0 5px}
+#live[data-t=music] .plibc{display:none}
+#live[data-t=lib] .pcard{display:none}
+#live[data-t=lib] .pmini{display:flex}
+#live[data-t=music] .lmusic{height:auto;min-height:0}
+#live[data-t=music] .lmusic>.pcard{gap:16px;padding:16px}
+#live[data-t=music] #pmh{display:block}
+#live[data-t=music] .part{width:72px;height:72px;border-radius:22px}
+#live[data-t=music] .part svg{width:32px;height:32px}
+#live[data-t=music] .pnow{font-size:21px;-webkit-line-clamp:2}
+#live[data-t=music] .ptr button.ic{width:54px;height:54px}
+#live[data-t=music] .ptr button.big{width:74px;height:74px}
+#live[data-t=lib] .lmusic>.plibc{min-height:0}
+}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -752,7 +777,7 @@ let PM=lsGet('tkpm');if(!['single','all','shuffle'].includes(PM))PM='single';
 let LV={src:lsGet('tksrc')=='dev'?'dev':'sh',fid:''},curKey='',QK=[],SH=[],SHI=0,MENU='',MV='',UPMSG='',PSTAT='',CACHED=new Set(),loadTok=0,upBusy=false,fadeI=0,fadeV=1;
 let VOL=(()=>{const v=parseFloat(lsGet('tkvol'));return isFinite(v)&&v>=0&&v<=1?v:1})();if(volOK)AU.volume=VOL;
 let QQ=[],LB='lib',CTX='',SW=null,SWT=0,toastT=0;try{const a=JSON.parse(lsGet('tkqq')||'[]');if(Array.isArray(a))QQ=a.filter(x=>typeof x=='string')}catch(e){}
-const FDS=[2,3,5,10,15];let FD=FDS.includes(+lsGet('tkfd'))?+lsGet('tkfd'):5,pendIn=false,LT=lsGet('tklt')=='music'?'music':'clock';
+const FDS=[2,3,5,10,15];let FD=FDS.includes(+lsGet('tkfd'))?+lsGet('tkfd'):5,pendIn=false,LT=['music','lib'].includes(lsGet('tklt'))?lsGet('tklt'):'clock';
 const src=()=>A?LV.src:'dev';
 const BUSY='Es läuft gerade ein Upload oder Download. Bitte kurz warten.';
 
@@ -937,12 +962,15 @@ const PI={
  note:sv('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'),
  clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
 };
+const WMQ=window.matchMedia?matchMedia('(min-width:720px)'):{matches:true};
 function applyLT(){
+  const eff=WMQ.matches&&LT=='lib'?'music':LT;
   live.dataset.t=LT;
-  live.querySelectorAll('.lseg [data-k]').forEach(b=>{const on=b.dataset.k==LT;b.className=on?'on':'';b.setAttribute('aria-selected',on)});
-  if(LT=='music'){drawPL();drawNow();pTime()}
+  live.querySelectorAll('.lseg [data-k]').forEach(b=>{const on=b.dataset.k==eff;b.className=(on?'on ':'')+(b.classList.contains('lt-lib')?'lt-lib':'');b.setAttribute('aria-selected',on)});
+  if(eff!='clock'){drawPL();drawNow();pTime()}
 }
-function setLT(k){LT=k=='music'?'music':'clock';lsSet('tklt',LT);applyLT()}
+try{WMQ.addEventListener('change',()=>{if(liveBuilt)applyLT()})}catch(e){}
+function setLT(k){LT=k=='music'||k=='lib'?k:'clock';lsSet('tklt',LT);applyLT()}
 function drawBadge(){
   const b=g$('ltb');if(!b)return;
   const n=TM.filter(t=>t.run||(t.done&&!t.ack)).length,d=TM.some(t=>t.done&&!t.ack);
@@ -959,6 +987,7 @@ function drawNow(){
   document.querySelectorAll('#pmode [data-k]').forEach(b=>{const on=b.dataset.k==PM;b.className=on?'on':'';b.setAttribute('aria-pressed',on)});
   g$('pmh').textContent=HINT[PM]+(pLoop?(PM=='single'?' Der Titel wiederholt sich.':' Die Liste startet danach von vorn.'):'')+(nx?' Als Nächstes: '+bn(nx.name)+'.':'');
   g$('pnote').textContent=UPMSG||(memNote?'Hinweis: Dateien konnten nicht dauerhaft gespeichert werden und sind nur bis zum Schließen der App da.':'');
+  const mt=g$('pmt');if(mt){mt.textContent=t?bn(t.name):'Nichts ausgewählt';g$('pmp').innerHTML=AU.paused?PI.play:PI.pause}
   const fi=g$('bfin'),fo=g$('bfade');
   if(fi){fi.disabled=!AU.paused||!!fadeI;fo.disabled=AU.paused||!!fadeI;g$('bfd').textContent=FD+' s'}
 }
@@ -997,7 +1026,7 @@ function drawPL(){
 function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
-<div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span>Musik</span></button></div>
+<div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button></div>
 <div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
 <div class=lwall><section class="tile lclock"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
@@ -1005,6 +1034,7 @@ function buildLive(){
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
 </section><div class=tml2 id=ltl></div></div></div>
 <section class=lmusic id=lpm>
+<div class=pmini id=pmini data-l=lt data-k=music role=button aria-label="Zum Player"><span class=pmt id=pmt></span><button class=p id=pmp data-l=pplay aria-label="Abspielen oder Pause"></button></div>
 <div class="tile pcard">
 <div class=pnp><div class=part id=part>${PI.note}<span class=eq><i></i><i></i><i></i></span></div><div class=pmeta><div class=pnow id=pn></div><div class=psub id=ps></div></div></div>
 <div class=pseekw><input class=rg type=range id=pseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=pcur>0:00</span><span id=pdur>0:00</span></div></div>
