@@ -465,6 +465,12 @@ mark{background:rgba(255,138,61,.35);color:inherit;border-radius:4px;padding:0 2
 @media(max-height:660px){#live .pdside .prm{display:none}}
 .pdr.split .pdbar2 #pmp2,.pdr.split .pdbar2 button[data-l]{display:none}
 .att label{display:flex;align-items:flex-start;gap:8px;min-width:0;overflow-wrap:anywhere}
+.lwall>.lrun{grid-column:span 2;margin:0}
+@media(max-width:560px){.lwall>.lrun{grid-column:1/-1}}
+.lrt{font:700 clamp(34px,6vw,56px)/1.05 var(--h);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.lrs{color:var(--m);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.lrb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.lrb button{font-size:13px;padding:9px 14px}
+.lrl{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:var(--a);color:#fff;text-decoration:none;font-weight:600;font-size:13px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -992,6 +998,28 @@ function drawTimers(){
     const b=t.done?`<button class=p data-l=tok data-id=${t.id}>OK</button>`:t.kind=='at'?`<button class=x data-l=td data-id=${t.id} aria-label="Timer löschen">✕</button>`:`<button data-l=tp data-id=${t.id} aria-label="${t.run?'Pause':'Weiter'}">${t.run?'⏸':'▶'}</button><button data-l=tr data-id=${t.id} aria-label="Zurücksetzen">⟲</button><button class=x data-l=td data-id=${t.id} aria-label="Timer löschen">✕</button>`;
     return `<div class="tm${t.done?' done':''}"><div class=tml>${esc(t.label||(t.kind=='at'?'':'Timer'))}${t.done?' · fertig':''}</div><div class=tmt id=tmt-${t.id}>${mmss(t.left)}</div><div class=tmb><u id=tmb-${t.id} style="width:${t.dur?Math.max(0,Math.min(100,t.left/t.dur*100)):0}%"></u></div><div class=tmx>${b}</div></div>`}).join('')||'';
 }
+
+// ---- Event-Laufzeit (zählt hoch) + Link zur Request-App ----
+var REQ_URL='https://rekwest.app'; // Standard-Link zur Request-App; pro Gerät mit ✎ in der Live-Ansicht überschreibbar (z. B. mit dem Link zu deinem Event)
+const hms=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return h+':'+p(m)+':'+p(x)};
+function runInfo(){
+  const t=today(),d=new Date(),now=d.getHours()*60+d.getMinutes();
+  try{const o=JSON.parse(lsGet('tkrun')||'null');if(o&&o.d==t&&o.t)return{start:o.t,label:'Gestartet um '+new Date(o.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}}catch(_){}
+  let best=null;
+  for(const e of SE()){if(e.date!=t)continue;const k=sk(e);if(k=='99:99')continue;const[h,m]=k.split(':').map(Number),mn=h*60+m;if(mn<=now&&(!best||mn>=best.mn))best={mn,e,k}}
+  if(!best)return null;
+  const st=new Date();st.setHours(Math.floor(best.mn/60),best.mn%60,0,0);
+  return{start:st.getTime(),label:best.e.title+' · seit '+best.k+' Uhr'};
+}
+function drawRunBtns(){
+  const el=g$('lrb');if(!el)return;const u=lsGet('tkreq')||REQ_URL;
+  el.innerHTML='<button data-l=rstart>▶ Jetzt starten</button><button data-l=rreset>⟲ Zurücksetzen</button>'+(u?'<a class=lrl href="'+esc(u)+'" target=_blank rel=noopener>🎵 Request-App</a><button data-l=rreqset aria-label="Link ändern">✎</button>':'<button data-l=rreqset>🎵 Request-Link festlegen</button>');
+}
+function runTick(){
+  const a=g$('lrt'),b=g$('lrs');if(!a)return;const r=runInfo();
+  a.textContent=r?hms(Date.now()-r.start):'–:––:––';
+  b.textContent=r?r.label:'Noch kein Event gestartet'+(nextLine()?' · '+nextLine():'');
+}
 function liveTick(){try{_liveTick()}catch(e){}}
 function _liveTick(){
   const now=Date.now();let ch=false;
@@ -1001,7 +1029,7 @@ function _liveTick(){
   const d=new Date();
   g$('lc').textContent=d.toLocaleTimeString('de-DE');
   g$('ld').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  g$('ln').textContent=nextLine();
+  g$('ln').textContent=nextLine();runTick();
   TM.forEach(t=>{const a=g$('tmt-'+t.id),b=g$('tmb-'+t.id);if(a&&t.run){a.textContent=mmss(t.left);b.style.width=(t.dur?t.left/t.dur*100:0)+'%'}});
 }
 function nextLine(){
@@ -1646,7 +1674,7 @@ function buildLive(){
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
-</section><div class=tml2 id=ltl></div><section class="tile lcues" id=lcues hidden></section><section class="tile lpatch" id=lpatch hidden></section></div></div>
+</section><section class="tile lrun" id=lrun><h4>Event läuft seit</h4><div class=lrt id=lrt>–:––:––</div><div class=lrs id=lrs></div><div class=lrb id=lrb></div></section><div class=tml2 id=ltl></div><section class="tile lcues" id=lcues hidden></section><section class="tile lpatch" id=lpatch hidden></section></div></div>
 <section class=lmusic id=lpm>
 <div class=pmini id=pmini data-l=lt data-k=music role=button aria-label="Zum Player"><span class=pmt id=pmt></span><button class=p id=pmp data-l=pplay aria-label="Abspielen oder Pause"></button></div>
 <div class="tile pcard">
@@ -1677,7 +1705,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
 <div class=pdgrip id=pdgrip role=separator aria-orientation=vertical aria-label="Breite von Skript und Player ändern" title="Ziehen: Breite ändern · Doppeltippen: zurücksetzen" tabindex=0></div>
 <aside class=pdside id=pdside aria-label="Musik"></aside>
 </div></section><div class=ptoast id=ptoast role=status></div></div>`;
-  applyLT();pdBind();pdGrip();pdLoad();drawRem();
+  applyLT();pdBind();pdGrip();pdLoad();drawRem();drawRunBtns();
   drawTools();drawTimers();drawPL();drawNow();refreshCached();
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
   live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&!REMON()&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){if(REMON())remVol(+el.value);else{VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}}});
@@ -1734,6 +1762,9 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='snd'){sndOn=!sndOn;lsSet('tksnd',sndOn?'1':'0');drawTools();if(sndOn)ac()}
     else if(l=='tadd'){ac();addTimer(+t.dataset.m*60000,'')}
     else if(l=='tcus'){ac();const m=parseInt(g$('lm').value,10)||0,x=parseInt(g$('lsec').value,10)||0,tot=(m*60+x)*1000;if(tot<=0)return alert('Bitte Minuten oder Sekunden eingeben.');addTimer(tot,g$('ll').value.trim());g$('lm').value=g$('lsec').value=g$('ll').value=''}
+    else if(l=='rstart'){lsSet('tkrun',JSON.stringify({d:today(),t:Date.now()}));runTick()}
+    else if(l=='rreset'){lsSet('tkrun','');runTick()}
+    else if(l=='rreqset'){let u=prompt('Link zur Request-App (https://…):',lsGet('tkreq')||REQ_URL||'');if(u===null)return;u=u.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;lsSet('tkreq',u);drawRunBtns()}
     else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');ac();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
     else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{tm.end=Date.now()+tm.left;tm.run=true}saveTM();drawTimers()}
     else if(l=='tr'&&tm){tm.run=false;tm.left=tm.dur;tm.done=false;tm.ack=false;saveTM();drawTimers()}
