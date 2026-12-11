@@ -18,7 +18,7 @@ h1,h2,h3,h4{font-family:var(--h);letter-spacing:-.02em;margin:0}h1{font-size:30p
 button{font:inherit;font-weight:600;color:var(--t);background:var(--c2);border:0;border-radius:14px;padding:10px 15px;cursor:pointer}button:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 input,select,textarea{font:inherit;color:inherit}
-input[type=text],input[type=date],input[type=time],select,textarea{width:100%;padding:12px 14px;margin:4px 0 12px;border:1px solid var(--b);border-radius:14px;background:var(--c)}
+input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{width:100%;padding:12px 14px;margin:4px 0 12px;border:1px solid var(--b);border-radius:14px;background:var(--c)}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--a)}
 label{display:flex;gap:10px;align-items:center;padding:7px 0}
 a{color:var(--a)}.m{color:var(--m)}.p{background:var(--a);color:#fff}.x{color:#ff4d5e}
@@ -73,16 +73,34 @@ let GT=sessionStorage.getItem('gt')||'',GX=+sessionStorage.getItem('gx')||0,calB
 let G=/[?&]gast/.test(location.search),view='home',MS=[],tok='',err='',evU=null,adU=null,msU=null,swReg=null,fgOn=false;
 const $=s=>document.querySelector(s);
 
-evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{err='Termine konnten nicht geladen werden: '+e.message;render()});
-onAuthStateChanged(auth,u=>{U=u;A=false;if(adU)adU();if(msU)msU();adU=msU=null;
+let acc=false,rdy=false,trying=false,pwErr='',PWC='',pwU=null;
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+function stopData(){[evU,msU,pwU].forEach(f=>f&&f());evU=msU=pwU=null;acc=false;EV=[];MS=[];evLoaded=false}
+function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';render()}
+function startData(){
+  evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()});
+  let init=true;
+  msU=onSnapshot(query(collection(db,'messages'),orderBy('at','desc')),sn=>{
+    MS=sn.docs.map(d=>({id:d.id,...d.data()}));
+    if(!init)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites)notify('Neue Nachricht',c.doc.data().t)});
+    init=false;render()},e=>{if(e.code=='permission-denied'&&!A)lock()});
+  if(A)pwU=onSnapshot(doc(db,'config','access'),sn=>{PWC=sn.exists()?String(sn.data().pw||''):'';render()},()=>{});
+  if('Notification' in window&&Notification.permission=='granted')pushOn(true);
+}
+function grant(){if(acc)return;acc=true;err='';startData();render()}
+async function access(manual){
+  if(!U||acc||trying)return;
+  if(A)return grant();
+  const pw=lsGet('tkpw');
+  if(!pw){render();return}
+  trying=true;render();
+  try{await setDoc(doc(db,'members',U.uid),{pw,n:U.displayName||U.email||''});trying=false;pwErr='';grant()}
+  catch(x){trying=false;pwErr=x.code=='permission-denied'?(manual?'Falsches Passwort.':'Das Passwort stimmt nicht (mehr). Bitte neu eingeben.'):'Fehler: '+x.message;render()}
+}
+onAuthStateChanged(auth,u=>{U=u;A=false;if(adU)adU();adU=null;stopData();pwErr='';trying=false;rdy=!u||!u.email;
   if(u){
-    if(u.email)adU=onSnapshot(doc(db,'admins',u.email.toLowerCase()),sn=>{A=sn.exists();render()});
-    let init=true;
-    msU=onSnapshot(query(collection(db,'messages'),orderBy('at','desc')),sn=>{
-      MS=sn.docs.map(d=>({id:d.id,...d.data()}));
-      if(!init)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites)notify('Neue Nachricht',c.doc.data().t)});
-      init=false;render()},()=>{});
-    if('Notification' in window&&Notification.permission=='granted')pushOn(true);
+    if(u.email)adU=onSnapshot(doc(db,'admins',u.email.toLowerCase()),sn=>{A=sn.exists();rdy=true;render();access()},()=>{rdy=true;access()});
+    else access();
   }
   render();calSync()});
 
@@ -124,11 +142,12 @@ function cal(){
   const up=SE().filter(e=>e.date>=t).slice(0,6);
   return h+'<h3>Demnächst</h3>'+(up.map(rw).join('')||'<p class=m>Nichts geplant</p>');
 }
+function pwCard(){return `<h3>Zugangspasswort</h3><div class=card><p class=m style="margin-top:0">Aktuell: <b style="color:var(--t)">${esc(PWC||'noch keins gesetzt – ohne Passwort kommt niemand rein')}</b></p><input type=text id=pwn placeholder="Neues Passwort (mind. 4 Zeichen)"><button class=p data-a=pwset>Passwort ändern</button><p class=m style="margin-bottom:0">Nach einer Änderung müssen alle außer Admins das neue Passwort eingeben.</p></div>`}
 function setv(){
   const nm=U.displayName||U.email||'Gast',role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';
   return `<h1 class=pg>Einstellungen</h1><div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div>
   <div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button>'}<button class=x data-a=out>Abmelden</button></div></div>`
-  +pushView()+'<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
+  +(A?pwCard():'')+pushView()+'<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
 }
 function det(){
   const e=EV.find(x=>x.id==open);if(!e)return'';
@@ -158,9 +177,11 @@ function form(){
 }
 function render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn')&&ae.value)return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn')&&ae.value)return;
   const a=$('#app');
-  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Technik-Kalender</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
+  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Technik-Kalender</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
+  if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
+  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><button data-a=out>Abmelden</button></p></div>';return}
   const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='msg'?msgView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&(view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'';
@@ -183,7 +204,7 @@ function when(e){
 }
 
 // ---- Push / Benachrichtigungen ----
-const VAPID="BFbTjtVctVzTZcDi1KzzrfPd3gttyfIulqmrtKGq3zxHCS70IkjtMQWDTd6G06t6yHWd0aoi_CodDVrqRZletUY"; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
+const VAPID=""; // <<< Web-Push-Schlüssel aus Firebase einfügen (Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate)
 async function getReg(){
   if(swReg)return swReg;
   if(!('serviceWorker' in navigator))throw new Error('Dieser Browser unterstützt keine Service Worker.');
@@ -281,6 +302,7 @@ document.addEventListener('click',async ev=>{
   const a=t.dataset.a,e=EV.find(x=>x.id==open),i=+t.dataset.i;
   if(t.tagName=='A')ev.preventDefault();
   if(a=='guest'){const nm=($('#gn')&&$('#gn').value||'').trim();if(nm.length<2)return alert('Bitte gib deinen Namen ein.');
+    const pw=($('#pw')&&$('#pw').value||'').trim();if(!pw)return alert('Bitte gib das Zugangspasswort ein.');lsSet('tkpw',pw);
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='view'){view=t.dataset.k;render()}
   else if(a=='glink'){const l=location.origin+location.pathname+'?gast';try{await navigator.clipboard.writeText(l);alert('Gast-Link kopiert:\n'+l)}catch(_){prompt('Gast-Link:',l)}}
@@ -294,8 +316,10 @@ document.addEventListener('click',async ev=>{
       GT=c.accessToken;GX=Date.now()+50*60*1000;sessionStorage.setItem('gt',GT);sessionStorage.setItem('gx',GX);
       localStorage.setItem('calOn_'+r.user.uid,'1');calMsg='';render();calSync()}catch(x){alert(x.message)}}
   else if(a=='caloff'){localStorage.removeItem('calOn_'+U.uid);GT='';sessionStorage.removeItem('gt');calMsg='';render()}
-  else if(a=='login')signInWithPopup(auth,new GoogleAuthProvider()).catch(x=>alert(x.message));
-  else if(a=='out'){closeSubs();open=edit=null;G=false;view='home';signOut(auth)}
+  else if(a=='login'){const pw=($('#pw')&&$('#pw').value||'').trim();if(pw)lsSet('tkpw',pw);signInWithPopup(auth,new GoogleAuthProvider()).catch(x=>alert(x.message))}
+  else if(a=='pw'){const v=($('#pw2')&&$('#pw2').value||'').trim();if(!v)return;lsSet('tkpw',v);pwErr='';await access(true)}
+  else if(a=='pwset'){const v=($('#pwn')&&$('#pwn').value||'').trim();if(v.length<4)return alert('Das Passwort braucht mindestens 4 Zeichen.');if(!confirm('Passwort ändern? Alle außer Admins müssen dann das neue Passwort eingeben.'))return;try{await setDoc(doc(db,'config','access'),{pw:v});$('#pwn').value='';alert('Passwort geändert.')}catch(x){alert(x.message)}}
+  else if(a=='out'){lsSet('tkpw','');closeSubs();open=edit=null;G=false;view='home';signOut(auth)}
   else if(a=='prev'){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);render()}
   else if(a=='next'){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);render()}
   else if(a=='day'){sel=t.dataset.k;render()}
