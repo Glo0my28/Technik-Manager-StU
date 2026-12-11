@@ -207,6 +207,38 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .ptoast.on{opacity:1;transform:translate(-50%,0)}
 .qdrag{flex:none;width:30px;text-align:center;font-size:22px;line-height:1;color:var(--m);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;padding:10px 0}
 .prow.drag{position:relative;z-index:5;background:var(--c3);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.psub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prm{grid-template-columns:repeat(3,1fr) auto}
+.prm button{white-space:nowrap}
+.plibc .popt{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 0 8px}
+.plibc .popt::-webkit-scrollbar{display:none}
+.plibc .popt button{flex:none;white-space:nowrap;padding:8px 12px}
+.plibc .pcrumb{margin:0 0 6px}
+@media(max-width:719px){
+.lmusic{display:flex;flex-direction:column;gap:10px;height:calc(100vh - 330px);height:calc(100dvh - 330px);min-height:470px}
+.lmusic>.pcard{flex:none;overflow:visible;gap:8px;padding:12px}
+.lmusic>.plibc{flex:1 1 auto;min-height:150px;padding:10px}
+.part{width:52px;height:52px;border-radius:16px}
+#live .part svg{width:26px;height:26px}
+.part .eq{height:20px}.eq i{width:5px}
+.pnp{gap:12px}
+#live .pnow{font-size:17px;-webkit-line-clamp:1;margin-bottom:2px}
+#live .rg{margin:8px 0}
+.pseekw .ptime{margin-top:-2px;font-size:12px}
+#live .ptr{gap:18px}
+#live .ptr button.ic{width:46px;height:46px}
+#live .ptr button.big{width:60px;height:60px}
+#live .ptr .ic svg{width:22px;height:22px}
+#live .ptr .big svg{width:26px;height:26px}
+.prm{grid-template-columns:repeat(4,1fr);gap:6px}
+.prm button{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px}
+.pfade{gap:6px}
+.pfade button{padding:8px 6px;font-size:12px;white-space:nowrap}
+.pvol .rg{margin:6px 0}
+#pmh{display:none}
+.prow .sz{display:none}
+.prow button{padding:6px 10px}
+}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -920,7 +952,7 @@ function drawNow(){
   const n=g$('pn');if(!n)return;
   const t=trk(curKey),q=Q(),i=q.indexOf(curKey),pk=peek(),nx=pk&&trk(pk);
   n.textContent=t?bn(t.name):'Noch nichts ausgewählt';
-  g$('ps').textContent=PSTAT||UPMSG||(t?(i>=0&&q.length>1?'Titel '+(i+1)+' von '+q.length:(AU.paused?'Pausiert':'Läuft')):'Tippe unten auf einen Titel');
+  g$('ps').textContent=PSTAT||UPMSG||(t?(i>=0&&q.length>1?'Titel '+(i+1)+' von '+q.length:(AU.paused?'Pausiert':'Läuft')):'Tippe unten auf einen Titel')+(t&&nx?' · Danach: '+bn(nx.name):'');
   const pp=g$('pplay');pp.innerHTML=AU.paused?PI.play:PI.pause;pp.setAttribute('aria-label',AU.paused?'Abspielen':'Pause');
   g$('part').classList.toggle('on',!AU.paused&&!!curKey);
   const lp=g$('bloop');lp.className=pLoop?'on':'';lp.setAttribute('aria-pressed',pLoop);
@@ -936,13 +968,12 @@ function drawPL(){
   if(LB=='q'){g$('plh').innerHTML='';el.innerHTML=qHtml();return}
   const sh=src()=='sh',B=(l,k,t,c,f)=>`<button${c?' class="'+c+'"':''} data-l=${l}${k!=null?' data-k="'+k+'"':''}${f!=null?' data-f="'+f+'"':''}>${t}</button>`;
   if(sh&&LV.fid&&!SFD.some(f=>f.id==LV.fid))LV.fid='';
-  let h='';
-  if(A)h+=`<div class=popt>${B('ptab','sh','☁️ Gemeinsam',sh?'on':'')}${B('ptab','dev','📱 Dieses Gerät',sh?'':'on')}</div>`;
-  if(sh){
-    h+=`<div class=pcrumb>${B('pgf',null,'Alle Dateien','','')}${crumbs().map(f=>' › '+B('pgf',null,esc(f.n),'',f.id)).join('')}</div>`;
-    h+=`<div class=popt>${B('pnf',null,'＋ Ordner')}${B('pdeep',null,'▶ Ordner abspielen')}${B('poff',null,'⬇ Offline laden')}</div>`;
-  }
-  h+=`<div class=padd>${B('padd',null,'＋ '+(sh?'Hochladen (für alle Admins)':'Dateien hinzufügen'),'p')}</div>`;
+  let h='',row='';
+  if(A)row+=B('ptab','sh','☁️ Gemeinsam',sh?'on':'')+B('ptab','dev','📱 Gerät',sh?'':'on');
+  row+=B('padd',null,'＋ '+(sh?'Hochladen':'Hinzufügen'),'p');
+  if(sh)row+=B('pnf',null,'＋ Ordner')+B('pdeep',null,'▶ Ordner')+B('poff',null,'⬇ Offline');
+  h=`<div class=popt>${row}</div>`;
+  if(sh&&LV.fid)h+=`<div class=pcrumb>${B('pgf',null,'Alle Dateien','','')}${crumbs().map(f=>' › '+B('pgf',null,esc(f.n),'',f.id)).join('')}</div>`;
   const hh=h;h='';
   if(sh){
     folderKids(LV.fid).forEach(f=>{
@@ -953,7 +984,7 @@ function drawPL(){
   const items=sh?filesIn(LV.fid).map(m=>({key:'s:'+m.id,name:m.name,size:m.size,c:CACHED.has(m.id),by:m.byN})):PLI.map(f=>({key:'l:'+f.id,name:f.name,size:f.size}));
   items.forEach(it=>{
     const k=it.key;
-    h+=`<div class="prow${k==curKey?' cur':''}" data-l=prow data-k="${k}"><span class=pnm>${esc(bn(it.name))}</span><span class=m style="font-size:12px">${(it.size/1048576).toFixed(1)} MB${sh?(it.c?' · ✓':' · ☁'):''}</span><button data-l=pgo data-k="${k}" aria-label="Abspielen">▶</button><button data-l=pmenu data-k="${k}" aria-label="Mehr">⋯</button></div>`;
+    h+=`<div class="prow${k==curKey?' cur':''}" data-l=prow data-k="${k}"><span class=pnm>${esc(bn(it.name))}</span><span class="m sz" style="font-size:12px">${(it.size/1048576).toFixed(1)} MB${sh?(it.c?' · ✓':' · ☁'):''}</span><button data-l=pgo data-k="${k}" aria-label="Abspielen">▶</button><button data-l=pmenu data-k="${k}" aria-label="Mehr">⋯</button></div>`;
     if(MENU==k){
       h+=`<div class=pmenu>${B('pqa',k,'＋ Warteschlange')}${B('pqn',k,'⤒ Als Nächstes')}${sh?B('prn',k,'✎ Umbenennen')+B('pmv',k,'📁 Verschieben')+(it.c?'':B('pdl',k,'⬇ Offline laden')):(A?B('pshare',k,'☁️ Mit Admins teilen'):'')}${B('pdel',k,'🗑 Löschen','x')}</div>`;
       if(sh&&MV==k)h+=`<div class=pmenu><span class=m style="width:100%;font-size:13px">Verschieben nach:</span>${fpaths().map(o=>B('pmvgo',k,esc(o.label),'',o.id)).join('')}</div>`;
@@ -978,7 +1009,7 @@ function buildLive(){
 <div class=pnp><div class=part id=part>${PI.note}<span class=eq><i></i><i></i><i></i></span></div><div class=pmeta><div class=pnow id=pn></div><div class=psub id=ps></div></div></div>
 <div class=pseekw><input class=rg type=range id=pseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=pcur>0:00</span><span id=pdur>0:00</span></div></div>
 <div class=ptr><button class=ic data-l=pprev aria-label="Zurück">${PI.prev}</button><button class="ic big p" id=pplay data-l=pplay aria-label="Abspielen"></button><button class=ic data-l=pnext aria-label="Weiter">${PI.next}</button></div>
-<div class=prm><div id=pmode role=group aria-label="Abspielmodus" style="display:contents"><button data-l=pm data-k=single>${PI.one}Einzeln</button><button data-l=pm data-k=all>${PI.all}Alle</button><button data-l=pm data-k=shuffle>${PI.shuf}Shuffle</button></div><button data-l=ploop id=bloop aria-label="Wiederholen" title="Wiederholen">${PI.rep}</button></div>
+<div class=prm><div id=pmode role=group aria-label="Abspielmodus" style="display:contents"><button data-l=pm data-k=single>${PI.one}Einzeln</button><button data-l=pm data-k=all>${PI.all}Alle</button><button data-l=pm data-k=shuffle>${PI.shuf}Shuffle</button></div><button data-l=ploop id=bloop aria-label="Wiederholen" title="Wiederholen">${PI.rep}Wdh.</button></div>
 ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=pvol min=0 max=1 step=.01 value=${VOL} style="--p:${VOL*100}%" aria-label="Lautstärke"></div>
 <div class=pfade><button data-l=pfin id=bfin>${PI.fin}Einblenden</button><button data-l=pfade id=bfade>${PI.fout}Ausblenden</button><button data-l=pfd id=bfd aria-label="Dauer der Ein- und Ausblendung"></button></div></div>`:'<p class=m style="font-size:12px;margin:0">Lautstärke und Ein-/Ausblenden gehen auf diesem Gerät nur mit den Lautstärketasten.</p>'}
 <p class=m id=pmh style="font-size:12px;margin:0"></p>
