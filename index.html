@@ -331,6 +331,7 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .tabs button{position:relative}.tabs .dot{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ef4444}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}}
 #app>*{animation:fi .35s cubic-bezier(.2,.7,.2,1) both}
+#app>.tabs{animation:none}
 .card,.ev,.row,.tile{transition:transform .2s,box-shadow .25s}.ev:active,.row:active{transform:scale(.985)}
 @media(hover:hover){.row:hover,.ev:hover{transform:translateY(-2px)}}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}::selection{background:rgba(91,75,255,.25)}
@@ -514,17 +515,18 @@ html.sb .pdr{bottom:var(--sbh);padding-bottom:8px}
 .sbl{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;z-index:0;pointer-events:none}
 .sbl i{flex:1 1 0;display:block;--pc:rgba(255,255,255,.6)}
 .sbl i.r{background:linear-gradient(180deg,#ff6a5c,#d62839);--pc:rgba(255,59,48,.95)}
-.sbl i.y{background:linear-gradient(180deg,#f5bd1f,#cf8f00);--pc:rgba(255,196,0,.95);animation:sbq 1s ease-in-out infinite}
-.sbl i.g{background:linear-gradient(180deg,#5fe083,#1fa84a);--pc:rgba(52,199,89,.95);animation:sbq var(--sbp,1s) ease-in-out infinite}
-.sbl i.r.p{animation:sbq 1s ease-in-out infinite}
-@keyframes sbq{0%,100%{filter:brightness(.92);box-shadow:0 -2px 0 rgba(0,0,0,0)}50%{filter:brightness(1.2);box-shadow:0 -10px 34px 4px var(--pc)}}
+.sbl i.y{background:linear-gradient(180deg,#f5bd1f,#cf8f00);--pc:rgba(255,196,0,.95);animation:sbo 1s ease-in-out infinite}
+.sbl i.g{background:linear-gradient(180deg,#5fe083,#1fa84a);--pc:rgba(52,199,89,.95);animation:sbo var(--sbp,1s) ease-in-out infinite}
+.sbl i.r.p{animation:sbo 1s ease-in-out infinite}
+@keyframes sbo{0%,100%{opacity:1}50%{opacity:.3}}
 #sbar.col{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);border-top-color:rgba(255,255,255,.55)}
 #sbar.col .sbc{border-right-color:rgba(255,255,255,.3)}#sbar.col .sbc i{color:rgba(255,255,255,.88)}
 #sbar.col .sbc.warn b{color:inherit}
 #sbar.col .sbk button{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.45);text-shadow:none}
 #sbar.col .sbk #sbBp{background:#fff;color:#222}
 #sbar.col .sbh button{text-shadow:none}
-@media(prefers-reduced-motion:reduce){.sbl i.y,.sbl i.g,.sbl i.r.p{animation:none}}
+/* Warn-Puls ist ein Signal (nur Deckkraft, keine Bewegung) und bleibt auch bei „Bewegung reduzieren“ aktiv */
+@media(prefers-reduced-motion:reduce){.sbl i.y{animation:sbo 1s ease-in-out infinite!important}.sbl i.g{animation:sbo var(--sbp,1s) ease-in-out infinite!important}.sbl i.r.p{animation:sbo 1s ease-in-out infinite!important}}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
