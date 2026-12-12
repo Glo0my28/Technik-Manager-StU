@@ -2865,10 +2865,10 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 
 // ---- Einklappbare Navigationsleiste ----
 var NC=false,NT=0,NH=document.createElement('button');NH.id='navh';NH.setAttribute('aria-label','Tabs einblenden');NH.innerHTML='☰ Tabs';document.body.appendChild(NH);
-function navFix(){var n=$('nav.tabs');document.body.classList.toggle('nvmin',!!n&&NC);if(n)n.classList.toggle('min',NC)}
+function navFix(){var n=$('nav.tabs');var c=NC&&isLive();document.body.classList.toggle('nvmin',!!n&&c);if(n)n.classList.toggle('min',c)}
 function navArm(){clearTimeout(NT);NT=setTimeout(function(){NC=true;navFix()},4000)}
 NH.onclick=function(){NC=false;navFix();navArm()};
-document.addEventListener('pointerdown',function(e){var t=e.target,n=t.closest&&t.closest('nav.tabs');if(n){navArm();return}if(t.closest&&t.closest('#navh'))return;if(!NC&&$('nav.tabs')){NC=true;clearTimeout(NT);setTimeout(navFix,0)}},true);
+document.addEventListener('pointerdown',function(e){var t=e.target,n=t.closest&&t.closest('nav.tabs');if(n){navArm();return}if(t.closest&&t.closest('#navh'))return;if(isLive()&&!NC&&$('nav.tabs')){NC=true;clearTimeout(NT);setTimeout(navFix,0)}},true);
 var _r1=render;render=function(){_r1();try{navFix()}catch(_){}};
 navArm();
 
