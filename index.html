@@ -573,6 +573,14 @@ button.big{padding:14px 18px;font-size:16px}
 #navh{position:fixed;left:max(16px,calc((100vw - var(--w))/2 + 16px));bottom:calc(92px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:30px;background:var(--c);color:var(--t);border:1px solid var(--b);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:var(--sh),0 12px 30px rgba(0,0,0,.12);z-index:200;display:none;font:inherit;font-weight:600;white-space:nowrap}
 body.nvmin #navh{display:block}
 html.sb #navh{bottom:calc(92px + var(--sbh))}@media(min-width:800px){html.sb #navh{bottom:calc(20px + var(--sbh))}}
+html{-webkit-tap-highlight-color:transparent}*{scrollbar-width:thin}::selection{background:rgba(124,108,255,.35)}
+button{transition:transform .14s ease,box-shadow .2s,background-color .2s,opacity .2s}button:active:not(:disabled){transform:scale(.96)}
+input,textarea,select{transition:border-color .2s,box-shadow .2s}input:focus,textarea:focus,select:focus{outline:none;border-color:#7c6cff;box-shadow:0 0 0 3px rgba(124,108,255,.28)}
+.card,.tile,.hero{transition:box-shadow .25s,transform .25s}@media(hover:hover){.card:hover,.tile:hover{box-shadow:0 12px 32px rgba(0,0,0,.13)}}
+.srow{transition:transform .14s,background-color .2s}.srow:active{transform:scale(.985)}
+h3{letter-spacing:.2px}.cres{margin-top:12px;font-size:26px;font-weight:700;letter-spacing:-.3px}
+.card label{display:block;margin-top:10px;font-size:13px;font-weight:600}.card label input,.card label textarea,.card label select{display:block;width:100%;margin-top:4px;font-weight:400}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -790,7 +798,7 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['show','Show-Mappe','Cue-GO, Panik, Phasen, Eingangsliste, KI-Import','🎬'],['people','Personen','Angemeldete Personen entfernen','👥'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='show'?showPage():k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  return splitView('Mehr',[['Show',[['show','Show-Mappe','Cues, Phasen, Eingangsliste, Steckbrief, KI-Import','🎬'],['sbd','Soundboard','Pads mit eigenen Sounds und Lautstärke','🔊'],['inv','Equipment-Inventar','Ausgeliehen, Defekt, Anzahl','📦'],['calc','Tontechnik-Rechner','Delay-Line, Tempo, Tap-Tempo','🧮'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️']]],['Kommunikation',[['msg','Nachrichten','An alle oder persönlich','💬'],['funk','Funk','Hilfe an Technik, Schellruf','📡']]],['Wissen &amp; Zugänge',[['docs','Dokumente','Anleitungen, Riders und Pläne','📚'],['vault','Zugänge &amp; WLAN','Passwörter speichern und verschicken','🔑'],['tut','Tutorial','Erklärt die App','🧭']]],['Verwaltung',[['people','Personen','Angemeldete Personen entfernen','👥']]]],'show',k=>k=='show'?showPage():k=='calc'?calcView():k=='sbd'?shSub(k,'live'):k=='inv'?shSub(k,'prep'):k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
@@ -882,7 +890,7 @@ function form(){
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||/^(sh(cu|ph|in|ve|co|ai)|invn)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
@@ -2827,7 +2835,7 @@ function shExtra(){
  h+='<h3>Funk-Schellruf</h3><div class=card><p class=m style="margin-top:0">Bei einem neuen Funkruf ertönt ein Doppel-Ding und das Gerät vibriert.</p><div class=stack><button data-x=bell>🔔 Testen</button><button data-x=belltog class="'+(lsGet('tkbell')=='0'?'':'p')+'">'+(lsGet('tkbell')=='0'?'Schellruf aus':'Schellruf an')+'</button></div></div>';
  var iv=invGet(),out=iv.filter(function(x){return x.o}).length,bad=iv.filter(function(x){return x.b}).length;
  h+='<!--T:prep--><h3>Equipment-Inventar</h3><div class=card><p class=m style="margin-top:0">'+iv.length+' Positionen · '+out+' ausgeliehen · '+bad+' defekt (nur auf diesem Gerät gespeichert)</p>'+iv.map(function(x,j){return '<div class="invr'+(x.b?' bad':'')+'"><b>'+esc(x.n)+'</b><span class=m>×'+(x.q||1)+'</span><button data-x=invo data-k='+j+' class="'+(x.o?'p':'')+'">'+(x.o?'Ausgeliehen':'Da')+'</button><button data-x=invb data-k='+j+'>'+(x.b?'Defekt ✓':'Defekt?')+'</button><button class=x data-x=invd data-k='+j+' aria-label=Löschen>✕</button></div>'}).join('')+'<div class=invadd><input id=invn placeholder="Neu, z. B. SM58 Mikro" maxlength=60><input id=invq type=number min=1 value=1 style="width:64px"><button class=p data-x=inva>＋</button></div></div>';
- return h}
+ return h+shMore()}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x]');if(!b)return;var a=b.dataset.x,k=b.dataset.k,iv;
  if(a=='bell')shBell();else if(a=='belltog'){lsSet('tkbell',lsGet('tkbell')=='0'?'1':'0');render()}
  else if(a=='inva'){var n=($('#invn')||{}).value;n=(n||'').trim();if(!n)return;iv=invGet();iv.push({n:n,q:Math.max(1,+($('#invq')||{}).value||1)});invSet(iv)}
@@ -2879,4 +2887,27 @@ function applyTh(){var m=thGet();try{[].forEach.call(document.styleSheets,functi
 function thCard(){var m=thGet();return '<div class=card><b>Design</b><p class=m style="margin:6px 0 10px">Hell oder Dunkel, unabhängig vom Gerät.</p><div class=stack>'+[['auto','🌓 Auto'],['light','☀️ Hell'],['dark','🌙 Dunkel']].map(function(x){return '<button data-x=thset data-k='+x[0]+' class="'+(m==x[0]?'p':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=th],[data-x=thset]');if(!b)return;var m=b.dataset.x=='th'?{auto:'light',light:'dark',dark:'auto'}[thGet()]:b.dataset.k;lsSet('tkth',m=='auto'?'':m);applyTh();render()});
 applyTh();
+
+var SBL='';function shSub(k,t){if(SBL!=k){SBL=k;STAB=t;lsSet('tkst',t)}return showPage()}
+
+// ---- Rechner, Schnellnotiz, Teilen ----
+var CV={d:'',b:'',t:'20'},TAPS=[];
+function shMore(){var e=shEv();if(!e)return'';return '<!--T:live--><h3>Schnellnotiz</h3><div class=card><textarea id=qnote rows=3 placeholder="Notiz für diese Show (nur auf diesem Gerät) …">'+esc(lsGet('tkqn_'+e.id))+'</textarea></div><!--T:prep--><h3>Teilen</h3><div class=card><p class=m style="margin-top:0">Fasst Ablauf, Phasen, Eingangsliste, Steckbrief und Kontakte als Text zusammen.</p><button data-x=shexp>📤 Show-Mappe teilen / kopieren</button></div>'}
+function shText(){var e=shEv();if(!e)return'';var s=e.show||{},L=[e.title+' · '+e.date,''],cu=lines(e.cues||'');
+ if(cu.length)L.push('ABLAUF'),cu.forEach(function(c,i){L.push((i+1)+'. '+c)}),L.push('');
+ if((s.ph||[]).length){L.push('PHASEN');s.ph.forEach(function(x){L.push((x.d?'[x] ':'[ ] ')+x.p+': '+x.n)});L.push('')}
+ if((s.inp||[]).length){L.push('EINGANGSLISTE');s.inp.forEach(function(x){L.push([x.c,x.s,x.w,x.n].filter(Boolean).join(' | '))});L.push('')}
+ if(s.ven)L.push('RAUM',s.ven,'');
+ if((s.con||[]).length){L.push('KONTAKTE');s.con.forEach(function(x){L.push([x.n,x.t,x.r].filter(Boolean).join(' | '))})}
+ return L.join('\n')}
+function calcView(){return '<h3>Tontechnik-Rechner</h3><div class=card><b>Delay-Line</b><p class=m style="margin:4px 0 8px">Laufzeit des Schalls über die Entfernung.</p><label>Entfernung (m)<input id=cdm type=number inputmode=decimal value="'+esc(CV.d)+'"></label><label>Temperatur (°C)<input id=cdt type=number inputmode=decimal value="'+esc(CV.t)+'"></label><div class=cres id=cdr></div></div><div class=card><b>Tempo → Delay</b><label>BPM<input id=cbp type=number inputmode=decimal value="'+esc(CV.b)+'"></label><button data-x=tap style="margin:8px 0">👆 Tap-Tempo</button><div id=cbr></div></div>'}
+function calcUpd(){var d=$('#cdm'),b=$('#cbp');if(!d||!b)return;CV.d=d.value;CV.b=b.value;CV.t=$('#cdt').value;var m=parseFloat(CV.d),t=parseFloat(CV.t),r=$('#cdr'),c=331.3+.606*(isNaN(t)?20:t);
+ r.innerHTML=m>0?(m/c*1000).toFixed(1)+' ms<br><span class=m style="font-size:14px;font-weight:500">+ ca. 10 ms Haas-Zugabe: '+(m/c*1000+10).toFixed(1)+' ms · Schall '+c.toFixed(0)+' m/s</span>':'<span class=m style="font-size:14px;font-weight:500">Entfernung eingeben</span>';
+ var bp=parseFloat(CV.b),o=$('#cbr');if(!(bp>0)){o.innerHTML='';return}var q=60000/bp;
+ o.innerHTML='<table class=shtb><tr><th>Note</th><th>ms</th><th>Hz</th></tr>'+[['1/1',4],['1/2',2],['1/4',1],['1/8',.5],['1/16',.25],['1/8 punktiert',.75],['1/4 Triole',2/3]].map(function(x){var v=q*x[1];return '<tr><td>'+x[0]+'</td><td>'+v.toFixed(1)+'</td><td>'+(1000/v).toFixed(2)+'</td></tr>'}).join('')+'</table>'}
+var _r2=render;render=function(){_r2();try{calcUpd()}catch(_){}};
+document.addEventListener('input',function(e){var i=e.target&&e.target.id;if(i=='cdm'||i=='cdt'||i=='cbp')calcUpd();else if(i=='qnote'){var v=shEv();if(v)lsSet('tkqn_'+v.id,e.target.value)}});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=tap],[data-x=shexp]');if(!b)return;
+ if(b.dataset.x=='tap'){var n=Date.now();if(TAPS.length&&n-TAPS[TAPS.length-1]>2000)TAPS=[];TAPS.push(n);TAPS=TAPS.slice(-6);if(TAPS.length>1){var bp=60000/((TAPS[TAPS.length-1]-TAPS[0])/(TAPS.length-1));$('#cbp').value=bp.toFixed(1);calcUpd()}try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}}
+ else{var t=shText();if(!t)return;if(navigator.share)navigator.share({title:(shEv()||{}).title||'Show-Mappe',text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){flash('In die Zwischenablage kopiert')},function(){flash('Kopieren nicht möglich')})}});
 </script></body></html>
