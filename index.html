@@ -544,6 +544,28 @@ html.sb .pdr{bottom:var(--sbh);padding-bottom:8px}
 #sbar.col .sbh button{text-shadow:none}
 /* Warn-Puls ist ein Signal (nur Deckkraft, keine Bewegung) und bleibt auch bei „Bewegung reduzieren“ aktiv */
 @media(prefers-reduced-motion:reduce){.sbl i.y{animation:sbo 1s ease-in-out infinite!important}.sbl i.g{animation:sbo var(--sbp,1s) ease-in-out infinite!important}.sbl i.r.p{animation:sbo 1s ease-in-out infinite!important}}
+/* ===== Look v2 ===== */
+:root{--a3:#8b6bff}
+html.glassoff .card,html.glassoff .tile,html.glassoff .hero,html.glassoff .tabs,html.glassoff #sbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body::before{animation:bgdrift 30s ease-in-out infinite alternate;will-change:transform}
+@keyframes bgdrift{to{transform:scale(1.18) translate3d(-2.5%,2%,0)}}
+button.p{background:linear-gradient(135deg,var(--a),var(--a3));color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(91,75,255,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.ph h1{background:linear-gradient(120deg,var(--t) 35%,var(--a));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ev{position:relative;overflow:hidden;padding-left:19px}
+.ev::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--a),var(--a2))}
+.tabs button.on svg{filter:drop-shadow(0 2px 6px rgba(91,75,255,.55))}
+.card,.tile{border-radius:22px}
+.swr{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.sw{width:46px;height:46px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.sw.on{border-color:var(--t);box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(0,0,0,.25)}
+.cgn{font:700 clamp(24px,5vw,40px)/1.15 var(--h);margin:4px 0}
+.cgbig{width:100%;font-size:34px;padding:22px 0;border-radius:24px;letter-spacing:.06em}
+button.big{padding:14px 18px;font-size:16px}
+.shtb{border-collapse:collapse;width:100%;font-size:14px}.shtb th,.shtb td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bi)}.shtb th{color:var(--m);font-size:12px}
+.fkq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fkq button{padding:7px 12px;font-size:13px}
+.stcs{display:flex;flex-wrap:wrap;gap:8px}.stc{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--f);border:1px solid var(--c2)}.stc.ok{background:rgba(52,199,89,.16);color:#1f9d4d}.stc.bad{background:rgba(229,56,59,.16);color:#e5383b}
+.sbg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sbp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 6px;border-radius:18px;font-weight:600;background:linear-gradient(160deg,rgba(124,108,255,.28),rgba(255,122,107,.22));border:1px solid var(--c3)}.sbp span{font-size:26px}.sbp:active{transform:scale(.94)}.sbv{display:flex;gap:10px;align-items:center;margin-top:12px}.sbv input{flex:1}
+.invr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--c2)}.invr b{flex:1;min-width:110px}.invr.bad b{color:#e5383b}.invadd{display:flex;gap:8px;margin-top:12px}.invadd input:first-child{flex:1}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -737,7 +759,7 @@ function histView(){
    +(top.length?'<div class=card><b>Anwesenheiten pro Person</b><br>'+top.map(([n,c])=>`<span class=tag>${esc(n)} · ${c}</span>`).join(' ')+'</div>':'')
    +(past.length?'<div class=cols>'+past.map(e=>{const a=ATT[e.id];return `<div>${rw(e)}<div class=m style="margin:-4px 14px 8px">${a&&a.length?'Anwesend ('+a.length+'): '+esc(a.join(', ')):'Anwesenheit nicht eingetragen'}</div></div>`}).join('')+'</div>':'<div class="card m">Noch keine vergangenen Termine.</div>');
 }
-const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
+const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['look','Darstellung','Akzentfarbe und Glas-Effekt','🎨'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
 const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
 function splitView(title,groups,def,bodyFn){
@@ -750,7 +772,7 @@ function setv(){
   return splitView('Einstellungen',g,'acct',k=>{
     const nm=myN(),role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';let b='';
     if(k=='acct')b=`<div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button><button data-n=gqr>Gast-QR-Code</button>'}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
-    else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();else if(k=='tut')b=tutView();
+    else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();else if(k=='tut')b=tutView();else if(k=='look')b=lookView();
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
     else if(k=='cal')b='<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
@@ -761,7 +783,7 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['people','Personen','Angemeldete Personen entfernen','👥'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['show','Show-Mappe','Cue-GO, Panik, Phasen, Eingangsliste, KI-Import','🎬'],['people','Personen','Angemeldete Personen entfernen','👥'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='show'?shView():k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
@@ -831,7 +853,7 @@ function det(){
     e.notes?T('','Notizen',`<div style="white-space:pre-wrap">${esc(e.notes)}</div>`):'',
     e.cues?T('','Ablauf',`<ol style="margin:0;padding-left:20px">${lines(e.cues).map(c=>'<li>'+esc(c)+'</li>').join('')}</ol>`):'',
     imgOk(e.plan)?T('','Aufbauplan',`<img class=plan src="${esc(e.plan)}" alt="Aufbauplan">`):'',
-    patchTile(e),whoFree(e)
+    patchTile(e),shTiles(e),whoFree(e)
   ].join('');
   const half=[T('','Benötigt',row(e.items,'tick','d',()=>'')),tasks,T('','Profis',row(e.pros,'pres','p',x=>x.p?' ✅ da':' ⏳')),so].join('');
   return `<div class=dhead><button data-a=back>${ic('back')}Zurück</button><button data-a=shev>${ic('share')}Teilen</button></div><h1 class="pg dtitle">${esc(e.title)}</h1><div class=dstack>${full}<div class=tgrid>${half}</div>${qa}${attSec(e)}${A?`<div class=acts><button data-a=edit>Bearbeiten</button><button class=x data-a=del>Löschen</button></div>`:''}</div>`;
@@ -853,7 +875,7 @@ function form(){
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq')&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||/^(sh(cu|ph|in|ve|co|ai)|invn)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
@@ -865,7 +887,7 @@ function _render(){
   const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
-  a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();
+  a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();fkChips();
    if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
 }
 function closeSubs(){unsub.forEach(f=>f());unsub=[];SU=[];QU=[];selq=''}
@@ -1915,6 +1937,25 @@ document.addEventListener('click',async ev=>{
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
+  else if(a=='fkq')funkSend('help',t.dataset.t);
+  else if(a=='phtog'){const ev=e||shEv();if(ev&&A){const ph=((ev.show&&ev.show.ph)||[]).map(x=>({...x}));if(ph[i]){ph[i].d=!ph[i].d;updateDoc(doc(db,'events',ev.id),{show:{...(ev.show||{}),ph}})}}}
+  else if(a=='cgo'||a=='cgb'||a=='cgr'){const ev=shEv();if(ev){const cu=lines(ev.cues||''),k='tkcg_'+ev.id;let n=Math.min(+lsGet(k)||0,cu.length);
+    if(a=='cgo'&&n<cu.length){const c=cu[n],tm=c.match(/^(\d{1,2}):(\d{2})/),nw=new Date(),df=tm?(nw.getHours()*60+nw.getMinutes())-(+tm[1]*60+ +tm[2]):null,lg=shJ('tkcgl_'+ev.id);lg.push(nw.toLocaleTimeString('de-DE')+' · '+c+(df==null?'':' ('+(df>0?'+':'')+df+' min)'));lsSet('tkcgl_'+ev.id,JSON.stringify(lg.slice(-50)));n++;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
+    else if(a=='cgb')n=Math.max(0,n-1);else if(a=='cgr'){n=0;lsSet('tkcgl_'+ev.id,'')}
+    lsSet(k,n?String(n):'');render()}}
+  else if(a=='panic'){stopAudio(1);flash('Ton ausgeblendet')}
+  else if(a=='duck')duck();
+  else if(a=='sest')seSet(o=>{o.s=Math.floor(AU.currentTime*10)/10});
+  else if(a=='seen')seSet(o=>{o.e=Math.floor(AU.currentTime*10)/10});
+  else if(a=='sers')seSet(o=>{delete o.s;delete o.e});
+  else if(a=='shcopy'){try{await navigator.clipboard.writeText(SHP);flash('Prompt kopiert')}catch(_){prompt('Prompt kopieren:',SHP)}}
+  else if(a=='shapply'){const ev=shEv();if(!ev||!A)return;try{const n=await shApply(ev,(g$('shai')||{}).value||'');flash(n+' Einträge übernommen');if(g$('shai'))g$('shai').value='';render()}catch(x){alert(x.message||x)}}
+  else if(a=='shsave'){const ev=shEv();if(!ev||!A)return;const v=id=>(g$(id)&&g$(id).value)||'',old=(ev.show&&ev.show.ph)||[],sp=l=>l.split('|').map(shS);
+    const ph=lines(v('shph')).map(l=>{const k=l.indexOf(':'),p=k>0?shS(l.slice(0,k)):'Sonstiges',n=shS(k>0?l.slice(k+1):l),o=old.find(x=>x.p==p&&x.n==n);return {p,n,d:!!(o&&o.d)}});
+    const inp=lines(v('shin')).map(l=>{const q=sp(l);return {c:q[0]||'',s:q[1]||'',w:q[2]||'',n:q[3]||''}}),con=lines(v('shco')).map(l=>{const q=sp(l);return {n:q[0]||'',t:q[1]||'',r:q[2]||''}});
+    try{await updateDoc(doc(db,'events',ev.id),{cues:v('shcu').trim(),show:{...(ev.show||{}),ph,inp,con,ven:v('shve').trim()}});flash('Gespeichert')}catch(x){alert(x.message||x)}}
+  else if(a=='look'){lsSet('tklook',t.dataset.k=='0'?'':t.dataset.k);applyLook();render()}
+  else if(a=='glass'){lsSet('tkglass',lsGet('tkglass')=='0'?'':'0');applyLook();render()}
   else if(a=='cvgo')cvRun();
   else if(a=='cvdl')cvSave(i);
   else if(a=='cvsh')cvShare(i);
@@ -2312,8 +2353,93 @@ function clfsTick(){
 setInterval(clfsTick,250);
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&CFS)clfsClose()});
 
+// ---- Darstellung: Akzentfarbe + Glas-Effekt (lokal pro Gerät) ----
+const LOOKS=[['Violett','#5b4bff','#8b6bff','#ff8a3d'],['Blau','#1e7bff','#46b3ff','#ff8a3d'],['Grün','#12a150','#3ccf7a','#ff8a3d'],['Pink','#e0307f','#ff6fae','#ffb020'],['Orange','#f26a1b','#ffa14a','#5b4bff'],['Türkis','#0aa5a5','#36d1d1','#ff6a5c']];
+function applyLook(){
+  const k=+lsGet('tklook')||0,L=LOOKS[k]||LOOKS[0],r=document.documentElement,st=r.style,rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
+  if(!k)['--a','--a3','--a2','--ton','--g1','--g2'].forEach(v=>st.removeProperty(v));
+  else{st.setProperty('--a',L[1]);st.setProperty('--a3',L[2]);st.setProperty('--a2',L[3]);st.setProperty('--ton',L[1]);st.setProperty('--g1','rgba('+rgb(L[1])+',.32)');st.setProperty('--g2','rgba('+rgb(L[3])+',.24)')}
+  r.classList.toggle('glassoff',lsGet('tkglass')=='0');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=L[1];
+}
+function lookView(){
+  const k=+lsGet('tklook')||0,off=lsGet('tkglass')=='0';
+  return '<h3>Darstellung</h3><div class=card><b>Akzentfarbe</b><div class=swr>'+LOOKS.map((l,i)=>'<button class="sw'+(i==k?' on':'')+'" data-a=look data-k='+i+' style="background:linear-gradient(135deg,'+l[1]+','+l[2]+')" aria-label="'+l[0]+'"></button>').join('')+'</div><p class=m style="margin:10px 0 0">Gilt nur auf diesem Gerät.</p></div>'
+   +'<div class=card><b>Glas-Effekt</b><p class=m style="margin:6px 0 10px">Der Unschärfe-Effekt sieht edel aus, kostet aber Leistung. Auf älteren iPads läuft die App ohne ihn flüssiger.</p><button data-a=glass>'+(off?'Glas-Effekt einschalten':'Glas-Effekt ausschalten')+'</button></div>';
+}
+applyLook();
+
+// ---- Show-Mappe: Cue-GO, Panik, Ducking, Start/Ende, Phasen, Eingangsliste, Steckbrief, Kontakte, KI-Import ----
+var SHW={id:''},DUK=false,DKi=0;
+const shEv=()=>{const l=SE().filter(e=>e.date>=today());return EV.find(x=>x.id==SHW.id)||l[0]||null};
+const shS=v=>String(v==null?'':v).trim();
+const shJ=k=>{try{return JSON.parse(lsGet(k)||'[]')}catch(_){return[]}};
+function shTiles(e){
+  const s=e&&e.show;if(!s)return'';const T=(h,b)=>'<section class=tile><h4>'+h+'</h4>'+b+'</section>';let o='';
+  if((s.ph||[]).length){const g={};s.ph.forEach((x,i)=>{(g[x.p]=g[x.p]||[]).push([x,i])});o+=T('Phasen',Object.entries(g).map(([p,a])=>'<b>'+esc(p)+'</b>'+a.map(([x,i])=>'<label><input type=checkbox data-a=phtog data-i='+i+(x.d?' checked':'')+(A?'':' disabled')+'> '+esc(x.n)+'</label>').join('')).join(''))}
+  if((s.inp||[]).length)o+=T('Eingangsliste','<div style="overflow-x:auto"><table class=shtb><tr><th>Kanal</th><th>Quelle</th><th>Wer</th><th>Notiz</th></tr>'+s.inp.map(x=>'<tr><td>'+esc(x.c)+'</td><td>'+esc(x.s)+'</td><td>'+esc(x.w)+'</td><td>'+esc(x.n)+'</td></tr>').join('')+'</table></div>');
+  if(s.ven)o+=T('Raum-Steckbrief','<div style="white-space:pre-wrap">'+esc(s.ven)+'</div>');
+  if((s.con||[]).length)o+=T('Notfallkontakte',s.con.map(x=>'<div style="margin:6px 0"><b>'+esc(x.n)+'</b>'+(x.r?' <span class=m>'+esc(x.r)+'</span>':'')+(x.t?'<br><a href="tel:'+esc(String(x.t).replace(/[^\d+]/g,''))+'">📞 '+esc(x.t)+'</a>':'')+'</div>').join(''));
+  return o;
+}
+const SHP='Lies den Ablaufplan, den ich dir gebe, und gib NUR ein JSON-Objekt aus (ohne Erklärung) in genau diesem Format: {"notes":"wichtige Hinweise","arr":"HH:MM","arrn":"Grund fürs Da-sein","place":"","room":"","cues":["18:00 Einlass","18:30 Begrüßung"],"items":["Equipment"],"pros":["Namen der Technik-Profis"],"tasks":[{"t":"Aufgabe","n":"Name, Name"}],"phases":[{"p":"Aufbau","n":"Aufgabe"}],"inputs":[{"c":"1","s":"Quelle","w":"Person","n":"Notiz"}],"venue":"Raum-Infos wie Steckdosen, WLAN, Schlüssel","contacts":[{"n":"Name","t":"Telefon","r":"Rolle"}]}. Trage alles ein, was für die Technik wichtig sein könnte (Uhrzeiten, Cues, Equipment, Personen, Kanäle, Ansprechpersonen, Besonderheiten). Fehlendes leer lassen.';
+async function shApply(e,t){
+  const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('Kein JSON gefunden. Füge die Antwort der KI komplett ein.');
+  let o;try{o=JSON.parse(m[0])}catch(_){throw new Error('Der Code ist nicht lesbar. Bitte die KI die Antwort nochmal im genauen Format ausgeben lassen.')}
+  const ar=v=>Array.isArray(v)?v:[],d={},sh={...(e.show||{})};let n=0;
+  const cu=[...lines(e.cues||''),...ar(o.cues).map(shS).filter(Boolean)];d.cues=[...new Set(cu)].join('\n');n+=ar(o.cues).length;
+  const mg=(old,add,mk,key)=>{const have=new Set((old||[]).map(x=>x[key]));return [...(old||[]),...add.filter(x=>x&&!have.has(x[key])).map(mk)]};
+  d.items=mg(e.items,ar(o.items).map(shS).filter(Boolean).map(x=>({n:x})),x=>({n:x.n,d:false}),'n');
+  d.pros=mg(e.pros,ar(o.pros).map(shS).filter(Boolean).map(x=>({n:x})),x=>({n:x.n,p:false}),'n');
+  d.tasks=mg(e.tasks,ar(o.tasks).map(x=>({t:shS(x&&x.t),n:shS(x&&x.n)})).filter(x=>x.t),x=>({t:x.t,n:x.n,d:false}),'t');
+  n+=ar(o.items).length+ar(o.pros).length+ar(o.tasks).length;
+  if(shS(o.notes)&&!(e.notes||'').includes(shS(o.notes))){d.notes=(e.notes?e.notes+'\n\n':'')+shS(o.notes);n++}
+  const tm=shS(o.arr).match(/^(\d{1,2}):(\d{2})$/);if(tm&&!e.arr){d.arr=tm[1].padStart(2,'0')+':'+tm[2];if(shS(o.arrn)&&!e.arrn)d.arrn=shS(o.arrn);n++}
+  if(shS(o.place)&&!e.place)d.place=shS(o.place);if(shS(o.room)&&!e.room)d.room=shS(o.room);
+  sh.ph=mg(sh.ph,ar(o.phases).map(x=>({p:shS(x&&x.p)||'Sonstiges',n:shS(x&&x.n),k:shS(x&&x.p)+'|'+shS(x&&x.n)})).filter(x=>x.n),x=>({p:x.p,n:x.n,d:false}),'k');
+  sh.ph=sh.ph.map(x=>({p:x.p,n:x.n,d:!!x.d}));
+  sh.inp=[...(sh.inp||[]),...ar(o.inputs).map(x=>({c:shS(x&&x.c),s:shS(x&&x.s),w:shS(x&&x.w),n:shS(x&&x.n)})).filter(x=>x.s||x.w)];
+  sh.con=mg(sh.con,ar(o.contacts).map(x=>({n:shS(x&&x.n),t:shS(x&&x.t),r:shS(x&&x.r)})).filter(x=>x.n),x=>x,'n');
+  if(shS(o.venue)&&!(sh.ven||'').includes(shS(o.venue)))sh.ven=(sh.ven?sh.ven+'\n':'')+shS(o.venue);
+  n+=ar(o.phases).length+ar(o.inputs).length+ar(o.contacts).length+(shS(o.venue)?1:0);
+  d.show=sh;await updateDoc(doc(db,'events',e.id),d);return n;
+}
+function shView(){
+  const l=SE().filter(e=>e.date>=today()),e=shEv();let h='<h3>Show-Mappe</h3>';
+  if(!e)return h+'<p class=m>Lege zuerst einen Termin an.</p>';
+  h+='<div class=card><label>Termin<select id=shsel>'+l.map(x=>'<option value="'+x.id+'"'+(x.id==e.id?' selected':'')+'>'+esc(x.date.slice(5))+' · '+esc(x.title)+'</option>').join('')+'</select></label></div>';
+  const cu=lines(e.cues||''),i=Math.min(+lsGet('tkcg_'+e.id)||0,cu.length),lg=shJ('tkcgl_'+e.id);
+  h+='<div class=card><b>Cue-GO</b>'+(cu.length?'<p class=m style="margin:8px 0 2px">Zuletzt: '+(i?esc(cu[i-1]):'–')+'</p><div class=cgn>'+(i<cu.length?esc(cu[i]):'Ende des Ablaufs ✓')+'</div><p class=m style="margin:2px 0 12px">'+(cu[i+1]?'Danach: '+esc(cu[i+1]):'')+'</p><button class="p cgbig" data-a=cgo'+(i>=cu.length?' disabled':'')+'>GO</button><div class=stack><button data-a=cgb>◀ Zurück</button><button class=x data-a=cgr>Zurücksetzen</button></div>'+(lg.length?'<p class=m style="margin:10px 0 0;font-size:13px">'+lg.slice(-4).reverse().map(esc).join('<br>')+'</p>':''):'<p class=m>Noch keine Cues. Trag sie unten ein oder importiere einen Ablaufplan per KI. Beginnt eine Zeile mit einer Uhrzeit (z. B. „18:30 Begrüßung“), zeigt das Log, wie viele Minuten du im Verzug bist.</p>')+'</div>';
+  const t=curKey&&trk(curKey),se=t?(shJ2()[curKey]||{}):{},fm=v=>v?Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0'):'–';
+  h+='<div class=card><b>Live-Werkzeuge</b><div class=stack><button class="x big" data-a=panic>⛔ Panik: alles ausblenden</button><button data-a=duck class="'+(DUK?'p':'')+'">'+(DUK?'🎙️ Ansage aktiv: Musik leiser':'🎙️ Ansage: Musik leiser')+'</button></div>'
+   +'<p class=m style="margin:12px 0 6px">'+(t?'Aktueller Titel: <b style="color:var(--t)">'+esc(bn(t.name))+'</b><br>Start '+fm(se.s)+' · Ende '+fm(se.e):'Spiel einen Titel ab, um Start- und Endpunkt zu setzen.')+'</p>'
+   +(t?'<div class=stack><button data-a=sest>Start = jetzt</button><button data-a=seen>Ende = jetzt</button><button class=x data-a=sers>Zurücksetzen</button></div>':'')+'</div>';
+  h+='<div class=cols>'+shTiles(e)+'</div>';
+  const sh=e.show||{},ph=(sh.ph||[]).map(x=>x.p+': '+x.n).join('\n'),inp=(sh.inp||[]).map(x=>[x.c,x.s,x.w,x.n].join(' | ')).join('\n'),co=(sh.con||[]).map(x=>[x.n,x.t,x.r].join(' | ')).join('\n');
+  h+='<h3>Bearbeiten</h3><div class=card><label>Ablauf / Cues (eine Zeile pro Cue)<textarea id=shcu rows=5>'+esc(e.cues||'')+'</textarea></label><label>Phasen (Aufbau: Kabel legen)<textarea id=shph rows=4>'+esc(ph)+'</textarea></label><label>Eingangsliste (Kanal | Quelle | Wer | Notiz)<textarea id=shin rows=4>'+esc(inp)+'</textarea></label><label>Raum-Steckbrief<textarea id=shve rows=3>'+esc(sh.ven||'')+'</textarea></label><label>Notfallkontakte (Name | Telefon | Rolle)<textarea id=shco rows=3>'+esc(co)+'</textarea></label><button class=p data-a=shsave>Speichern</button></div>';
+  h+='<h3>Ablaufplan per KI importieren</h3><div class=card><p class=m style="margin-top:0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude) einfügen und den Ablaufplan als Text, Foto oder PDF dazugeben. 3. Die Antwort unten einfügen. Alles wird passend eingetragen: Cues, Equipment, Profis, Aufgaben, Phasen, Eingangsliste, Steckbrief, Kontakte und Notizen. Vorhandenes bleibt erhalten.</p><button data-a=shcopy>Prompt kopieren</button><textarea id=shai rows=5 placeholder="Antwort der KI hier einfügen" style="margin-top:10px"></textarea><button class=p data-a=shapply>In „'+esc(e.title)+'“ übernehmen</button></div>';
+  return h+shExtra();
+}
+const shJ2=()=>{try{return JSON.parse(lsGet('tkse')||'{}')}catch(_){return{}}};
+function seSet(f){if(!curKey)return;const m=shJ2(),o=m[curKey]||{};f(o);if(!o.s&&!o.e)delete m[curKey];else m[curKey]=o;lsSet('tkse',JSON.stringify(m));render()}
+function stopAudio(sec){if(AU.paused)return;if(volOK&&sec)fadeTo(AU.volume,0,sec,()=>{AU.pause();AU.volume=VOL});else AU.pause()}
+function duck(){
+  if(!volOK)return flash('Auf diesem Gerät lässt sich die Lautstärke nicht per App regeln.');
+  DUK=!DUK;const to=DUK?VOL*.25:VOL;clearInterval(DKi);
+  DKi=setInterval(()=>{const d=to-AU.volume;if(Math.abs(d)<.02){AU.volume=to;clearInterval(DKi)}else AU.volume=Math.max(0,Math.min(1,AU.volume+d*.25))},40);render();
+}
+AU.addEventListener('playing',()=>{const o=shJ2()[curKey];if(o&&o.s&&AU.currentTime<o.s-.3)AU.currentTime=o.s});
+setInterval(()=>{const o=shJ2()[curKey];if(o&&o.e&&!AU.paused&&AU.currentTime>=o.e&&!fadeI)stopAudio(FD)},200);
+function fkChips(){
+  const o=g$('fkr');if(!o||o.previousElementSibling&&o.previousElementSibling.className=='fkq')return;
+  const d=document.createElement('div');d.className='fkq';
+  d.innerHTML=['Mikro tot','Kein Ton','Licht','Strom/Kabel','Technik bitte kommen'].map(t=>'<button data-a=fkq data-t="'+t+'">'+t+'</button>').join('');
+  o.parentNode.insertBefore(d,o);
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='shsel'){SHW.id=e.target.value;render()}});
+
 // ---- Audio-Konverter (Mehr): mp4 → mp3, mp3 → wav, wav → mp3. Läuft komplett auf dem Gerät. ----
-var CV={files:[],res:[],busy:false,fmt:'mp3',kbps:192,err:'',p:0,t:''},CVL=null;
+var CV={files:[],res:[],busy:false,fmt:'mp3',kbps:256,err:'',p:0,t:''},CVL=null;
 const cvSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function cvLame(){
   if(window.lamejs)return Promise.resolve();
@@ -2326,11 +2452,24 @@ async function cvDecode(f){
   catch(x){throw new Error('„'+f.name+'“ konnte nicht gelesen werden (kein unterstütztes Audio oder Video ohne Tonspur).')}
   finally{try{c.close()}catch(_){}}
 }
+function cvMix(b){
+  const n=b.numberOfChannels,len=b.length;let L,R=null;
+  if(n==1)L=b.getChannelData(0);
+  else if(n==2){L=b.getChannelData(0);R=b.getChannelData(1)}
+  else{ // Mehrkanal (z. B. 5.1): Mitte und Surround sauber auf Stereo mischen, sonst fehlen Stimmen
+    L=new Float32Array(len);R=new Float32Array(len);
+    const l=b.getChannelData(0),r=b.getChannelData(1),c=b.getChannelData(2),ls=n>=6?b.getChannelData(4):null,rs=n>=6?b.getChannelData(5):null,k=.707;
+    for(let i=0;i<len;i++){L[i]=(l[i]+k*c[i]+(ls?k*ls[i]:0))*.6;R[i]=(r[i]+k*c[i]+(rs?k*rs[i]:0))*.6}
+  }
+  let pk=0;for(let i=0;i<len;i++){const a=Math.abs(L[i]);if(a>pk)pk=a;if(R){const q=Math.abs(R[i]);if(q>pk)pk=q}}
+  if(pk>.98){const g=.98/pk;for(let i=0;i<len;i++){L[i]*=g;if(R)R[i]*=g}} // kein hartes Abschneiden (Knacken)
+  return [L,R];
+}
 function cvWav(b){
-  const ch=Math.min(2,b.numberOfChannels),len=b.length,sr=b.sampleRate,dl=len*ch*2,ab=new ArrayBuffer(44+dl),v=new DataView(ab);
+  const [CL,CR]=cvMix(b),ch=CR?2:1,len=b.length,sr=b.sampleRate,dl=len*ch*2,ab=new ArrayBuffer(44+dl),v=new DataView(ab);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+dl,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,dl,true);
-  const c=[];for(let k=0;k<ch;k++)c.push(b.getChannelData(k));let o=44;
+  const c=CR?[CL,CR]:[CL];let o=44;
   for(let i=0;i<len;i++)for(let k=0;k<ch;k++){const x=Math.max(-1,Math.min(1,c[k][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
   return new Blob([ab],{type:'audio/wav'});
 }
@@ -2340,7 +2479,7 @@ async function cvMp3(b,kbps,pr){
     const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,sr=44100,oc=new OC(Math.min(2,b.numberOfChannels),Math.ceil(b.duration*sr),sr),src=oc.createBufferSource();
     src.buffer=b;src.connect(oc.destination);src.start();b=await oc.startRendering();
   }
-  const ch=Math.min(2,b.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,b.sampleRate,kbps),L=b.getChannelData(0),R=ch>1?b.getChannelData(1):null,out=[],S=1152*8;
+  const [L,R]=cvMix(b),ch=R?2:1,enc=new lamejs.Mp3Encoder(ch,b.sampleRate,kbps),out=[],S=1152*8;
   const i16=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++){const x=Math.max(-1,Math.min(1,a[i]));o[i]=x<0?x*32768:x*32767}return o};
   for(let i=0,n=0;i<L.length;i+=S,n++){
     const l=i16(L.subarray(i,i+S)),d=ch>1?enc.encodeBuffer(l,i16(R.subarray(i,i+S))):enc.encodeBuffer(l);
@@ -2381,10 +2520,10 @@ async function cvShare(i){
 function cvView(){
   const fl=CV.files.length?'<div class=tl2>'+CV.files.map(f=>'<div class=m>• '+esc(f.name)+' ('+cvSize(f.size)+')</div>').join('')+'</div>':'';
   const res=CV.res.length?'<h3>Fertig</h3><div class=cols>'+CV.res.map((r,i)=>'<div class=card><b style="word-break:break-all">'+esc(r.n)+'</b><br><span class=m>'+cvSize(r.b.size)+'</span><div class=stack><button class=p data-a=cvdl data-i='+i+'>Speichern</button><button data-a=cvsh data-i='+i+'>Teilen</button><button class=x data-a=cvrm data-i='+i+'>Entfernen</button></div></div>').join('')+'</div>':'';
-  return '<h3>Audio-Konverter</h3><div class=card><p class=m style="margin-top:0">Wandelt Dateien direkt auf diesem Gerät um, es wird nichts hochgeladen. Zum Beispiel mp4 → mp3, mp3 → wav oder wav → mp3.</p>'
+  return '<h3>Audio-Konverter</h3><div class=card><p class=m style="margin-top:0">Wandelt Dateien direkt auf diesem Gerät um, es wird nichts hochgeladen. Zum Beispiel mp4 → mp3, mp3 → wav oder wav → mp3. Hinweis: Der Ton in einer mp4 ist schon verlustbehaftet (AAC). Für die beste Qualität MP3 mit 320 kbit/s oder WAV wählen.</p>'
    +'<input type=file id=cvf accept="audio/*,video/mp4,.mp4,.m4a,.mp3,.wav" multiple '+(CV.busy?'disabled':'')+'>'+fl
    +'<label style="display:block;margin-top:12px">Ziel<select id=cvt '+(CV.busy?'disabled':'')+'><option value=mp3'+(CV.fmt=='mp3'?' selected':'')+'>MP3</option><option value=wav'+(CV.fmt=='wav'?' selected':'')+'>WAV</option></select></label>'
-   +(CV.fmt=='mp3'?'<label style="display:block;margin-top:8px">MP3-Qualität<select id=cvk '+(CV.busy?'disabled':'')+'>'+[128,192,256,320].map(k=>'<option value='+k+(CV.kbps==k?' selected':'')+'>'+k+' kbit/s'+(k==192?' (empfohlen)':'')+'</option>').join('')+'</select></label>':'')
+   +(CV.fmt=='mp3'?'<label style="display:block;margin-top:8px">MP3-Qualität<select id=cvk '+(CV.busy?'disabled':'')+'>'+[128,192,256,320].map(k=>'<option value='+k+(CV.kbps==k?' selected':'')+'>'+k+' kbit/s'+(k==256?' (empfohlen)':k==320?' (beste)':'')+'</option>').join('')+'</select></label>':'')
    +'<p style="margin:14px 0 0"><button class=p data-a=cvgo '+(CV.busy||!CV.files.length?'disabled':'')+'>'+(CV.busy?'Wird umgewandelt …':'Konvertieren')+'</button></p>'
    +(CV.busy?'<div class=tmb style="margin-top:12px"><u id=cvbar style="width:'+CV.p+'%"></u></div><p class=m id=cvtxt style="margin:6px 0 0">'+esc(CV.t)+' · '+CV.p+' %</p><p class=m style="font-size:13px">Bitte die App währenddessen geöffnet lassen.</p>':'')
    +(CV.err?'<p class=x>'+esc(CV.err)+'</p>':'')+'</div>'+res;
@@ -2413,12 +2552,12 @@ function tutSteps(){
   S.push({ic:'🔎',t:'Suche',p:'Mit der Lupe oben rechts findest du Termine und mehr.',l:[]});
   const st=[['👤','<b>Konto</b>: '+(g?'Abmelden':'Anzeigename ändern, Gast-Link und QR-Code, Abmelden')],['🎓','<b>Mein Stundenplan</b>: Unterricht eintragen oder per KI importieren, damit du bei jedem Termin siehst, ob du frei bist'],['🔔','<b>Benachrichtigungen</b>: Push aktivieren und testen']];
   if(!g)st.push(['📅','<b>Google Kalender</b>: Termine in deinen Kalender übertragen']);
-  st.push(['🛠️','<b>Defekt melden</b>: Kaputtes Equipment melden, auch mit Foto'],['🗳️','<b>Terminumfrage</b>: '+(A?'Umfragen starten und abstimmen':'Abstimmen, wann es am besten passt')],['📴','<b>Offline-Modus</b>: Die App läuft auch ohne WLAN']);
+  st.push(['🛠️','<b>Defekt melden</b>: Kaputtes Equipment melden, auch mit Foto'],['🗳️','<b>Terminumfrage</b>: '+(A?'Umfragen starten und abstimmen':'Abstimmen, wann es am besten passt')],['🎨','<b>Darstellung</b>: Akzentfarbe wählen, Glas-Effekt an oder aus'],['📴','<b>Offline-Modus</b>: Die App läuft auch ohne WLAN']);
   S.push({ic:'⚙️',t:'Einstellungen',p:'Hier richtest du die App ein:',l:st});
   if(A){
     S.push({ic:'➕',t:'Termine anlegen',p:'Mit <b>＋ Termin</b> auf Heute und im Kalender legst du neue Termine an.',l:[['📝','Titel, Datum, Schulstunden oder Uhrzeit, „Da sein um“, Ort und Raum'],['🗒️','Notizen, Equipment-Liste (auch aus Vorlagen), Profis und Aufgaben'],['🎬','Cues für den Auftritt und ein Aufbauplan als Bild']]});
     S.push({ic:'🛠️',t:'Termine verwalten',p:'In den Details eines Termins kannst du als Admin mehr:',l:[['✅','Equipment, Profis und Aufgaben abhaken'],['🧹','Zusagen anderer entfernen'],['💬','Fragen beantworten, auch private'],['✏️','Termin bearbeiten oder löschen']]});
-    S.push({ic:'🧭',t:'Mehr',p:'Der Tab <b>Mehr</b> bündelt die Admin-Werkzeuge:',l:[['💬','<b>Nachrichten</b> an alle, nur Admins oder bestimmte Personen'],['🔑','<b>Zugänge &amp; WLAN</b>: Passwörter speichern und gezielt verschicken'],['📚','<b>Dokumente</b>: Anleitungen, Riders und Pläne'],['📡','<b>Funk</b>: Hilfe-Rufe mit rotem Puls'],['🎚️','<b>Audio-Konverter</b>: mp4 → mp3, mp3 → wav, wav → mp3'],['👥','<b>Personen</b>: Angemeldete Personen verwalten']]});
+    S.push({ic:'🧭',t:'Mehr',p:'Der Tab <b>Mehr</b> bündelt die Admin-Werkzeuge:',l:[['💬','<b>Nachrichten</b> an alle, nur Admins oder bestimmte Personen'],['🔑','<b>Zugänge &amp; WLAN</b>: Passwörter speichern und gezielt verschicken'],['📚','<b>Dokumente</b>: Anleitungen, Riders und Pläne'],['📡','<b>Funk</b>: Hilfe-Rufe mit rotem Puls'],['🎬','<b>Show-Mappe</b>: Cue-GO, Panik-Knopf, Ansage-Ducking, Start/Ende pro Titel, Phasen, Eingangsliste, Steckbrief, Kontakte und Ablaufplan per KI importieren'],['🎚️','<b>Audio-Konverter</b>: mp4 → mp3, mp3 → wav, wav → mp3'],['👥','<b>Personen</b>: Angemeldete Personen verwalten']]});
     S.push({ic:'🎭',t:'Auftrittsmodus',p:'Oben auf Heute schaltest du zwischen <b>Planung</b> und <b>Auftritt</b> um. Der Auftritt ist für Live-Einsätze gedacht.',l:[['⏱️','<b>Uhr &amp; Timer</b>: genaue Uhr, Vollbild-Uhr, Timer mit Alarm'],['🎵','<b>Musik</b>: Bibliothek, Warteschlange, Ein- und Ausblenden'],['📄','<b>Skript</b> und Cues im Blick']].concat(IPAD?[['📊','Auf dem iPad zeigt die <b>Statusleiste</b> unten Uhrzeit, nächsten Timer, Event-Laufzeit und Song mit Steuerung. Sie pulsiert rot bei Hilfe, gelb bei abgelaufenem Timer und grün kurz vor Songende.']]:[]).concat([['📡','Der <b>Funk</b>-Knopf ruft Hilfe, ein roter Puls zeigt Rufe an']])});
     S.push({ic:'🔐',t:'Admin-Einstellungen',p:'Zusätzlich zu den normalen Einstellungen findest du dort:',l:[['🔑','<b>Zugangspasswort</b> der Gruppe ändern'],['🗓️','<b>Stundenpläne aller</b> ansehen'],['📜','<b>Verlauf</b> mit vergangenen Terminen und Anwesenheit']]});
   }
@@ -2656,4 +2795,35 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('change',e=>{
   if(e.target.id=='docfile'){const f=[...e.target.files];e.target.value='';docAdd(f).catch(fail)}
 });
+
+// ---- Zusatz: Soundboard, Inventar, Schellruf, Live-Status ----
+var BAT=null,SBP=[['👏','Applaus','ap'],['🔔','Gong','go'],['✨','Jingle','ji'],['🚫','Buzzer','bu'],['🎺','Fanfare','fa'],['💬','Pling','pl']];
+function shBell(){var c=ac();if(!c||lsGet('tkbell')=='0')return;[0,.45].forEach(function(d,i){[880,660].forEach(function(f,j){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+d+j*.2;o.type='sine';o.frequency.value=f*(i?1:1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.75)})});try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(_){}}
+var _fa0=funkAlert;funkAlert=function(d){try{shBell()}catch(_){}return _fa0(d)};
+function sbPlay(k){var c=ac();if(!c)return;var v=+lsGet('tksbv')||.6,t=c.currentTime,m=c.createGain();m.gain.value=v;m.connect(c.destination);
+ function tn(f,d,ty,at,vo){var o=c.createOscillator(),e=c.createGain();o.type=ty||'sine';o.frequency.value=f;e.gain.setValueAtTime(0,t+at);e.gain.linearRampToValueAtTime(vo||.5,t+at+.01);e.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(e);e.connect(m);o.start(t+at);o.stop(t+at+d+.05)}
+ if(k=='ap'){var n=Math.floor(c.sampleRate*2.6),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*(Math.random()<.03?1:.2)*Math.sin(Math.PI*i/n);var s=c.createBufferSource(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;s.buffer=b;s.connect(f);f.connect(m);s.start(t)}
+ else if(k=='go'){[110,165,220,277].forEach(function(f,i){tn(f,4,'sine',0,.5/(i+1))})}
+ else if(k=='ji'){[784,988,1175,1568].forEach(function(f,i){tn(f,.5,'triangle',i*.12,.35)})}
+ else if(k=='bu'){tn(150,.8,'square',0,.35)}
+ else if(k=='fa'){[[392,0],[392,.18],[392,.36],[523,.54]].forEach(function(x){tn(x[0],x[1]>.4?.8:.16,'sawtooth',x[1],.25)})}
+ else tn(1318,.35,'sine',0,.5)}
+function invGet(){try{var a=JSON.parse(lsGet('tkinv')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}}
+function invSet(a){lsSet('tkinv',JSON.stringify(a));render()}
+try{if(navigator.getBattery)navigator.getBattery().then(function(b){BAT=b;b.addEventListener('levelchange',function(){render()})}).catch(function(){})}catch(_){}
+window.addEventListener('online',function(){try{render()}catch(_){}});window.addEventListener('offline',function(){try{render()}catch(_){}});
+function shExtra(){
+ var e=shEv(),h='',cu=e?lines(e.cues||''):[],i=e?Math.min(+lsGet('tkcg_'+e.id)||0,cu.length):0,on=navigator.onLine,pl=curKey&&!AU.paused;
+ var ch=function(c,t){return '<span class="stc '+c+'">'+t+'</span>'};
+ h+='<h3>Live-Status</h3><div class=card><div class=stcs>'+ch(on?'ok':'bad',on?'● Online':'● Offline (Daten vom Gerät)')+ch(funkRx?'ok':'',funkRx?'📡 Funk an':'📡 Funk aus')+ch(pl?'ok':'','🎵 '+(pl?'Musik läuft':'Stille'))+(cu.length?ch('','🎬 Cue '+i+'/'+cu.length):'')+(BAT?ch(BAT.level<.2&&!BAT.charging?'bad':'','🔋 '+Math.round(BAT.level*100)+'%'+(BAT.charging?' lädt':'')):'')+'</div></div>';
+ h+='<h3>Soundboard</h3><div class=card><div class=sbg>'+SBP.map(function(p){return '<button class=sbp data-x=sb data-k='+p[2]+'><span>'+p[0]+'</span>'+p[1]+'</button>'}).join('')+'</div><label class=sbv>Lautstärke<input type=range min=.1 max=1 step=.05 value="'+(+lsGet('tksbv')||.6)+'" id=sbvol></label></div>';
+ h+='<h3>Funk-Schellruf</h3><div class=card><p class=m style="margin-top:0">Bei einem neuen Funkruf ertönt ein Doppel-Ding und das Gerät vibriert.</p><div class=stack><button data-x=bell>🔔 Testen</button><button data-x=belltog class="'+(lsGet('tkbell')=='0'?'':'p')+'">'+(lsGet('tkbell')=='0'?'Schellruf aus':'Schellruf an')+'</button></div></div>';
+ var iv=invGet(),out=iv.filter(function(x){return x.o}).length,bad=iv.filter(function(x){return x.b}).length;
+ h+='<h3>Equipment-Inventar</h3><div class=card><p class=m style="margin-top:0">'+iv.length+' Positionen · '+out+' ausgeliehen · '+bad+' defekt (nur auf diesem Gerät gespeichert)</p>'+iv.map(function(x,j){return '<div class="invr'+(x.b?' bad':'')+'"><b>'+esc(x.n)+'</b><span class=m>×'+(x.q||1)+'</span><button data-x=invo data-k='+j+' class="'+(x.o?'p':'')+'">'+(x.o?'Ausgeliehen':'Da')+'</button><button data-x=invb data-k='+j+'>'+(x.b?'Defekt ✓':'Defekt?')+'</button><button class=x data-x=invd data-k='+j+' aria-label=Löschen>✕</button></div>'}).join('')+'<div class=invadd><input id=invn placeholder="Neu, z. B. SM58 Mikro" maxlength=60><input id=invq type=number min=1 value=1 style="width:64px"><button class=p data-x=inva>＋</button></div></div>';
+ return h}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x]');if(!b)return;var a=b.dataset.x,k=b.dataset.k,iv;
+ if(a=='sb')sbPlay(k);else if(a=='bell')shBell();else if(a=='belltog'){lsSet('tkbell',lsGet('tkbell')=='0'?'1':'0');render()}
+ else if(a=='inva'){var n=($('#invn')||{}).value;n=(n||'').trim();if(!n)return;iv=invGet();iv.push({n:n,q:Math.max(1,+($('#invq')||{}).value||1)});invSet(iv)}
+ else if(a=='invo'||a=='invb'||a=='invd'){iv=invGet();var x=iv[+k];if(!x)return;if(a=='invo')x.o=!x.o;else if(a=='invb')x.b=!x.b;else iv.splice(+k,1);invSet(iv)}});
+document.addEventListener('input',function(e){if(e.target&&e.target.id=='sbvol')lsSet('tksbv',e.target.value)});
 </script></body></html>
