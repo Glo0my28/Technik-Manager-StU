@@ -570,7 +570,7 @@ button.big{padding:14px 18px;font-size:16px}
 .sbw{display:flex;flex-direction:column;gap:4px}.sbp small{font-size:10px;opacity:.7;font-weight:500}.sbt{display:flex;gap:4px}.sbt button{flex:1;padding:6px 0;font-size:14px}
 .tabs.min{transform:translateX(-50%) translateY(calc(100% + 30px));opacity:0;pointer-events:none}
 .tabs{transition:transform .28s ease,opacity .2s}
-#navh{position:fixed;left:0;bottom:calc(92px + env(safe-area-inset-bottom));width:34px;height:56px;padding:0 4px 0 0;border-radius:0 20px 20px 0;background:var(--c);border:1px solid var(--c3);border-left:0;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:200;display:none;font-size:26px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#navh{position:fixed;left:max(16px,calc((100vw - var(--w))/2 + 16px));bottom:calc(92px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:30px;background:var(--c);color:var(--t);border:1px solid var(--b);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:var(--sh),0 12px 30px rgba(0,0,0,.12);z-index:200;display:none;font:inherit;font-weight:600;white-space:nowrap}
 body.nvmin #navh{display:block}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
@@ -2863,7 +2863,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
   else if(confirm('„'+p.n+'“ entfernen?')){ps=ps.filter(function(x){return x.id!=k});sbSave(ps);if(p.c)sbTx('readwrite',function(s){return s.delete(k)}).catch(function(){});delete SBB[k];render()}}});
 
 // ---- Einklappbare Navigationsleiste ----
-var NC=false,NT=0,NH=document.createElement('button');NH.id='navh';NH.setAttribute('aria-label','Menü einblenden');NH.innerHTML='›';document.body.appendChild(NH);
+var NC=false,NT=0,NH=document.createElement('button');NH.id='navh';NH.setAttribute('aria-label','Tabs einblenden');NH.innerHTML='☰ Tabs';document.body.appendChild(NH);
 function navFix(){var n=$('nav.tabs');document.body.classList.toggle('nvmin',!!n&&NC);if(n)n.classList.toggle('min',NC)}
 function navArm(){clearTimeout(NT);NT=setTimeout(function(){NC=true;navFix()},4000)}
 NH.onclick=function(){NC=false;navFix();navArm()};
