@@ -38,6 +38,7 @@ a{color:var(--a)}.m{color:var(--m)}.x{color:#ff4d5e}
 .badge{display:inline-block;background:var(--a2);color:#1b1000;border-radius:99px;padding:2px 9px;font:700 12px system-ui;margin-left:8px;vertical-align:middle}
 .hero{background:linear-gradient(150deg,rgba(104,88,255,.94),rgba(143,92,255,.80));color:#fff;border:1px solid rgba(255,255,255,.38);box-shadow:0 14px 40px rgba(91,75,255,.35),inset 0 1px 0 rgba(255,255,255,.55);border-radius:28px;padding:20px 14px 14px}.hero h2,.hero>p{margin:0 6px 14px}.hero>p{opacity:.9}
 .hero.free{color:var(--t)}
+.evw>.ev{margin:6px 0 0}.evd{font:700 15px var(--h);letter-spacing:-.01em;margin:6px 2px 0}
 .evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.evs>.ev{margin:0}
 .ev{background:var(--c2);border-radius:18px;padding:14px;margin-top:10px;cursor:pointer;color:var(--t)}.ev b{font:700 18px var(--h);letter-spacing:-.01em}
 .hero:not(.free) .ev{background:rgba(255,255,255,.16);color:#fff}
@@ -789,11 +790,10 @@ function youView(){
   let h=pgh('Meine Einsätze')+'<p class=m>Termine, bei denen du zugesagt hast, als Profi eingetragen bist oder eine Aufgabe hast (dein Name: <b style="color:var(--t)">'+esc(myN())+'</b>).</p>';
   if(!SIGok)h+='<p class=m>Lädt deine Zusagen…</p>';
   if(!mine.length&&SIGok)return h+'<div class="card m">Aktuell bist du bei keinem Termin eingeteilt. Tippe im Termin auf „Eintragen“, oder ein Admin trägt dich bei „Profis“ ein.</div>';
-  let last='';h+='<div class=cols>';
+  h+='<div class=cols>';
   mine.forEach(e=>{
-    if(e.date!=last){last=e.date;h+='<h3>'+esc(rel(e.date))+' · '+esc(fd(e.date,{weekday:'long',day:'numeric',month:'long'}))+'</h3>'}
     const why=[SIG.has(e.id)?'✋ Zugesagt':'',isPro(e)?'🎛️ Als Profi eingeteilt':'',taskMine(e).length?'🎯 Aufgabe: '+taskMine(e).map(x=>x.t).join(', '):''].filter(Boolean).join(' · ');
-    h+=evc(e,1).replace('class=ev ','class="ev g" ').replace('</div>','</div><div class=m style="margin:6px 0">'+why+'</div>');
+    h+='<div class=evw><div class=evd>'+esc(rel(e.date))+' · '+esc(fd(e.date,{weekday:'long',day:'numeric',month:'long'}))+'</div>'+evc(e,1).replace('class=ev ','class="ev g" ').replace('</div>','</div><div class=m style="margin:6px 0">'+why+'</div>')+'</div>';
   });
   return h+'</div>';
 }
@@ -1078,7 +1078,7 @@ function runTick(){
 function liveTick(){try{_liveTick()}catch(e){}}
 function _liveTick(){
   const now=Date.now();let ch=false;
-  TM.forEach(t=>{if(t.run){t.left=Math.max(0,t.end-now);if(t.left<=0){t.done=true;t.run=false;ch=true;ring()}}});
+  TM.forEach(t=>{if(t.run){t.left=Math.max(0,t.end-now);if(t.left<=0){t.done=true;t.ack=false;t.run=false;ch=true;try{ring()}catch(_){}}}});
   if(ch){saveTM();drawTimers()}
   if(!liveBuilt||live.hidden)return;
   const d=new Date();
@@ -1821,7 +1821,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='rreset'){lsSet('tkrun','');runTick()}
     else if(l=='clfs')clfsOpen();
     else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');ac();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
-    else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{tm.end=Date.now()+tm.left;tm.run=true}saveTM();drawTimers()}
+    else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{if(tm.left<=0||tm.done)tm.left=tm.dur;tm.end=Date.now()+tm.left;tm.run=true;tm.done=false;tm.ack=false}saveTM();drawTimers()}
     else if(l=='tr'&&tm){tm.run=false;tm.left=tm.dur;tm.done=false;tm.ack=false;saveTM();drawTimers()}
     else if(l=='td'&&tm){TM=TM.filter(x=>x.id!=id);saveTM();drawTimers()}
     else if(l=='tok'&&tm){tm.ack=true;if(tm.kind=='at')TM=TM.filter(x=>x.id!=id);else{tm.done=false;tm.left=tm.dur}saveTM();drawTimers()}
