@@ -761,7 +761,7 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['people','Personen','Angemeldete Personen entfernen','👥'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['people','Personen','Angemeldete Personen entfernen','👥'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
@@ -1915,6 +1915,10 @@ document.addEventListener('click',async ev=>{
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
+  else if(a=='cvgo')cvRun();
+  else if(a=='cvdl')cvSave(i);
+  else if(a=='cvsh')cvShare(i);
+  else if(a=='cvrm'){const r=CV.res[i];if(r){try{URL.revokeObjectURL(r.u)}catch(_){}CV.res.splice(i,1);render()}}
   else if(a=='tutgo')tutStart();
   else if(a=='tutn'){if(TUT){TUT.i++;tutDraw()}}
   else if(a=='tutp'){if(TUT){TUT.i--;tutDraw()}}
@@ -2308,6 +2312,90 @@ function clfsTick(){
 setInterval(clfsTick,250);
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&CFS)clfsClose()});
 
+// ---- Audio-Konverter (Mehr): mp4 → mp3, mp3 → wav, wav → mp3. Läuft komplett auf dem Gerät. ----
+var CV={files:[],res:[],busy:false,fmt:'mp3',kbps:192,err:'',p:0,t:''},CVL=null;
+const cvSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function cvLame(){
+  if(window.lamejs)return Promise.resolve();
+  return CVL||(CVL=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';sc.onload=()=>window.lamejs?ok():(CVL=null,no(new Error('MP3-Encoder nicht verfügbar.')));sc.onerror=()=>{CVL=null;no(new Error('MP3-Encoder konnte nicht geladen werden. Dafür ist einmal Internet nötig.'))};document.head.appendChild(sc)}));
+}
+async function cvDecode(f){
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Dieser Browser kann kein Audio dekodieren.');
+  const c=new C();
+  try{const ab=await f.arrayBuffer();return await new Promise((ok,no)=>{const r=c.decodeAudioData(ab,ok,no);if(r&&r.then)r.then(ok,no)})}
+  catch(x){throw new Error('„'+f.name+'“ konnte nicht gelesen werden (kein unterstütztes Audio oder Video ohne Tonspur).')}
+  finally{try{c.close()}catch(_){}}
+}
+function cvWav(b){
+  const ch=Math.min(2,b.numberOfChannels),len=b.length,sr=b.sampleRate,dl=len*ch*2,ab=new ArrayBuffer(44+dl),v=new DataView(ab);
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+dl,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,dl,true);
+  const c=[];for(let k=0;k<ch;k++)c.push(b.getChannelData(k));let o=44;
+  for(let i=0;i<len;i++)for(let k=0;k<ch;k++){const x=Math.max(-1,Math.min(1,c[k][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
+  return new Blob([ab],{type:'audio/wav'});
+}
+async function cvMp3(b,kbps,pr){
+  await cvLame();
+  if(b.sampleRate>48000||b.sampleRate<8000){
+    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,sr=44100,oc=new OC(Math.min(2,b.numberOfChannels),Math.ceil(b.duration*sr),sr),src=oc.createBufferSource();
+    src.buffer=b;src.connect(oc.destination);src.start();b=await oc.startRendering();
+  }
+  const ch=Math.min(2,b.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,b.sampleRate,kbps),L=b.getChannelData(0),R=ch>1?b.getChannelData(1):null,out=[],S=1152*8;
+  const i16=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++){const x=Math.max(-1,Math.min(1,a[i]));o[i]=x<0?x*32768:x*32767}return o};
+  for(let i=0,n=0;i<L.length;i+=S,n++){
+    const l=i16(L.subarray(i,i+S)),d=ch>1?enc.encodeBuffer(l,i16(R.subarray(i,i+S))):enc.encodeBuffer(l);
+    if(d.length)out.push(d);
+    if(n%40==0){pr(i/L.length);await new Promise(r=>setTimeout(r))}
+  }
+  const e=enc.flush();if(e.length)out.push(e);
+  return new Blob(out,{type:'audio/mpeg'});
+}
+const cvName=(n,fmt)=>{const m=n.match(/^(.*?)(\.[^.]*)?$/),base=(m&&m[1])||'Audio',same=(m&&m[2]||'').toLowerCase()=='.'+fmt;return base+(same?'-konvertiert':'')+'.'+fmt};
+function cvProg(n,tot,p,t){
+  CV.p=Math.round((n+p)/tot*100);CV.t=t;
+  const b=g$('cvbar'),x=g$('cvtxt');if(b)b.style.width=CV.p+'%';if(x)x.textContent=t+' · '+CV.p+' %';
+}
+async function cvRun(){
+  if(CV.busy||!CV.files.length)return;
+  CV.busy=true;CV.err='';CV.p=0;CV.t='Starte …';render();
+  const tot=CV.files.length;
+  try{
+    for(let n=0;n<tot;n++){
+      const f=CV.files[n];
+      cvProg(n,tot,0,'Lese '+f.name);
+      const buf=await cvDecode(f);
+      cvProg(n,tot,.05,'Wandle um: '+f.name);
+      await new Promise(r=>setTimeout(r));
+      const blob=CV.fmt=='wav'?cvWav(buf):await cvMp3(buf,CV.kbps,p=>cvProg(n,tot,.05+p*.95,'Wandle um: '+f.name));
+      CV.res.unshift({n:cvName(f.name,CV.fmt),b:blob,u:URL.createObjectURL(blob)});
+    }
+    CV.files=[];
+  }catch(x){CV.err=(x&&x.message)||String(x)}
+  CV.busy=false;render();
+}
+function cvSave(i){const r=CV.res[i];if(!r)return;const a=document.createElement('a');a.href=r.u;a.download=r.n;document.body.appendChild(a);a.click();a.remove()}
+async function cvShare(i){
+  const r=CV.res[i];if(!r)return;
+  try{const f=new File([r.b],r.n,{type:r.b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else cvSave(i)}catch(_){}
+}
+function cvView(){
+  const fl=CV.files.length?'<div class=tl2>'+CV.files.map(f=>'<div class=m>• '+esc(f.name)+' ('+cvSize(f.size)+')</div>').join('')+'</div>':'';
+  const res=CV.res.length?'<h3>Fertig</h3><div class=cols>'+CV.res.map((r,i)=>'<div class=card><b style="word-break:break-all">'+esc(r.n)+'</b><br><span class=m>'+cvSize(r.b.size)+'</span><div class=stack><button class=p data-a=cvdl data-i='+i+'>Speichern</button><button data-a=cvsh data-i='+i+'>Teilen</button><button class=x data-a=cvrm data-i='+i+'>Entfernen</button></div></div>').join('')+'</div>':'';
+  return '<h3>Audio-Konverter</h3><div class=card><p class=m style="margin-top:0">Wandelt Dateien direkt auf diesem Gerät um, es wird nichts hochgeladen. Zum Beispiel mp4 → mp3, mp3 → wav oder wav → mp3.</p>'
+   +'<input type=file id=cvf accept="audio/*,video/mp4,.mp4,.m4a,.mp3,.wav" multiple '+(CV.busy?'disabled':'')+'>'+fl
+   +'<label style="display:block;margin-top:12px">Ziel<select id=cvt '+(CV.busy?'disabled':'')+'><option value=mp3'+(CV.fmt=='mp3'?' selected':'')+'>MP3</option><option value=wav'+(CV.fmt=='wav'?' selected':'')+'>WAV</option></select></label>'
+   +(CV.fmt=='mp3'?'<label style="display:block;margin-top:8px">MP3-Qualität<select id=cvk '+(CV.busy?'disabled':'')+'>'+[128,192,256,320].map(k=>'<option value='+k+(CV.kbps==k?' selected':'')+'>'+k+' kbit/s'+(k==192?' (empfohlen)':'')+'</option>').join('')+'</select></label>':'')
+   +'<p style="margin:14px 0 0"><button class=p data-a=cvgo '+(CV.busy||!CV.files.length?'disabled':'')+'>'+(CV.busy?'Wird umgewandelt …':'Konvertieren')+'</button></p>'
+   +(CV.busy?'<div class=tmb style="margin-top:12px"><u id=cvbar style="width:'+CV.p+'%"></u></div><p class=m id=cvtxt style="margin:6px 0 0">'+esc(CV.t)+' · '+CV.p+' %</p><p class=m style="font-size:13px">Bitte die App währenddessen geöffnet lassen.</p>':'')
+   +(CV.err?'<p class=x>'+esc(CV.err)+'</p>':'')+'</div>'+res;
+}
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t||!t.id)return;
+  if(t.id=='cvf'){CV.files=[...t.files];CV.err='';if(CV.files.length)CV.fmt=CV.files.every(f=>/\.mp3$|audio\/mpeg/i.test(f.name+' '+f.type))?'wav':'mp3';render()}
+  else if(t.id=='cvt'){CV.fmt=t.value;render()}
+  else if(t.id=='cvk')CV.kbps=+t.value||192;
+});
+
 // ---- Tutorial: erster Start + jederzeit wiederholbar (Inhalt passt sich der Rolle an) ----
 var TUT=null,TUTq=false;
 const tutKey=()=>'tktut_'+(U?U.uid:'');
@@ -2330,7 +2418,7 @@ function tutSteps(){
   if(A){
     S.push({ic:'➕',t:'Termine anlegen',p:'Mit <b>＋ Termin</b> auf Heute und im Kalender legst du neue Termine an.',l:[['📝','Titel, Datum, Schulstunden oder Uhrzeit, „Da sein um“, Ort und Raum'],['🗒️','Notizen, Equipment-Liste (auch aus Vorlagen), Profis und Aufgaben'],['🎬','Cues für den Auftritt und ein Aufbauplan als Bild']]});
     S.push({ic:'🛠️',t:'Termine verwalten',p:'In den Details eines Termins kannst du als Admin mehr:',l:[['✅','Equipment, Profis und Aufgaben abhaken'],['🧹','Zusagen anderer entfernen'],['💬','Fragen beantworten, auch private'],['✏️','Termin bearbeiten oder löschen']]});
-    S.push({ic:'🧭',t:'Mehr',p:'Der Tab <b>Mehr</b> bündelt die Admin-Werkzeuge:',l:[['💬','<b>Nachrichten</b> an alle, nur Admins oder bestimmte Personen'],['🔑','<b>Zugänge &amp; WLAN</b>: Passwörter speichern und gezielt verschicken'],['📚','<b>Dokumente</b>: Anleitungen, Riders und Pläne'],['📡','<b>Funk</b>: Hilfe-Rufe mit rotem Puls'],['👥','<b>Personen</b>: Angemeldete Personen verwalten']]});
+    S.push({ic:'🧭',t:'Mehr',p:'Der Tab <b>Mehr</b> bündelt die Admin-Werkzeuge:',l:[['💬','<b>Nachrichten</b> an alle, nur Admins oder bestimmte Personen'],['🔑','<b>Zugänge &amp; WLAN</b>: Passwörter speichern und gezielt verschicken'],['📚','<b>Dokumente</b>: Anleitungen, Riders und Pläne'],['📡','<b>Funk</b>: Hilfe-Rufe mit rotem Puls'],['🎚️','<b>Audio-Konverter</b>: mp4 → mp3, mp3 → wav, wav → mp3'],['👥','<b>Personen</b>: Angemeldete Personen verwalten']]});
     S.push({ic:'🎭',t:'Auftrittsmodus',p:'Oben auf Heute schaltest du zwischen <b>Planung</b> und <b>Auftritt</b> um. Der Auftritt ist für Live-Einsätze gedacht.',l:[['⏱️','<b>Uhr &amp; Timer</b>: genaue Uhr, Vollbild-Uhr, Timer mit Alarm'],['🎵','<b>Musik</b>: Bibliothek, Warteschlange, Ein- und Ausblenden'],['📄','<b>Skript</b> und Cues im Blick']].concat(IPAD?[['📊','Auf dem iPad zeigt die <b>Statusleiste</b> unten Uhrzeit, nächsten Timer, Event-Laufzeit und Song mit Steuerung. Sie pulsiert rot bei Hilfe, gelb bei abgelaufenem Timer und grün kurz vor Songende.']]:[]).concat([['📡','Der <b>Funk</b>-Knopf ruft Hilfe, ein roter Puls zeigt Rufe an']])});
     S.push({ic:'🔐',t:'Admin-Einstellungen',p:'Zusätzlich zu den normalen Einstellungen findest du dort:',l:[['🔑','<b>Zugangspasswort</b> der Gruppe ändern'],['🗓️','<b>Stundenpläne aller</b> ansehen'],['📜','<b>Verlauf</b> mit vergangenen Terminen und Anwesenheit']]});
   }
