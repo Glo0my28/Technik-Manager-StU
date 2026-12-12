@@ -470,8 +470,33 @@ mark{background:rgba(255,138,61,.35);color:inherit;border-radius:4px;padding:0 2
 .lrt{font:700 clamp(34px,6vw,56px)/1.05 var(--h);font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .lrs{color:var(--m);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
 .lrb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.lrb button{font-size:13px;padding:9px 14px}
-.lrl{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:var(--a);color:#fff;text-decoration:none;font-weight:600;font-size:13px}
-</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
+
+/* ===== iPad-Statusleiste ===== */
+:root{--sbh:0px}
+#sbar{position:fixed;left:0;right:0;bottom:0;z-index:150;display:none;align-items:stretch;box-sizing:border-box;height:calc(50px + env(safe-area-inset-bottom));padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));background:var(--c);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-top:1px solid var(--b);font-variant-numeric:tabular-nums;color:var(--t)}
+html.sb #sbar{display:flex}
+html.sb{--sbh:calc(50px + env(safe-area-inset-bottom))}
+html.sb body{padding-bottom:calc(110px + var(--sbh))}
+html.sb .tabs{bottom:calc(12px + var(--sbh))}
+html.sb .fab{bottom:calc(92px + var(--sbh))}
+html.sb .pdr{bottom:var(--sbh);padding-bottom:8px}
+.sbc{display:flex;flex-direction:column;justify-content:center;padding:4px 14px;min-width:0;border-right:1px solid var(--b);flex:none}
+.sbc i{font-style:normal;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--m);white-space:nowrap}
+.sbc b{font:700 17px/1.15 var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbc.sbs{flex:1 1 0;border-right:0}
+.sbc.warn b{color:#ff453a}
+.sbh{display:none;flex:1 1 0;min-width:0;align-items:center;gap:12px;padding:0 6px 0 14px}
+.sbh .sbt{flex:1;min-width:0}.sbh .sbt i{font-style:normal;font-size:10px;letter-spacing:.07em;text-transform:uppercase;opacity:.85}
+.sbh .sbt b{display:block;font:700 17px/1.15 var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbh button{flex:none;background:#fff;color:#c1121f;border:0;font-weight:700;padding:9px 18px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#sbar.al{background:linear-gradient(180deg,#ff6a5c,#e5383b);color:#fff;border-top-color:rgba(255,255,255,.5)}
+#sbar.al .sbc{border-right-color:rgba(255,255,255,.3)}#sbar.al .sbc i{color:rgba(255,255,255,.8)}#sbar.al .sbc.warn b{color:#fff}
+#sbar.al #sbS{display:none}#sbar.al .sbh{display:flex}
+#sbar.pls{animation:sbp 1s ease-in-out infinite}
+@keyframes sbp{0%,100%{filter:brightness(1);box-shadow:0 -2px 0 rgba(255,59,48,0)}50%{filter:brightness(1.3);box-shadow:0 -10px 34px 4px rgba(255,59,48,.9)}}
+@media(prefers-reduced-motion:reduce){#sbar.pls{animation:none}}
+@media(max-width:820px){#sbar .sbc:nth-child(3){display:none}}
+</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
 function show(m){
@@ -1000,7 +1025,6 @@ function drawTimers(){
 }
 
 // ---- Event-Laufzeit (zählt hoch) + Link zur Request-App ----
-var REQ_URL='https://rekwest.app'; // Standard-Link zur Request-App; pro Gerät mit ✎ in der Live-Ansicht überschreibbar (z. B. mit dem Link zu deinem Event)
 const hms=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return h+':'+p(m)+':'+p(x)};
 function runInfo(){
   const t=today(),d=new Date(),now=d.getHours()*60+d.getMinutes();
@@ -1012,8 +1036,8 @@ function runInfo(){
   return{start:st.getTime(),label:best.e.title+' · seit '+best.k+' Uhr'};
 }
 function drawRunBtns(){
-  const el=g$('lrb');if(!el)return;const u=lsGet('tkreq')||REQ_URL;
-  el.innerHTML='<button data-l=rstart>▶ Jetzt starten</button><button data-l=rreset>⟲ Zurücksetzen</button>'+(u?'<a class=lrl href="'+esc(u)+'" target=_blank rel=noopener>🎵 Request-App</a><button data-l=rreqset aria-label="Link ändern">✎</button>':'<button data-l=rreqset>🎵 Request-Link festlegen</button>');
+  const el=g$('lrb');if(!el)return;
+  el.innerHTML='<button data-l=rstart>▶ Jetzt starten</button><button data-l=rreset>⟲ Zurücksetzen</button>';
 }
 function runTick(){
   const a=g$('lrt'),b=g$('lrs');if(!a)return;const r=runInfo();
@@ -1764,7 +1788,6 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='tcus'){ac();const m=parseInt(g$('lm').value,10)||0,x=parseInt(g$('lsec').value,10)||0,tot=(m*60+x)*1000;if(tot<=0)return alert('Bitte Minuten oder Sekunden eingeben.');addTimer(tot,g$('ll').value.trim());g$('lm').value=g$('lsec').value=g$('ll').value=''}
     else if(l=='rstart'){lsSet('tkrun',JSON.stringify({d:today(),t:Date.now()}));runTick()}
     else if(l=='rreset'){lsSet('tkrun','');runTick()}
-    else if(l=='rreqset'){let u=prompt('Link zur Request-App (https://…):',lsGet('tkreq')||REQ_URL||'');if(u===null)return;u=u.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;lsSet('tkreq',u);drawRunBtns()}
     else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');ac();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
     else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{tm.end=Date.now()+tm.left;tm.run=true}saveTM();drawTimers()}
     else if(l=='tr'&&tm){tm.run=false;tm.left=tm.dur;tm.done=false;tm.ack=false;saveTM();drawTimers()}
@@ -2142,8 +2165,46 @@ function funkAlert(d){
   const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=[d.n,d.r||d.t].filter(Boolean).join(' · ')+(d.g?' — '+d.g:'');
   b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><button data-a=funkok>OK</button>';
   b.classList.add('on');clearTimeout(funkT);funkT=setTimeout(()=>b.classList.remove('on'),10000);
+  if(sbOn()){sbInit();FKP.push({lab,who});sbAl();sbTick()}
   if(document.visibilityState!='visible')notify('Funk: '+lab,who,{silent:true,tag:'funk',renotify:true});
 }
+
+
+// ---- iPad-Statusleiste: Uhrzeit, nächster Timer, Event-Laufzeit, aktueller Song, Hilfe-Alarm ----
+var FKP=[],sbPT=0;
+const sbOn=()=>!!(A&&IPAD&&U);
+const sbF=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):p(m)+':'+p(x)};
+function sbInit(){
+  const b=g$('sbar');if(!b||b.dataset.i)return;b.dataset.i='1';
+  b.innerHTML='<div class=sbc style="min-width:128px"><i>Uhrzeit</i><b id=sbCl>--:--:--</b></div><div class=sbc style="min-width:170px;max-width:240px" id=sbTm><i id=sbTl>Nächster Timer</i><b id=sbTv>–</b></div><div class=sbc style="min-width:150px"><i>Event läuft seit</i><b id=sbEv>–</b></div><div class="sbc sbs" id=sbS><i id=sbSl>Aktueller Song</i><b id=sbSv>–</b></div><div class=sbh><div class=sbt><i>Hilfe</i><b id=sbHv></b></div><button data-a=sbok>Bestätigen</button></div>';
+}
+function sbAl(){
+  const b=g$('sbar');if(!b)return;b.classList.add('al');b.classList.remove('pls');
+  clearTimeout(sbPT);sbPT=setTimeout(()=>{if(FKP.length)b.classList.add('pls')},2800); // erst Bildschirm, dann Leiste
+}
+function sbTxt(id,v){const e=g$(id);if(e&&e.textContent!==v)e.textContent=v}
+function sbTick(){
+  const on=sbOn(),h=document.documentElement;
+  if(h.classList.contains('sb')!==on)h.classList.toggle('sb',on);
+  if(!on){if(FKP.length)FKP=[];return}
+  sbInit();const now=Date.now();
+  sbTxt('sbCl',new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+  // Timer: erst abgelaufene (unquittiert), sonst der am schnellsten ablaufende
+  let best=null,ring=null;
+  for(const t of TM){if(t.run&&!t.done&&t.end>now&&(!best||t.end<best.end))best=t;if(t.done&&!t.ack&&!ring)ring=t}
+  const tm=g$('sbTm');
+  if(ring){sbTxt('sbTl',ring.label||'Timer');sbTxt('sbTv','abgelaufen');tm&&tm.classList.add('warn')}
+  else if(best){sbTxt('sbTl',best.label||'Nächster Timer');sbTxt('sbTv',sbF(best.end-now));tm&&tm.classList.toggle('warn',best.end-now<60000)}
+  else{sbTxt('sbTl','Nächster Timer');sbTxt('sbTv','–');tm&&tm.classList.remove('warn')}
+  let r=null;try{r=runInfo()}catch(_){}
+  sbTxt('sbEv',r?hms(now-r.start):'–');
+  let song='',pl=false;
+  try{if(REMON()){song=(RS&&RS.n)||'';pl=!!(RS&&RS.pl)}else{const t=trk(curKey);song=t?bn(t.name):'';pl=!!t&&!AU.paused}}catch(_){}
+  sbTxt('sbSl',song?(pl?'Läuft gerade':'Pausiert'):'Aktueller Song');
+  sbTxt('sbSv',song||'Nichts ausgewählt');
+  if(FKP.length){const f=FKP[0];sbTxt('sbHv',f.lab+' · '+f.who+(FKP.length>1?'  (+'+(FKP.length-1)+')':''))}
+}
+setInterval(sbTick,250);
 
 // ---- Funk-Empfang über ntfy (läuft parallel zu Firestore, unabhängig von den Regeln) ----
 var NES=null,NESok=false,NEStime=0,NEST=0;
@@ -2333,6 +2394,7 @@ document.addEventListener('click',async ev=>{
     else if(a=='fk')funkSend(k,(g$('fkr')||{}).value)
     else if(a=='funkrx'){funkRx=t.checked;lsSet('tkfunk',funkRx?'':'0')}
     else if(a=='funkok'){g$('funkb').classList.remove('on')}
+    else if(a=='sbok'){FKP.shift();g$('funkb').classList.remove('on');if(!FKP.length){const b=g$('sbar');b&&b.classList.remove('al','pls');clearTimeout(sbPT)}else sbTick()}
     else if(a=='funktest'){pulse();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
     else if(a=='docadd'){g$('docfile').click()}
     else if(a=='doccat'){DCAT=k;lsSet('tkdcat',k);DMENU='';render()}
