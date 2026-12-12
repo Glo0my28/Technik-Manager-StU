@@ -572,6 +572,7 @@ button.big{padding:14px 18px;font-size:16px}
 .tabs{transition:transform .28s ease,opacity .2s}
 #navh{position:fixed;left:max(16px,calc((100vw - var(--w))/2 + 16px));bottom:calc(92px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:30px;background:var(--c);color:var(--t);border:1px solid var(--b);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);box-shadow:var(--sh),0 12px 30px rgba(0,0,0,.12);z-index:200;display:none;font:inherit;font-weight:600;white-space:nowrap}
 body.nvmin #navh{display:block}
+html.sb #navh{bottom:calc(92px + var(--sbh))}@media(min-width:800px){html.sb #navh{bottom:calc(20px + var(--sbh))}}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1769,7 +1770,7 @@ function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
 <div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button><button role=tab data-l=lt data-k=pdf>${PDI.doc}<span>Skript</span></button></div>
-<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
+<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button><button data-x=th id=bth></button></div>
 <div class=lwall><section class="tile lclock" data-l=clfs role=button tabindex=0 aria-label="Uhr im Vollbild"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
@@ -2371,7 +2372,7 @@ function applyLook(){
 function lookView(){
   const k=+lsGet('tklook')||0,off=lsGet('tkglass')=='0';
   return '<h3>Darstellung</h3><div class=card><b>Akzentfarbe</b><div class=swr>'+LOOKS.map((l,i)=>'<button class="sw'+(i==k?' on':'')+'" data-a=look data-k='+i+' style="background:linear-gradient(135deg,'+l[1]+','+l[2]+')" aria-label="'+l[0]+'"></button>').join('')+'</div><p class=m style="margin:10px 0 0">Gilt nur auf diesem Gerät.</p></div>'
-   +'<div class=card><b>Glas-Effekt</b><p class=m style="margin:6px 0 10px">Der Unschärfe-Effekt sieht edel aus, kostet aber Leistung. Auf älteren iPads läuft die App ohne ihn flüssiger.</p><button data-a=glass>'+(off?'Glas-Effekt einschalten':'Glas-Effekt ausschalten')+'</button></div>';
+   +'<div class=card><b>Glas-Effekt</b><p class=m style="margin:6px 0 10px">Der Unschärfe-Effekt sieht edel aus, kostet aber Leistung. Auf älteren iPads läuft die App ohne ihn flüssiger.</p><button data-a=glass>'+(off?'Glas-Effekt einschalten':'Glas-Effekt ausschalten')+'</button></div>'+thCard();
 }
 applyLook();
 
@@ -2870,4 +2871,12 @@ NH.onclick=function(){NC=false;navFix();navArm()};
 document.addEventListener('pointerdown',function(e){var t=e.target,n=t.closest&&t.closest('nav.tabs');if(n){navArm();return}if(t.closest&&t.closest('#navh'))return;if(!NC&&$('nav.tabs')){NC=true;clearTimeout(NT);setTimeout(navFix,0)}},true);
 var _r1=render;render=function(){_r1();try{navFix()}catch(_){}};
 navArm();
+
+// ---- Hell/Dunkel unabhängig vom Gerät ----
+var THO={};
+function thGet(){var m=lsGet('tkth');return m=='dark'||m=='light'?m:'auto'}
+function applyTh(){var m=thGet();try{[].forEach.call(document.styleSheets,function(ss,si){var rs;try{rs=ss.cssRules}catch(_){return}[].forEach.call(rs,function(r,ri){if(r.type!=4||!r.media)return;var key=si+':'+ri,t=THO[key]||(THO[key]=r.media.mediaText||'');if(!/prefers-color-scheme/.test(t))return;var dk=/prefers-color-scheme:\s*dark/.test(t);r.media.mediaText=m=='auto'?t:(m==(dk?'dark':'light')?t.replace(/\(\s*prefers-color-scheme:\s*(dark|light)\s*\)/,'all'):'not all')})})}catch(_){}document.documentElement.style.colorScheme=m=='auto'?'':m;var b=$('#bth');if(b)b.textContent=m=='dark'?'🌙 Dunkel':m=='light'?'☀️ Hell':'🌓 Auto'}
+function thCard(){var m=thGet();return '<div class=card><b>Design</b><p class=m style="margin:6px 0 10px">Hell oder Dunkel, unabhängig vom Gerät.</p><div class=stack>'+[['auto','🌓 Auto'],['light','☀️ Hell'],['dark','🌙 Dunkel']].map(function(x){return '<button data-x=thset data-k='+x[0]+' class="'+(m==x[0]?'p':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=th],[data-x=thset]');if(!b)return;var m=b.dataset.x=='th'?{auto:'light',light:'dark',dark:'auto'}[thGet()]:b.dataset.k;lsSet('tkth',m=='auto'?'':m);applyTh();render()});
+applyTh();
 </script></body></html>
