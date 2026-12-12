@@ -339,6 +339,22 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .rmd{border-left:4px solid var(--a2)}
 .cue{display:block;width:100%;text-align:left;margin-top:8px;padding:14px;font-size:18px;border-radius:16px}.cue.on{opacity:.4;text-decoration:line-through}.cue.nx{border:2px solid var(--a2);background:rgba(255,138,61,.18)}
 img.plan{width:100%;border-radius:14px;margin:6px 0;cursor:zoom-in;display:block}
+/* ===== Tutorial ===== */
+#tut{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));background:rgba(10,10,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#tut[hidden]{display:none}
+.tutc{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:28px;box-shadow:var(--sh),0 24px 60px rgba(0,0,0,.35);padding:22px 20px 18px;animation:fi .25s both}
+.tutc::before{content:"";display:block;height:0}
+.tuti{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 8px 22px rgba(91,75,255,.35);margin-bottom:12px}
+.tutc h2{font-size:22px;margin:0 0 8px}
+.tutc p{margin:0 0 10px;color:var(--t)}
+.tutc .tl{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.tutc .tl div{display:flex;gap:10px;align-items:flex-start;background:var(--c2);border-radius:14px;padding:9px 12px;font-size:15px;line-height:1.35}
+.tutc .tl span{flex:none;font-size:18px;line-height:1.2}
+.tutd{display:flex;justify-content:center;gap:6px;margin:16px 0 12px}
+.tutd i{width:7px;height:7px;border-radius:50%;background:var(--bi);transition:background .2s,transform .2s}.tutd i.on{background:var(--a);transform:scale(1.35)}
+.tutb{display:flex;gap:10px;align-items:center}.tutb .sp{flex:1}
+.tutb button.p{background:var(--a);color:#fff;border-color:transparent;padding:11px 22px}
+.tutb button.q{background:none;border:0;box-shadow:none;color:var(--m);padding:10px 6px;font-weight:600}
 .ovl{position:fixed;inset:0;z-index:120;background:rgba(10,10,20,.82);display:flex;align-items:center;justify-content:center;padding:20px;animation:fi .2s both}
 .qrb{background:#fff;color:#111;border-radius:24px;padding:20px;width:min(320px,100%);text-align:center}.qrb svg{width:100%;height:auto}
 html[data-red] #live{filter:grayscale(1) sepia(1) hue-rotate(-50deg) saturate(7) brightness(.5)}
@@ -721,7 +737,7 @@ function histView(){
    +(top.length?'<div class=card><b>Anwesenheiten pro Person</b><br>'+top.map(([n,c])=>`<span class=tag>${esc(n)} · ${c}</span>`).join(' ')+'</div>':'')
    +(past.length?'<div class=cols>'+past.map(e=>{const a=ATT[e.id];return `<div>${rw(e)}<div class=m style="margin:-4px 14px 8px">${a&&a.length?'Anwesend ('+a.length+'): '+esc(a.join(', ')):'Anwesenheit nicht eingetragen'}</div></div>`}).join('')+'</div>':'<div class="card m">Noch keine vergangenen Termine.</div>');
 }
-const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴']];
+const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
 const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
 function splitView(title,groups,def,bodyFn){
@@ -734,7 +750,7 @@ function setv(){
   return splitView('Einstellungen',g,'acct',k=>{
     const nm=myN(),role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';let b='';
     if(k=='acct')b=`<div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button><button data-n=gqr>Gast-QR-Code</button>'}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
-    else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();
+    else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();else if(k=='tut')b=tutView();
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
     else if(k=='cal')b='<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
@@ -745,7 +761,7 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['people','Personen','Angemeldete Personen entfernen','👥']]]],'msg',k=>k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['people','Personen','Angemeldete Personen entfernen','👥'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
@@ -845,6 +861,7 @@ function _render(){
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
+  tutAuto();
   const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
@@ -1898,6 +1915,10 @@ document.addEventListener('click',async ev=>{
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
+  else if(a=='tutgo')tutStart();
+  else if(a=='tutn'){if(TUT){TUT.i++;tutDraw()}}
+  else if(a=='tutp'){if(TUT){TUT.i--;tutDraw()}}
+  else if(a=='tutx')tutClose();
   else if(a=='subback'){sub='';render()}
   else if(a=='task'){const n=(e.tasks||[]).map(x=>({...x}));n[i].d=!n[i].d;upd({tasks:n})}
   else if(a=='att'){const n=t.dataset.n,l=new Set(ATT[open]||[]);l.has(n)?l.delete(n):l.add(n);setAtt([...l])}
@@ -2286,6 +2307,57 @@ function clfsTick(){
 }
 setInterval(clfsTick,250);
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&CFS)clfsClose()});
+
+// ---- Tutorial: erster Start + jederzeit wiederholbar (Inhalt passt sich der Rolle an) ----
+var TUT=null,TUTq=false;
+const tutKey=()=>'tktut_'+(U?U.uid:'');
+function tutSteps(){
+  const g=!!(U&&U.isAnonymous),nm=(()=>{try{return myN().split(' ')[0]}catch(_){return ''}})();
+  const rl=A?'Admin':g?'Gast':'angemeldete Person';
+  const L=a=>a.map(x=>'<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>').join('');
+  const S=[];
+  S.push({ic:'👋',t:'Willkommen'+(nm&&!g?', '+esc(nm):''),p:'Hier eine kurze Tour durch die App. Sie zeigt nur das, was du als <b>'+rl+'</b> nutzen kannst.',l:[['🔁',A?'Wiederholen kannst du sie jederzeit unter <b>Mehr → Tutorial</b> oder <b>Einstellungen → Tutorial</b>.':'Wiederholen kannst du sie jederzeit unter <b>Einstellungen → Tutorial</b>.']]});
+  S.push({ic:'🏠',t:'Heute',p:'Der Start-Tab zeigt, was jetzt wichtig ist.',l:[['📌','Die Termine von heute und der nächste Termin'],['🕐','Widgets mit Datum und Uhr'],['🔔','Ein Hinweis, wenn du morgen eingeteilt bist'],['💬','Die neueste Nachricht']]});
+  S.push({ic:'📅',t:'Kalender und Termine',p:'Im Kalender wählst du einen Tag und siehst dessen Termine. Ein Termin öffnet die Details.',l:[['🕒','Zeit (Schulstunden oder Uhrzeit), Ort, Raum und Notizen'],['🧰','Equipment-Liste und eingeteilte Profis'],['✋','Mit <b>Eintragen</b> sagst du zu, mit <b>Austragen</b> wieder ab'],['❓','Fragen zum Termin, auf Wunsch nur für Admins sichtbar']]});
+  S.push({ic:'📍',t:'Einsatz',p:'Hier stehen alle kommenden Termine, bei denen du zugesagt hast, als Profi eingeteilt bist oder eine Aufgabe hast.',l:[]});
+  if(!A)S.push({ic:'💬',t:'Nachrichten',p:'Im Tab Nachrichten stehen Mitteilungen der Admins, an alle oder nur an dich. Ein roter Punkt zeigt Ungelesenes.',l:[]});
+  if(!A)S.push({ic:'📡',t:'Hilfe rufen',p:'Brauchst du die Technik, tippst du unten rechts auf den roten <b>Hilfe</b>-Knopf. Die Admins bekommen einen stillen Ruf, ganz ohne Ton.',l:[]});
+  S.push({ic:'🔎',t:'Suche',p:'Mit der Lupe oben rechts findest du Termine und mehr.',l:[]});
+  const st=[['👤','<b>Konto</b>: '+(g?'Abmelden':'Anzeigename ändern, Gast-Link und QR-Code, Abmelden')],['🎓','<b>Mein Stundenplan</b>: Unterricht eintragen oder per KI importieren, damit du bei jedem Termin siehst, ob du frei bist'],['🔔','<b>Benachrichtigungen</b>: Push aktivieren und testen']];
+  if(!g)st.push(['📅','<b>Google Kalender</b>: Termine in deinen Kalender übertragen']);
+  st.push(['🛠️','<b>Defekt melden</b>: Kaputtes Equipment melden, auch mit Foto'],['🗳️','<b>Terminumfrage</b>: '+(A?'Umfragen starten und abstimmen':'Abstimmen, wann es am besten passt')],['📴','<b>Offline-Modus</b>: Die App läuft auch ohne WLAN']);
+  S.push({ic:'⚙️',t:'Einstellungen',p:'Hier richtest du die App ein:',l:st});
+  if(A){
+    S.push({ic:'➕',t:'Termine anlegen',p:'Mit <b>＋ Termin</b> auf Heute und im Kalender legst du neue Termine an.',l:[['📝','Titel, Datum, Schulstunden oder Uhrzeit, „Da sein um“, Ort und Raum'],['🗒️','Notizen, Equipment-Liste (auch aus Vorlagen), Profis und Aufgaben'],['🎬','Cues für den Auftritt und ein Aufbauplan als Bild']]});
+    S.push({ic:'🛠️',t:'Termine verwalten',p:'In den Details eines Termins kannst du als Admin mehr:',l:[['✅','Equipment, Profis und Aufgaben abhaken'],['🧹','Zusagen anderer entfernen'],['💬','Fragen beantworten, auch private'],['✏️','Termin bearbeiten oder löschen']]});
+    S.push({ic:'🧭',t:'Mehr',p:'Der Tab <b>Mehr</b> bündelt die Admin-Werkzeuge:',l:[['💬','<b>Nachrichten</b> an alle, nur Admins oder bestimmte Personen'],['🔑','<b>Zugänge &amp; WLAN</b>: Passwörter speichern und gezielt verschicken'],['📚','<b>Dokumente</b>: Anleitungen, Riders und Pläne'],['📡','<b>Funk</b>: Hilfe-Rufe mit rotem Puls'],['👥','<b>Personen</b>: Angemeldete Personen verwalten']]});
+    S.push({ic:'🎭',t:'Auftrittsmodus',p:'Oben auf Heute schaltest du zwischen <b>Planung</b> und <b>Auftritt</b> um. Der Auftritt ist für Live-Einsätze gedacht.',l:[['⏱️','<b>Uhr &amp; Timer</b>: genaue Uhr, Vollbild-Uhr, Timer mit Alarm'],['🎵','<b>Musik</b>: Bibliothek, Warteschlange, Ein- und Ausblenden'],['📄','<b>Skript</b> und Cues im Blick']].concat(IPAD?[['📊','Auf dem iPad zeigt die <b>Statusleiste</b> unten Uhrzeit, nächsten Timer, Event-Laufzeit und Song mit Steuerung. Sie pulsiert rot bei Hilfe, gelb bei abgelaufenem Timer und grün kurz vor Songende.']]:[]).concat([['📡','Der <b>Funk</b>-Knopf ruft Hilfe, ein roter Puls zeigt Rufe an']])});
+    S.push({ic:'🔐',t:'Admin-Einstellungen',p:'Zusätzlich zu den normalen Einstellungen findest du dort:',l:[['🔑','<b>Zugangspasswort</b> der Gruppe ändern'],['🗓️','<b>Stundenpläne aller</b> ansehen'],['📜','<b>Verlauf</b> mit vergangenen Terminen und Anwesenheit']]});
+  }
+  S.push({ic:'🎉',t:'Fertig!',p:'Jetzt kennst du die wichtigsten Funktionen. Viel Erfolg!',l:[['🔁','Das Tutorial findest du unter '+(A?'<b>Mehr → Tutorial</b> oder ':'')+'<b>Einstellungen → Tutorial</b> jederzeit wieder.']]});
+  return S;
+}
+function tutDraw(){
+  const o=g$('tut');if(!o||!TUT)return;
+  const S=tutSteps();TUT.i=Math.max(0,Math.min(TUT.i,S.length-1));const s=S[TUT.i],last=TUT.i==S.length-1;
+  o.innerHTML='<div class=tutc role=dialog aria-modal=true aria-label="Tutorial"><div class=tuti>'+s.ic+'</div><h2>'+s.t+'</h2><p>'+s.p+'</p>'+(s.l.length?'<div class=tl>'+s.l.map(x=>'<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>').join('')+'</div>':'')
+   +'<div class=tutd>'+S.map((_,k)=>'<i class="'+(k==TUT.i?'on':'')+'"></i>').join('')+'</div>'
+   +'<div class=tutb>'+(last?'':'<button class=q data-a=tutx>Überspringen</button>')+'<span class=sp></span>'+(TUT.i?'<button data-a=tutp>Zurück</button>':'')+'<button class=p data-a='+(last?'tutx':'tutn')+'>'+(last?'Fertig':'Weiter')+'</button></div></div>';
+}
+function tutStart(){
+  if(!U)return;lsSet(tutKey(),'1');
+  let o=g$('tut');if(!o){o=document.createElement('div');o.id='tut';document.body.appendChild(o)}
+  o.hidden=false;TUT={i:0};tutDraw();
+}
+function tutClose(){TUT=null;const o=g$('tut');if(o){o.hidden=true;o.innerHTML=''}}
+function tutAuto(){
+  if(TUT||TUTq||!U||!rdy||!(acc||A)||lsGet(tutKey()))return;
+  TUTq=true;setTimeout(()=>{TUTq=false;if(!TUT&&U&&rdy&&(acc||A)&&!lsGet(tutKey()))tutStart()},700);
+}
+function tutView(){
+  return '<h3>Tutorial</h3><div class=card><p class=m style="margin-top:0">Eine kurze Tour, die erklärt, was du in der App womit machen kannst. Sie zeigt nur Funktionen, die für dich verfügbar sind.</p><button class=p data-a=tutgo>Tutorial starten</button></div>';
+}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&TUT)tutClose()});
 
 // ---- Funk-Empfang über ntfy (läuft parallel zu Firestore, unabhängig von den Regeln) ----
 var NES=null,NESok=false,NEStime=0,NEST=0;
