@@ -568,6 +568,10 @@ button.big{padding:14px 18px;font-size:16px}
 .invr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--c2)}.invr b{flex:1;min-width:110px}.invr.bad b{color:#e5383b}.invadd{display:flex;gap:8px;margin-top:12px}.invadd input:first-child{flex:1}
 .sbtabs{display:flex;gap:6px;padding:4px;border-radius:16px;background:var(--f);border:1px solid var(--c2);margin:6px 0 12px;position:sticky;top:6px;z-index:5;backdrop-filter:blur(12px)}.sbtabs button{flex:1;padding:10px 4px;border-radius:12px;border:0;background:transparent;font-weight:600;font-size:14px}.sbtabs button.on{background:linear-gradient(160deg,rgba(124,108,255,.5),rgba(255,122,107,.4));color:#fff}
 .sbw{display:flex;flex-direction:column;gap:4px}.sbp small{font-size:10px;opacity:.7;font-weight:500}.sbt{display:flex;gap:4px}.sbt button{flex:1;padding:6px 0;font-size:14px}
+.tabs.min{transform:translateX(-50%) translateY(calc(100% + 30px));opacity:0;pointer-events:none}
+.tabs{transition:transform .28s ease,opacity .2s}
+#navh{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));width:68px;height:26px;padding:0;border-radius:14px;background:var(--c);border:1px solid var(--c3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:60;display:none;font-size:16px;line-height:1}
+body.nvmin #navh{display:block}body.nvmin .fab{bottom:calc(44px + env(safe-area-inset-bottom))}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -710,9 +714,9 @@ function widgets(){
   const c=EV.filter(e=>e.date>=days[0]&&e.date<=days[6]).length;
   return `<div class=wgs><section class="tile clock"><div class=ck id=clk>${hhmm()}</div><div id=cks>${esc(lessonNow())}</div></section><section class=tile><h4>Diese Woche · ${c==0?'keine Termine':c==1?'1 Termin':c+' Termine'}</h4><div class=wk>${days.map((k,i)=>`<button class="wd${k==t?' t':''}" data-a=wkday data-k=${k}><i>${wd[i]}</i>${+k.slice(8)}<u class="${EV.some(e=>e.date==k)?'on':''}"></u></button>`).join('')}</div></section></div>`;
 }
-const modeSw=()=>!A?'':`<div class=seg role=group aria-label="Modus"><button class="${mode=='plan'?'on':''}" data-a=mode data-k=plan>Planung</button><button class="${mode=='live'?'on':''}" data-a=mode data-k=live>Auftritt</button></div>`;
+const modeSw=()=>!A?'':`<div class=seg role=group aria-label="Modus"><button class="${mode=='plan'?'on':''}" data-a=mode data-k=plan>Planung</button><button class="${mode=='live'?'on':''}" data-a=mode data-k=live>Show</button></div>`;
 function home(){
-  if(isLive())return `<div class=hhead><div class=hello><span class=m>Live-Ansicht</span><h1>Auftritt</h1></div><div class=hact>${modeSw()}${sbtn()}</div></div>`;
+  if(isLive())return `<div class=hhead><div class=hello><span class=m>Live-Ansicht</span><h1>Show</h1></div><div class=hact>${modeSw()}${sbtn()}</div></div>`;
   if(!evLoaded)return'<p class=m>Lädt…</p>';
   const t=today(),all=SE(),td=all.filter(e=>e.date==t),up=all.filter(e=>e.date>t),n=myN().split(' ')[0];
   let h=`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}${A?'<span class=badge>Admin</span>':''}</h1></div><div class=hact>${modeSw()}${sbtn()}</div></div>`+widgets(),m='',sd='';
@@ -869,7 +873,7 @@ function form(){
   Notizen / genauere Erklärung<textarea id=f-n rows=4>${esc(e.notes)}</textarea>
   Benötigt (eine Zeile pro Ding)<textarea id=f-i rows=4>${esc(j(e.items))}</textarea>
   Profis (eine Zeile pro Person)<textarea id=f-r rows=3>${esc(j(e.pros))}</textarea>Aufgaben (eine Zeile: Aufgabe: Name, Name)<textarea id=f-tk rows=3 placeholder="Mikro: Philipp&#10;Licht: Anna, Ben">${esc((e.tasks||[]).map(x=>x.t+': '+x.n).join('\n'))}</textarea>
-  Ablauf / Cues für den Auftritt (eine Zeile pro Cue)<textarea id=f-cu rows=4>${esc(e.cues)}</textarea>
+  Ablauf / Cues für die Show (eine Zeile pro Cue)<textarea id=f-cu rows=4>${esc(e.cues)}</textarea>
   Aufbauplan (Bild)<input type=file id=f-pl accept="image/*"><span class=m id=f-plh>${e.plan?'✓ Plan vorhanden':''}</span>${e.plan?' <button class=x data-n=plx>Plan entfernen</button>':''}
   <div class=card><b>Equipment-Vorlagen</b><select id=f-tpl><option value="">Vorlage wählen…</option>${TPL.map(t=>`<option value="${esc(t.id)}">${esc(t.n)}</option>`).join('')}</select><div class=stack><button data-n=tpu>In „Benötigt“ einfügen</button><button data-n=tps>Liste als Vorlage speichern</button><button class=x data-n=tpd>Vorlage löschen</button></div></div>
   <button class=p data-a=save>Speichern</button></div>`;
@@ -886,7 +890,7 @@ function _render(){
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
-  const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],...(A?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],...(isLive()?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showPage():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();fkChips();
@@ -2037,7 +2041,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='ask'){const v=$('#qi').value.trim();if(v){const ee=EV.find(x=>x.id==open);addDoc(collection(db,'events',open,'questions'),{t:v,n:myN(),uid:U.uid,vis:$('#qpriv')&&$('#qpriv').checked?'admin':'all',to:[],at:serverTimestamp()});ntfy('Neue Frage'+(ee?': '+ee.title:''),myN()+': '+v,3,['question'])};$('#qi').value=''}
   else if(a=='delans'){if(confirm('Antwort löschen?'))updateDoc(doc(db,'events',open,'questions',t.dataset.id),{a:''})}
   else if(a=='delq'){if(confirm('Frage samt Antwort löschen?'))deleteDoc(doc(db,'events',open,'questions',t.dataset.id))}
-  else if(a=='mode'){if(!A)return;mode=t.dataset.k=='live'?'live':'plan';lsSet('tkmode',mode);render()}
+  else if(a=='mode'){if(!A)return;mode=t.dataset.k=='live'?'live':'plan';lsSet('tkmode',mode);if(mode!='live'&&view=='show')view='home';render()}
   else if(a=='wkday'){sel=t.dataset.k;mo=new Date(sel+'T12:00');view='cal';render()}
   else if(a=='vadd'){const l=($('#vl').value||'').trim(),p=($('#vp').value||'').trim(),n=($('#vn').value||'').trim();if(!l||!p)return alert('Bitte Name und Passwort eintragen.');try{await addDoc(collection(db,'secrets'),{l,p,n,at:serverTimestamp()});$('#vl').value=$('#vp').value=$('#vn').value='';render()}catch(x){alert(x.message)}}
   else if(a=='vshow'){const id=t.dataset.id;vShow.has(id)?vShow.delete(id):vShow.add(id);render()}
@@ -2557,10 +2561,10 @@ function tutSteps(){
   st.push(['🛠️','<b>Defekt melden</b>: Kaputtes Equipment melden, auch mit Foto'],['🗳️','<b>Terminumfrage</b>: '+(A?'Umfragen starten und abstimmen':'Abstimmen, wann es am besten passt')],['🎨','<b>Darstellung</b>: Akzentfarbe wählen, Glas-Effekt an oder aus'],['📴','<b>Offline-Modus</b>: Die App läuft auch ohne WLAN']);
   S.push({ic:'⚙️',t:'Einstellungen',p:'Hier richtest du die App ein:',l:st});
   if(A){
-    S.push({ic:'➕',t:'Termine anlegen',p:'Mit <b>＋ Termin</b> auf Heute und im Kalender legst du neue Termine an.',l:[['📝','Titel, Datum, Schulstunden oder Uhrzeit, „Da sein um“, Ort und Raum'],['🗒️','Notizen, Equipment-Liste (auch aus Vorlagen), Profis und Aufgaben'],['🎬','Cues für den Auftritt und ein Aufbauplan als Bild']]});
+    S.push({ic:'➕',t:'Termine anlegen',p:'Mit <b>＋ Termin</b> auf Heute und im Kalender legst du neue Termine an.',l:[['📝','Titel, Datum, Schulstunden oder Uhrzeit, „Da sein um“, Ort und Raum'],['🗒️','Notizen, Equipment-Liste (auch aus Vorlagen), Profis und Aufgaben'],['🎬','Cues für die Show und ein Aufbauplan als Bild']]});
     S.push({ic:'🛠️',t:'Termine verwalten',p:'In den Details eines Termins kannst du als Admin mehr:',l:[['✅','Equipment, Profis und Aufgaben abhaken'],['🧹','Zusagen anderer entfernen'],['💬','Fragen beantworten, auch private'],['✏️','Termin bearbeiten oder löschen']]});
     S.push({ic:'🧭',t:'Mehr',p:'Der Tab <b>Mehr</b> bündelt die Admin-Werkzeuge:',l:[['💬','<b>Nachrichten</b> an alle, nur Admins oder bestimmte Personen'],['🔑','<b>Zugänge &amp; WLAN</b>: Passwörter speichern und gezielt verschicken'],['📚','<b>Dokumente</b>: Anleitungen, Riders und Pläne'],['📡','<b>Funk</b>: Hilfe-Rufe mit rotem Puls'],['🎬','<b>Show-Mappe</b>: Cue-GO, Panik-Knopf, Ansage-Ducking, Start/Ende pro Titel, Phasen, Eingangsliste, Steckbrief, Kontakte und Ablaufplan per KI importieren'],['🎚️','<b>Audio-Konverter</b>: mp4 → mp3, mp3 → wav, wav → mp3'],['👥','<b>Personen</b>: Angemeldete Personen verwalten']]});
-    S.push({ic:'🎭',t:'Auftrittsmodus',p:'Oben auf Heute schaltest du zwischen <b>Planung</b> und <b>Auftritt</b> um. Der Auftritt ist für Live-Einsätze gedacht.',l:[['⏱️','<b>Uhr &amp; Timer</b>: genaue Uhr, Vollbild-Uhr, Timer mit Alarm'],['🎵','<b>Musik</b>: Bibliothek, Warteschlange, Ein- und Ausblenden'],['📄','<b>Skript</b> und Cues im Blick']].concat(IPAD?[['📊','Auf dem iPad zeigt die <b>Statusleiste</b> unten Uhrzeit, nächsten Timer, Event-Laufzeit und Song mit Steuerung. Sie pulsiert rot bei Hilfe, gelb bei abgelaufenem Timer und grün kurz vor Songende.']]:[]).concat([['📡','Der <b>Funk</b>-Knopf ruft Hilfe, ein roter Puls zeigt Rufe an']])});
+    S.push({ic:'🎭',t:'Show-Modus',p:'Oben auf Heute schaltest du zwischen <b>Planung</b> und <b>Show</b> um. Die Show ist für Live-Einsätze gedacht.',l:[['⏱️','<b>Uhr &amp; Timer</b>: genaue Uhr, Vollbild-Uhr, Timer mit Alarm'],['🎵','<b>Musik</b>: Bibliothek, Warteschlange, Ein- und Ausblenden'],['📄','<b>Skript</b> und Cues im Blick']].concat(IPAD?[['📊','Auf dem iPad zeigt die <b>Statusleiste</b> unten Uhrzeit, nächsten Timer, Event-Laufzeit und Song mit Steuerung. Sie pulsiert rot bei Hilfe, gelb bei abgelaufenem Timer und grün kurz vor Songende.']]:[]).concat([['📡','Der <b>Funk</b>-Knopf ruft Hilfe, ein roter Puls zeigt Rufe an']])});
     S.push({ic:'🔐',t:'Admin-Einstellungen',p:'Zusätzlich zu den normalen Einstellungen findest du dort:',l:[['🔑','<b>Zugangspasswort</b> der Gruppe ändern'],['🗓️','<b>Stundenpläne aller</b> ansehen'],['📜','<b>Verlauf</b> mit vergangenen Terminen und Anwesenheit']]});
   }
   S.push({ic:'🎉',t:'Fertig!',p:'Jetzt kennst du die wichtigsten Funktionen. Viel Erfolg!',l:[['🔁','Das Tutorial findest du unter '+(A?'<b>Mehr → Tutorial</b> oder ':'')+'<b>Einstellungen → Tutorial</b> jederzeit wieder.']]});
@@ -2735,7 +2739,7 @@ let SWOK=false,offBusy=false,offMsg='';
 function offView(){
   const kv=(l,v)=>'<div class=kv><span>'+l+'</span><b>'+v+'</b></div>',n=SMD.filter(m=>m.ready&&CACHED.has(m.id)).length;
   return '<h3>Offline-Modus</h3><div class=card>'+kv('Verbindung',navigator.onLine?'online':'offline')+kv('App auf diesem Gerät',SWOK?'bereit ✓':'wird vorbereitet …')+kv('Termine, Pläne, Nachrichten',PERSIST?'gespeichert ✓':'nur mit Netz')+(A?kv('Dateien auf diesem Gerät',n+' gespeichert'):'')+'</div>'
-   +(A?'<div class=card><b>Für den Auftritt vorbereiten</b><p class=m style="margin:6px 0 12px">Lade Dokumente, Skripte und Musik einmal mit Netz auf dieses Gerät. Danach laufen sie auch in Räumen ohne WLAN.</p><div class=stack><button class=p data-a=offdocs>'+ic('down')+'Dokumente &amp; Skripte</button><button data-a=offaudio>'+ic('down')+'Musik</button></div>'+(offMsg?'<p class=m style="margin:12px 0 0">'+esc(offMsg)+'</p>':'')+'</div>':'')
+   +(A?'<div class=card><b>Für die Show vorbereiten</b><p class=m style="margin:6px 0 12px">Lade Dokumente, Skripte und Musik einmal mit Netz auf dieses Gerät. Danach laufen sie auch in Räumen ohne WLAN.</p><div class=stack><button class=p data-a=offdocs>'+ic('down')+'Dokumente &amp; Skripte</button><button data-a=offaudio>'+ic('down')+'Musik</button></div>'+(offMsg?'<p class=m style="margin:12px 0 0">'+esc(offMsg)+'</p>':'')+'</div>':'')
    +'<div class=card><b>Was geht ohne Netz?</b><p class=m style="margin:8px 0">Läuft: Termine, Stundenpläne, Nachrichten und Kanallisten im zuletzt geladenen Stand, geladene Dokumente und Musik, Uhr und Timer.</p><p class=m style="margin:8px 0">Braucht Netz: Funk, Hochladen, Fernsteuerung und Push. Eigene Änderungen werden gespeichert und gesendet, sobald wieder Netz da ist.</p><p class=m style="margin:8px 0 0">Wichtig: Die App einmal mit Netz öffnen, damit sie sich für offline vorbereiten kann.</p></div>';
 }
 async function offlineLoad(what){
@@ -2857,4 +2861,13 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  else if(a=='sbren'||a=='sbdel'){ps=sbPads();p=ps.find(function(x){return x.id==k});if(!p)return;
   if(a=='sbren'){var n=prompt('Name des Pads',p.n);if(n===null)return;var e=prompt('Symbol (Emoji)',p.e||'🎵');if(n.trim())p.n=n.trim().slice(0,18);if(e&&e.trim())p.e=e.trim().slice(0,4);sbSave(ps);render()}
   else if(confirm('„'+p.n+'“ entfernen?')){ps=ps.filter(function(x){return x.id!=k});sbSave(ps);if(p.c)sbTx('readwrite',function(s){return s.delete(k)}).catch(function(){});delete SBB[k];render()}}});
+
+// ---- Einklappbare Navigationsleiste ----
+var NC=false,NT=0,NH=document.createElement('button');NH.id='navh';NH.setAttribute('aria-label','Menü einblenden');NH.innerHTML='⌃';document.body.appendChild(NH);
+function navFix(){var n=$('nav.tabs');document.body.classList.toggle('nvmin',!!n&&NC);if(n)n.classList.toggle('min',NC)}
+function navArm(){clearTimeout(NT);NT=setTimeout(function(){NC=true;navFix()},4000)}
+NH.onclick=function(){NC=false;navFix();navArm()};
+document.addEventListener('pointerdown',function(e){var t=e.target,n=t.closest&&t.closest('nav.tabs');if(n){navArm();return}if(t.closest&&t.closest('#navh'))return;if(!NC&&$('nav.tabs')){NC=true;clearTimeout(NT);setTimeout(navFix,0)}},true);
+var _r1=render;render=function(){_r1();try{navFix()}catch(_){}};
+navArm();
 </script></body></html>
