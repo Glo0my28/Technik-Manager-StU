@@ -566,6 +566,8 @@ button.big{padding:14px 18px;font-size:16px}
 .stcs{display:flex;flex-wrap:wrap;gap:8px}.stc{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--f);border:1px solid var(--c2)}.stc.ok{background:rgba(52,199,89,.16);color:#1f9d4d}.stc.bad{background:rgba(229,56,59,.16);color:#e5383b}
 .sbg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sbp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 6px;border-radius:18px;font-weight:600;background:linear-gradient(160deg,rgba(124,108,255,.28),rgba(255,122,107,.22));border:1px solid var(--c3)}.sbp span{font-size:26px}.sbp:active{transform:scale(.94)}.sbv{display:flex;gap:10px;align-items:center;margin-top:12px}.sbv input{flex:1}
 .invr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--c2)}.invr b{flex:1;min-width:110px}.invr.bad b{color:#e5383b}.invadd{display:flex;gap:8px;margin-top:12px}.invadd input:first-child{flex:1}
+.sbtabs{display:flex;gap:6px;padding:4px;border-radius:16px;background:var(--f);border:1px solid var(--c2);margin:6px 0 12px;position:sticky;top:6px;z-index:5;backdrop-filter:blur(12px)}.sbtabs button{flex:1;padding:10px 4px;border-radius:12px;border:0;background:transparent;font-weight:600;font-size:14px}.sbtabs button.on{background:linear-gradient(160deg,rgba(124,108,255,.5),rgba(255,122,107,.4));color:#fff}
+.sbw{display:flex;flex-direction:column;gap:4px}.sbp small{font-size:10px;opacity:.7;font-weight:500}.sbt{display:flex;gap:4px}.sbt button{flex:1;padding:6px 0;font-size:14px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -783,7 +785,7 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['show','Show-Mappe','Cue-GO, Panik, Phasen, Eingangsliste, KI-Import','🎬'],['people','Personen','Angemeldete Personen entfernen','👥'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='show'?shView():k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  return splitView('Mehr',[[null,[['msg','Nachrichten','Nachrichten an alle und persönliche Nachrichten','💬'],['vault','Zugänge &amp; WLAN','Passwörter speichern und gezielt verschicken','🔑'],['docs','Dokumente','Anleitungen, Riders und Pläne hochladen','📚'],['funk','Funk','Hilfe an Technik, still mit rotem Puls','📡'],['show','Show-Mappe','Cue-GO, Panik, Phasen, Eingangsliste, KI-Import','🎬'],['people','Personen','Angemeldete Personen entfernen','👥'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']]]],'msg',k=>k=='show'?showPage():k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
@@ -884,8 +886,8 @@ function _render(){
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
-  const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
-  const body=edit?form():open?det():view=='search'?searchView():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
+  const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],...(A?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Einstellungen']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showPage():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();fkChips();
    if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
@@ -2405,7 +2407,7 @@ async function shApply(e,t){
   d.show=sh;await updateDoc(doc(db,'events',e.id),d);return n;
 }
 function shView(){
-  const l=SE().filter(e=>e.date>=today()),e=shEv();let h='<h3>Show-Mappe</h3>';
+  const l=SE().filter(e=>e.date>=today()),e=shEv();let h='';
   if(!e)return h+'<p class=m>Lege zuerst einen Termin an.</p>';
   h+='<div class=card><label>Termin<select id=shsel>'+l.map(x=>'<option value="'+x.id+'"'+(x.id==e.id?' selected':'')+'>'+esc(x.date.slice(5))+' · '+esc(x.title)+'</option>').join('')+'</select></label></div>';
   const cu=lines(e.cues||''),i=Math.min(+lsGet('tkcg_'+e.id)||0,cu.length),lg=shJ('tkcgl_'+e.id);
@@ -2414,9 +2416,9 @@ function shView(){
   h+='<div class=card><b>Live-Werkzeuge</b><div class=stack><button class="x big" data-a=panic>⛔ Panik: alles ausblenden</button><button data-a=duck class="'+(DUK?'p':'')+'">'+(DUK?'🎙️ Ansage aktiv: Musik leiser':'🎙️ Ansage: Musik leiser')+'</button></div>'
    +'<p class=m style="margin:12px 0 6px">'+(t?'Aktueller Titel: <b style="color:var(--t)">'+esc(bn(t.name))+'</b><br>Start '+fm(se.s)+' · Ende '+fm(se.e):'Spiel einen Titel ab, um Start- und Endpunkt zu setzen.')+'</p>'
    +(t?'<div class=stack><button data-a=sest>Start = jetzt</button><button data-a=seen>Ende = jetzt</button><button class=x data-a=sers>Zurücksetzen</button></div>':'')+'</div>';
-  h+='<div class=cols>'+shTiles(e)+'</div>';
+  h+='<!--T:prep--><div class=cols>'+shTiles(e)+'</div>';
   const sh=e.show||{},ph=(sh.ph||[]).map(x=>x.p+': '+x.n).join('\n'),inp=(sh.inp||[]).map(x=>[x.c,x.s,x.w,x.n].join(' | ')).join('\n'),co=(sh.con||[]).map(x=>[x.n,x.t,x.r].join(' | ')).join('\n');
-  h+='<h3>Bearbeiten</h3><div class=card><label>Ablauf / Cues (eine Zeile pro Cue)<textarea id=shcu rows=5>'+esc(e.cues||'')+'</textarea></label><label>Phasen (Aufbau: Kabel legen)<textarea id=shph rows=4>'+esc(ph)+'</textarea></label><label>Eingangsliste (Kanal | Quelle | Wer | Notiz)<textarea id=shin rows=4>'+esc(inp)+'</textarea></label><label>Raum-Steckbrief<textarea id=shve rows=3>'+esc(sh.ven||'')+'</textarea></label><label>Notfallkontakte (Name | Telefon | Rolle)<textarea id=shco rows=3>'+esc(co)+'</textarea></label><button class=p data-a=shsave>Speichern</button></div>';
+  h+='<!--T:edit--><h3>Bearbeiten</h3><div class=card><label>Ablauf / Cues (eine Zeile pro Cue)<textarea id=shcu rows=5>'+esc(e.cues||'')+'</textarea></label><label>Phasen (Aufbau: Kabel legen)<textarea id=shph rows=4>'+esc(ph)+'</textarea></label><label>Eingangsliste (Kanal | Quelle | Wer | Notiz)<textarea id=shin rows=4>'+esc(inp)+'</textarea></label><label>Raum-Steckbrief<textarea id=shve rows=3>'+esc(sh.ven||'')+'</textarea></label><label>Notfallkontakte (Name | Telefon | Rolle)<textarea id=shco rows=3>'+esc(co)+'</textarea></label><button class=p data-a=shsave>Speichern</button></div>';
   h+='<h3>Ablaufplan per KI importieren</h3><div class=card><p class=m style="margin-top:0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude) einfügen und den Ablaufplan als Text, Foto oder PDF dazugeben. 3. Die Antwort unten einfügen. Alles wird passend eingetragen: Cues, Equipment, Profis, Aufgaben, Phasen, Eingangsliste, Steckbrief, Kontakte und Notizen. Vorhandenes bleibt erhalten.</p><button data-a=shcopy>Prompt kopieren</button><textarea id=shai rows=5 placeholder="Antwort der KI hier einfügen" style="margin-top:10px"></textarea><button class=p data-a=shapply>In „'+esc(e.title)+'“ übernehmen</button></div>';
   return h+shExtra();
 }
@@ -2800,7 +2802,7 @@ document.addEventListener('change',e=>{
 var BAT=null,SBP=[['👏','Applaus','ap'],['🔔','Gong','go'],['✨','Jingle','ji'],['🚫','Buzzer','bu'],['🎺','Fanfare','fa'],['💬','Pling','pl']];
 function shBell(){var c=ac();if(!c||lsGet('tkbell')=='0')return;[0,.45].forEach(function(d,i){[880,660].forEach(function(f,j){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+d+j*.2;o.type='sine';o.frequency.value=f*(i?1:1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.75)})});try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(_){}}
 var _fa0=funkAlert;funkAlert=function(d){try{shBell()}catch(_){}return _fa0(d)};
-function sbPlay(k){var c=ac();if(!c)return;var v=+lsGet('tksbv')||.6,t=c.currentTime,m=c.createGain();m.gain.value=v;m.connect(c.destination);
+function sbSyn(k){var c=ac();if(!c)return;var v=+lsGet('tksbv')||.6,t=c.currentTime,m=c.createGain();m.gain.value=v;m.connect(c.destination);SBA.push(m);
  function tn(f,d,ty,at,vo){var o=c.createOscillator(),e=c.createGain();o.type=ty||'sine';o.frequency.value=f;e.gain.setValueAtTime(0,t+at);e.gain.linearRampToValueAtTime(vo||.5,t+at+.01);e.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(e);e.connect(m);o.start(t+at);o.stop(t+at+d+.05)}
  if(k=='ap'){var n=Math.floor(c.sampleRate*2.6),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*(Math.random()<.03?1:.2)*Math.sin(Math.PI*i/n);var s=c.createBufferSource(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;s.buffer=b;s.connect(f);f.connect(m);s.start(t)}
  else if(k=='go'){[110,165,220,277].forEach(function(f,i){tn(f,4,'sine',0,.5/(i+1))})}
@@ -2815,15 +2817,44 @@ window.addEventListener('online',function(){try{render()}catch(_){}});window.add
 function shExtra(){
  var e=shEv(),h='',cu=e?lines(e.cues||''):[],i=e?Math.min(+lsGet('tkcg_'+e.id)||0,cu.length):0,on=navigator.onLine,pl=curKey&&!AU.paused;
  var ch=function(c,t){return '<span class="stc '+c+'">'+t+'</span>'};
- h+='<h3>Live-Status</h3><div class=card><div class=stcs>'+ch(on?'ok':'bad',on?'● Online':'● Offline (Daten vom Gerät)')+ch(funkRx?'ok':'',funkRx?'📡 Funk an':'📡 Funk aus')+ch(pl?'ok':'','🎵 '+(pl?'Musik läuft':'Stille'))+(cu.length?ch('','🎬 Cue '+i+'/'+cu.length):'')+(BAT?ch(BAT.level<.2&&!BAT.charging?'bad':'','🔋 '+Math.round(BAT.level*100)+'%'+(BAT.charging?' lädt':'')):'')+'</div></div>';
- h+='<h3>Soundboard</h3><div class=card><div class=sbg>'+SBP.map(function(p){return '<button class=sbp data-x=sb data-k='+p[2]+'><span>'+p[0]+'</span>'+p[1]+'</button>'}).join('')+'</div><label class=sbv>Lautstärke<input type=range min=.1 max=1 step=.05 value="'+(+lsGet('tksbv')||.6)+'" id=sbvol></label></div>';
+ h+='<!--T:live--><h3>Live-Status</h3><div class=card><div class=stcs>'+ch(on?'ok':'bad',on?'● Online':'● Offline (Daten vom Gerät)')+ch(funkRx?'ok':'',funkRx?'📡 Funk an':'📡 Funk aus')+ch(pl?'ok':'','🎵 '+(pl?'Musik läuft':'Stille'))+(cu.length?ch('','🎬 Cue '+i+'/'+cu.length):'')+(BAT?ch(BAT.level<.2&&!BAT.charging?'bad':'','🔋 '+Math.round(BAT.level*100)+'%'+(BAT.charging?' lädt':'')):'')+'</div></div>';
+ h+=sbHtml();
  h+='<h3>Funk-Schellruf</h3><div class=card><p class=m style="margin-top:0">Bei einem neuen Funkruf ertönt ein Doppel-Ding und das Gerät vibriert.</p><div class=stack><button data-x=bell>🔔 Testen</button><button data-x=belltog class="'+(lsGet('tkbell')=='0'?'':'p')+'">'+(lsGet('tkbell')=='0'?'Schellruf aus':'Schellruf an')+'</button></div></div>';
  var iv=invGet(),out=iv.filter(function(x){return x.o}).length,bad=iv.filter(function(x){return x.b}).length;
- h+='<h3>Equipment-Inventar</h3><div class=card><p class=m style="margin-top:0">'+iv.length+' Positionen · '+out+' ausgeliehen · '+bad+' defekt (nur auf diesem Gerät gespeichert)</p>'+iv.map(function(x,j){return '<div class="invr'+(x.b?' bad':'')+'"><b>'+esc(x.n)+'</b><span class=m>×'+(x.q||1)+'</span><button data-x=invo data-k='+j+' class="'+(x.o?'p':'')+'">'+(x.o?'Ausgeliehen':'Da')+'</button><button data-x=invb data-k='+j+'>'+(x.b?'Defekt ✓':'Defekt?')+'</button><button class=x data-x=invd data-k='+j+' aria-label=Löschen>✕</button></div>'}).join('')+'<div class=invadd><input id=invn placeholder="Neu, z. B. SM58 Mikro" maxlength=60><input id=invq type=number min=1 value=1 style="width:64px"><button class=p data-x=inva>＋</button></div></div>';
+ h+='<!--T:prep--><h3>Equipment-Inventar</h3><div class=card><p class=m style="margin-top:0">'+iv.length+' Positionen · '+out+' ausgeliehen · '+bad+' defekt (nur auf diesem Gerät gespeichert)</p>'+iv.map(function(x,j){return '<div class="invr'+(x.b?' bad':'')+'"><b>'+esc(x.n)+'</b><span class=m>×'+(x.q||1)+'</span><button data-x=invo data-k='+j+' class="'+(x.o?'p':'')+'">'+(x.o?'Ausgeliehen':'Da')+'</button><button data-x=invb data-k='+j+'>'+(x.b?'Defekt ✓':'Defekt?')+'</button><button class=x data-x=invd data-k='+j+' aria-label=Löschen>✕</button></div>'}).join('')+'<div class=invadd><input id=invn placeholder="Neu, z. B. SM58 Mikro" maxlength=60><input id=invq type=number min=1 value=1 style="width:64px"><button class=p data-x=inva>＋</button></div></div>';
  return h}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x]');if(!b)return;var a=b.dataset.x,k=b.dataset.k,iv;
- if(a=='sb')sbPlay(k);else if(a=='bell')shBell();else if(a=='belltog'){lsSet('tkbell',lsGet('tkbell')=='0'?'1':'0');render()}
+ if(a=='bell')shBell();else if(a=='belltog'){lsSet('tkbell',lsGet('tkbell')=='0'?'1':'0');render()}
  else if(a=='inva'){var n=($('#invn')||{}).value;n=(n||'').trim();if(!n)return;iv=invGet();iv.push({n:n,q:Math.max(1,+($('#invq')||{}).value||1)});invSet(iv)}
  else if(a=='invo'||a=='invb'||a=='invd'){iv=invGet();var x=iv[+k];if(!x)return;if(a=='invo')x.o=!x.o;else if(a=='invb')x.b=!x.b;else iv.splice(+k,1);invSet(iv)}});
 document.addEventListener('input',function(e){if(e.target&&e.target.id=='sbvol')lsSet('tksbv',e.target.value)});
+
+// ---- Show-Tab, Reiter, anpassbares Soundboard ----
+var STAB=lsGet('tkst')||'live',SBE=false,SBT=null,SBA=[],SBB={};
+try{IC.show='<path d="M7 4.5v15l12-7.5z"/>'}catch(_){}
+function sbDb(){return new Promise(function(r,j){var q=indexedDB.open('tksb',1);q.onupgradeneeded=function(){q.result.createObjectStore('s')};q.onsuccess=function(){r(q.result)};q.onerror=function(){j(q.error)}})}
+function sbTx(m,f){return sbDb().then(function(d){return new Promise(function(r,j){var t=d.transaction('s',m),q=f(t.objectStore('s'));t.oncomplete=function(){r(q&&q.result)};t.onerror=function(){j(t.error)}})})}
+function sbPads(){try{var a=JSON.parse(lsGet('tksbp')||'null');if(Array.isArray(a))return a}catch(_){}return SBP.map(function(p){return{id:p[2],e:p[0],n:p[1]}})}
+function sbSave(a){lsSet('tksbp',JSON.stringify(a))}
+function sbBuf(id){if(SBB[id])return Promise.resolve(SBB[id]);return sbTx('readonly',function(s){return s.get(id)}).then(function(b){if(!b)throw 0;return b.arrayBuffer()}).then(function(ab){return new Promise(function(r,j){ac().decodeAudioData(ab,r,j)})}).then(function(b){return SBB[id]=b})}
+function sbPlay(id){var p=sbPads().find(function(x){return x.id==id});if(!p)return;if(!p.c){sbSyn(id);return}
+ sbBuf(id).then(function(b){var c=ac(),m=c.createGain(),s=c.createBufferSource();m.gain.value=+lsGet('tksbv')||.6;s.buffer=b;s.connect(m);m.connect(c.destination);SBA.push(m);s.start()}).catch(function(){flash('Sound konnte nicht geladen werden')})}
+function sbHtml(){var a=sbPads();
+ return '<h3>Soundboard</h3><div class=card><div class=sbg>'+a.map(function(p){return '<div class=sbw><button class=sbp data-x=sb data-k="'+esc(p.id)+'"><span>'+esc(p.e||'🎵')+'</span>'+esc(p.n)+(p.c?'<small>eigene Datei</small>':'')+'</button>'+(SBE?'<div class=sbt><button data-x=sbren data-k="'+esc(p.id)+'" aria-label=Umbenennen>✎</button><button data-x=sbrep data-k="'+esc(p.id)+'" aria-label="Eigene Datei">🎵</button><button class=x data-x=sbdel data-k="'+esc(p.id)+'" aria-label=Löschen>✕</button></div>':'')+'</div>'}).join('')+'</div>'
+ +'<label class=sbv>Lautstärke<input type=range min=.1 max=1 step=.05 value="'+(+lsGet('tksbv')||.6)+'" id=sbvol></label>'
+ +'<div class=stack><button data-x=sbstop>■ Alle stoppen</button><button data-x=sbadd>＋ Eigene Sounds</button><button data-x=sbe class="'+(SBE?'p':'')+'">'+(SBE?'Fertig':'✎ Anpassen')+'</button></div>'+(SBE?'<p class=m>Sounds liegen nur auf diesem Gerät. ✎ Name/Symbol · 🎵 eigene Datei zuweisen · ✕ entfernen. <button class=lnk data-x=sbrst>Standard-Pads wiederherstellen</button></p>':'')+'</div>'}
+function showPage(){var html=shView(),p=html.split(/<!--T:(\w+)-->/),g={live:p[0]||'',prep:'',edit:''};for(var i=1;i<p.length;i+=2)g[p[i]]=(g[p[i]]||'')+(p[i+1]||'');if(!shEv())g.live+=sbHtml();if(!g[STAB])STAB='live';
+ return '<div class=sbtabs>'+[['live','🎬 Live'],['prep','📋 Vorbereitung'],['edit','✏️ Bearbeiten']].map(function(t){return '<button data-x=stab data-k='+t[0]+' class="'+(STAB==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+g[STAB]}
+var SBF=document.createElement('input');SBF.type='file';SBF.accept='audio/*';SBF.multiple=true;SBF.hidden=true;document.body.appendChild(SBF);
+SBF.onchange=async function(){var fs=[].slice.call(SBF.files||[]);SBF.value='';var a=sbPads();for(var i=0;i<fs.length;i++){var f=fs[i],id=SBT||('u'+Date.now().toString(36)+i);try{await sbTx('readwrite',function(s){return s.put(f,id)});delete SBB[id];var p=a.find(function(x){return x.id==id});if(p)p.c=1;else a.push({id:id,e:'🎵',n:f.name.replace(/\.[^.]+$/,'').slice(0,18),c:1});if(SBT)break}catch(_){flash('Speichern fehlgeschlagen')}}SBT=null;sbSave(a);render()};
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x]');if(!b)return;var a=b.dataset.x,k=b.dataset.k,ps,p;
+ if(a=='stab'){STAB=k;lsSet('tkst',k);render()}
+ else if(a=='sbe'){SBE=!SBE;render()}
+ else if(a=='sbadd'){SBT=null;SBF.click()}
+ else if(a=='sbrep'){SBT=k;SBF.click()}
+ else if(a=='sbstop'){SBA.forEach(function(m){try{m.disconnect()}catch(_){}});SBA=[]}
+ else if(a=='sbrst'){if(confirm('Alle Pads auf Standard zurücksetzen? Eigene Sounds werden entfernt.')){sbSave(null);lsSet('tksbp','');render()}}
+ else if(a=='sbren'||a=='sbdel'){ps=sbPads();p=ps.find(function(x){return x.id==k});if(!p)return;
+  if(a=='sbren'){var n=prompt('Name des Pads',p.n);if(n===null)return;var e=prompt('Symbol (Emoji)',p.e||'🎵');if(n.trim())p.n=n.trim().slice(0,18);if(e&&e.trim())p.e=e.trim().slice(0,4);sbSave(ps);render()}
+  else if(confirm('„'+p.n+'“ entfernen?')){ps=ps.filter(function(x){return x.id!=k});sbSave(ps);if(p.c)sbTx('readwrite',function(s){return s.delete(k)}).catch(function(){});delete SBB[k];render()}}});
 </script></body></html>
